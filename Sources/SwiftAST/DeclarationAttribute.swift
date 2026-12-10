@@ -1,22 +1,94 @@
 /// Represents a Swift declaration attribute.
-public struct DeclarationAttribute {
+public struct DeclarationAttribute: Equatable, Hashable, Codable {
     /// The name of the attribute, minus the leading `@` sign.
     public var name: String
 
     /// The arguments for the attribute. Can be nil, if the attribute should have
-    /// no arguments.
-    public var arguments: [FunctionCallArgument]?
+    /// no arguments clause.
+    public var arguments: [Argument]?
 
-    public init(name: String, arguments: [FunctionCallArgument]? = nil) {
+    public init(name: String, arguments: [Argument]? = nil) {
         self.name = name
         self.arguments = arguments
+    }
+
+    /// An argument in a declaration attribute.
+    public struct Argument: Hashable, Codable, CustomStringConvertible {
+        public var label: String?
+        public var value: Value
+
+        public var isLabeled: Bool {
+            label != nil
+        }
+
+        public var description: String {
+            if let label {
+                return "\(label): \(value)"
+            } else {
+                return value.description
+            }
+        }
+
+        /// A value of a declaration attribute, either as an Expression syntax
+        /// node or a raw sequence of tokens.
+        public enum Value: Hashable, Codable, CustomStringConvertible {
+            case expression(Expression)
+            case rawTokens(String)
+
+            public var description: String {
+                switch self {
+                case .expression(let exp):
+                    return exp.description
+
+                case .rawTokens(let string):
+                    return string
+                }
+            }
+
+            public init(from decoder: any Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                let tag = try container.decode(Int.self, forKey: .tag)
+
+                switch tag {
+                case 0:
+                    let expression = try container.decodeExpression(forKey: .payload)
+                    self = .expression(expression)
+
+                case 1:
+                    let string = try container.decode(String.self, forKey: .payload)
+                    self = .rawTokens(string)
+
+                default:
+                    throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Unknown DeclarationAttribute.Value tag value \(tag)"))
+                }
+            }
+
+            public func encode(to encoder: any Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+
+                switch self {
+                case .expression(let exp):
+                    try container.encode(0, forKey: .tag)
+                    try container.encodeExpression(exp, forKey: .payload)
+
+                case .rawTokens(let string):
+                    try container.encode(1, forKey: .tag)
+                    try container.encode(string, forKey: .payload)
+                }
+            }
+
+            enum CodingKeys: String, CodingKey {
+                case tag
+                case payload
+            }
+        }
     }
 }
 
 extension DeclarationAttribute: CustomStringConvertible {
     public var description: String {
         if let arguments = arguments {
-            return "@\(name)(\(arguments))"
+            return "@\(name)(\(arguments.map(\.description).joined(separator: ", ")))"
         }
 
         return "@\(name)"
@@ -30,8 +102,3 @@ extension DeclarationAttribute: ExpressibleByStringLiteral {
         self.init(name: value)
     }
 }
-
-extension DeclarationAttribute: Equatable { }
-extension DeclarationAttribute: Hashable { }
-extension DeclarationAttribute: Encodable { }
-extension DeclarationAttribute: Decodable { }
