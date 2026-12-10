@@ -29,6 +29,11 @@ public struct DeclarationAttribute: Equatable, Hashable, Codable {
             }
         }
 
+        public init(label: String? = nil, value: DeclarationAttribute.Argument.Value) {
+            self.label = label
+            self.value = value
+        }
+
         /// A value of a declaration attribute, either as an Expression syntax
         /// node or a raw sequence of tokens.
         public enum Value: Hashable, Codable, CustomStringConvertible {
@@ -100,5 +105,23 @@ extension DeclarationAttribute: ExpressibleByStringLiteral {
     /// name.
     public init(stringLiteral value: StringLiteralType) {
         self.init(name: value)
+    }
+}
+
+extension DeclarationAttribute.Argument {
+    public static func unlabeled(_ exp: Expression) -> Self {
+        return .init(label: nil, value: .expression(exp))
+    }
+
+    public static func unlabeled(raw: String) -> Self {
+        return .init(label: nil, value: .rawTokens(raw))
+    }
+
+    public static func labeled(_ label: String, _ exp: Expression) -> Self {
+        .init(label: label, value: .expression(exp))
+    }
+
+    public static func labeled(_ label: String, raw: String) -> Self {
+        .init(label: label, value: .rawTokens(raw))
     }
 }
