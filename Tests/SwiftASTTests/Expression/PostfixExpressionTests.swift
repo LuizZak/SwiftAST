@@ -3,28 +3,38 @@ import XCTest
 
 class MemberPostfixTests: XCTestCase {
     func testDescription() {
-        let sut = MemberPostfix(name: "member", argumentNames: nil)
+        let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: nil)
         XCTAssertEqual(sut.description, ".member")
     }
 
+    func testGenericArguments() {
+        let sut = MemberPostfix(name: "member", genericArguments: ["Int", .integerLiteral(10)], argumentNames: nil)
+        XCTAssertEqual(sut.description, ".member<Int, 10>")
+    }
+
     func testArgumentNamesEmptyDescription() {
-        let sut = MemberPostfix(name: "member", argumentNames: [])
+        let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: [])
         XCTAssertEqual(sut.description, ".member()")
     }
 
     func testArgumentNamesNonEmptyDescription() {
-        let sut = MemberPostfix(name: "member", argumentNames: [.init(identifier: "a"), .init(identifier: "_")])
+        let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: [.init(identifier: "a"), .init(identifier: "_")])
         XCTAssertEqual(sut.description, ".member(a:_:)")
     }
 
+    func testGenericArgumentsAndArgumentNamesNonEmptyDescription() {
+        let sut = MemberPostfix(name: "member", genericArguments: ["String"], argumentNames: [.init(identifier: "a"), .init(identifier: "_")])
+        XCTAssertEqual(sut.description, ".member<String>(a:_:)")
+    }
+
     func testSafeOptionalDescription() {
-        let sut = MemberPostfix(name: "member", argumentNames: nil)
+        let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: nil)
         sut.optionalAccessKind = .safeUnwrap
         XCTAssertEqual(sut.description, "?.member")
     }
 
     func testForceUnwrapOptionalDescription() {
-        let sut = MemberPostfix(name: "member", argumentNames: nil)
+        let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: nil)
         sut.optionalAccessKind = .forceUnwrap
         XCTAssertEqual(sut.description, "!.member")
     }

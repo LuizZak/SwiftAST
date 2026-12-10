@@ -1,12 +1,12 @@
 /// A generic parameter clause for a generic declaration.
 public struct GenericParameterClause: Equatable, Hashable, Codable, Sendable, CustomStringConvertible {
-    public var genericParameters: [GenericTypeParameter]
+    public var genericParameters: [GenericParameter]
 
     public var description: String {
         "<\(genericParameters.map(\.description).joined(separator: ", "))>"
     }
 
-    public init(genericParameters: [GenericParameterClause.GenericTypeParameter]) {
+    public init(genericParameters: [GenericParameter]) {
         self.genericParameters = genericParameters
     }
 
@@ -83,12 +83,14 @@ public struct GenericParameterClause: Equatable, Hashable, Codable, Sendable, Cu
 }
 
 extension GenericParameterClause: ExpressibleByArrayLiteral {
-    public init(arrayLiteral elements: GenericTypeParameter...) {
+    public init(arrayLiteral elements: GenericParameter...) {
         self.init(genericParameters: elements)
     }
 }
 
 extension GenericParameterClause.GenericTypeParameter: ExpressibleByStringLiteral {
+    /// Initializes a type parameter constraint requirement that is a nominal type
+    /// with a given string literal.
     public init(stringLiteral value: StringLiteralType) {
         self.init(typeName: value)
     }

@@ -18,7 +18,7 @@ public protocol ExpressionPostfixBuildable {
     ) -> PostfixExpression
 
     /// Creates a member access postfix expression with this expression buildable
-    func dot(_ member: String, argumentNames: [String]?, type: SwiftType?) -> PostfixExpression
+    func dot(_ member: String, genericArguments: GenericArgumentClause?, argumentNames: [String]?, type: SwiftType?) -> PostfixExpression
 
     /// Creates a subscript access postfix expression with this expression buildable
     func sub(_ exp: Expression, type: SwiftType?) -> PostfixExpression
@@ -52,15 +52,23 @@ public extension ExpressionPostfixBuildable {
     }
 
     func dot(_ member: String) -> PostfixExpression {
-        dot(member, argumentNames: nil, type: nil)
+        dot(member, genericArguments: nil, argumentNames: nil, type: nil)
     }
 
     func dot(_ member: String, type: SwiftType?) -> PostfixExpression {
-        dot(member, argumentNames: nil, type: type)
+        dot(member, genericArguments: nil, argumentNames: nil, type: type)
+    }
+
+    func dot(_ member: String, genericArguments: GenericArgumentClause) -> PostfixExpression {
+        dot(member, genericArguments: genericArguments, argumentNames: nil, type: nil)
     }
 
     func dot(_ member: String, argumentNames: [String]) -> PostfixExpression {
-        dot(member, argumentNames: argumentNames, type: nil)
+        dot(member, genericArguments: nil, argumentNames: argumentNames, type: nil)
+    }
+
+    func dot(_ member: String, genericArguments: GenericArgumentClause, argumentNames: [String]) -> PostfixExpression {
+        dot(member, genericArguments: genericArguments, argumentNames: argumentNames, type: nil)
     }
 
     func sub(_ exp: Expression) -> PostfixExpression {
@@ -105,16 +113,13 @@ public extension ExpressionPostfixBuildable {
     }
 
     /// Creates a member access postfix expression with this expression
-    func dot(_ member: String, argumentNames: [String]?, type: SwiftType?) -> PostfixExpression {
+    func dot(_ member: String, genericArguments: GenericArgumentClause?, argumentNames: [String]?, type: SwiftType?) -> PostfixExpression {
         let op: MemberPostfix =
-            if let argumentNames {
-                Postfix.member(
-                    member,
-                    argumentNames: argumentNames.map(MemberPostfix.ArgumentName.init)
-                )
-            } else {
-                Postfix.member(member)
-            }
+            MemberPostfix(
+                name: member,
+                genericArguments: genericArguments,
+                argumentNames: argumentNames?.map { MemberPostfix.ArgumentName(identifier: $0) }
+            )
 
         op.returnType = type
 

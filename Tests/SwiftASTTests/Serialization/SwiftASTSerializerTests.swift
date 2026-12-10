@@ -28,6 +28,9 @@ class SwiftASTSerializerTests: XCTestCase {
                     ])
                 ),
                 .expression(
+                    .identifier("Array").dot("String", genericArguments: ["String"])
+                ),
+                .expression(
                     .await(.identifier("a").call())
                 ),
                 .expression(

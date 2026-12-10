@@ -52,16 +52,13 @@ public struct OptionalAccessPostfixBuilder: ExpressionPostfixBuildable {
         return .postfix(expressionToBuild, op)
     }
 
-    public func dot(_ member: String, argumentNames: [String]?, type: SwiftType?) -> PostfixExpression {
+    public func dot(_ member: String, genericArguments: GenericArgumentClause?, argumentNames: [String]?, type: SwiftType?) -> PostfixExpression {
         let op: MemberPostfix =
-            if let argumentNames {
-                Postfix.member(
-                    member,
-                    argumentNames: argumentNames.map(MemberPostfix.ArgumentName.init)
-                )
-            } else {
-                Postfix.member(member)
-            }
+            MemberPostfix(
+                name: member,
+                genericArguments: genericArguments,
+                argumentNames: argumentNames?.map(MemberPostfix.ArgumentName.init)
+            )
 
         op.returnType = type
         op.optionalAccessKind = isForceUnwrap ? .forceUnwrap : .safeUnwrap
