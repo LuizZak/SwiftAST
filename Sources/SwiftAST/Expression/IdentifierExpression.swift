@@ -1,17 +1,22 @@
-/// `<identifier>` / `<identifier>(<args>)`
+/// `<identifier>` / `<identifier>(<args>)` / `<identifier><generic-args>` / `<identifier><generic-args>(<args>)`
 public class IdentifierExpression: Expression, ExpressibleByStringLiteral, ExpressionKindType {
     public var expressionKind: ExpressionKind {
         .identifier(self)
     }
 
     public var identifier: String
+    public var genericArguments: GenericArgumentClause?
     public var argumentNames: [ArgumentName]?
 
     public override var description: String {
-        if let argumentNames {
-            return "\(identifier)(\(argumentNames.map(\.description).joined()))"
+        var result = identifier
+        if let genericArguments {
+            result += genericArguments.description
         }
-        return identifier
+        if let argumentNames {
+            result += "(\(argumentNames.map(\.description).joined()))"
+        }
+        return result
     }
 
     public required init(stringLiteral value: String) {
@@ -21,11 +26,20 @@ public class IdentifierExpression: Expression, ExpressibleByStringLiteral, Expre
     }
 
     public convenience init(identifier: String) {
-        self.init(identifier: identifier, argumentNames: nil)
+        self.init(identifier: identifier, genericArguments: nil, argumentNames: nil)
     }
 
-    public init(identifier: String, argumentNames: [ArgumentName]?) {
+    public convenience init(identifier: String, argumentNames: [ArgumentName]?) {
+        self.init(identifier: identifier, genericArguments: nil, argumentNames: argumentNames)
+    }
+
+    public convenience init(identifier: String, genericArguments: GenericArgumentClause?) {
+        self.init(identifier: identifier, genericArguments: genericArguments, argumentNames: nil)
+    }
+
+    public init(identifier: String, genericArguments: GenericArgumentClause?, argumentNames: [ArgumentName]?) {
         self.identifier = identifier
+        self.genericArguments = genericArguments
         self.argumentNames = argumentNames
 
         super.init()
@@ -35,6 +49,7 @@ public class IdentifierExpression: Expression, ExpressibleByStringLiteral, Expre
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
         identifier = try container.decode(String.self, forKey: .identifier)
+        genericArguments = try container.decodeIfPresent(GenericArgumentClause.self, forKey: .genericArguments)
         argumentNames = try container.decodeIfPresent([ArgumentName].self, forKey: .argumentNames)
 
         try super.init(from: container.superDecoder())
@@ -70,6 +85,7 @@ public class IdentifierExpression: Expression, ExpressibleByStringLiteral, Expre
         var container = encoder.container(keyedBy: CodingKeys.self)
 
         try container.encode(identifier, forKey: .identifier)
+        try container.encodeIfPresent(genericArguments, forKey: .genericArguments)
         try container.encodeIfPresent(argumentNames, forKey: .argumentNames)
 
         try super.encode(to: container.superEncoder())
@@ -80,7 +96,7 @@ public class IdentifierExpression: Expression, ExpressibleByStringLiteral, Expre
             return true
         }
 
-        return lhs.identifier == rhs.identifier && lhs.argumentNames == rhs.argumentNames
+        return lhs.identifier == rhs.identifier && lhs.genericArguments == rhs.genericArguments && lhs.argumentNames == rhs.argumentNames
     }
 
     public struct ArgumentName: Equatable, Hashable, Codable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
@@ -101,6 +117,7 @@ public class IdentifierExpression: Expression, ExpressibleByStringLiteral, Expre
 
     private enum CodingKeys: String, CodingKey {
         case identifier
+        case genericArguments
         case argumentNames
     }
 }
@@ -119,7 +136,15 @@ public extension Expression {
         IdentifierExpression(identifier: ident)
     }
 
+    static func identifier(_ ident: String, genericArguments: GenericArgumentClause) -> IdentifierExpression {
+        IdentifierExpression(identifier: ident, genericArguments: genericArguments, argumentNames: nil)
+    }
+
     static func identifier(_ ident: String, argumentNames: [IdentifierExpression.ArgumentName]) -> IdentifierExpression {
         IdentifierExpression(identifier: ident, argumentNames: argumentNames)
+    }
+
+    static func identifier(_ ident: String, genericArguments: GenericArgumentClause, argumentNames: [IdentifierExpression.ArgumentName]) -> IdentifierExpression {
+        IdentifierExpression(identifier: ident, genericArguments: genericArguments, argumentNames: argumentNames)
     }
 }

@@ -24,11 +24,11 @@ class SwiftASTSerializerTests: XCTestCase {
             .do([
                 .expression(
                     .dictionaryLiteral([
-                        .prefix(op: .subtract, .constant(.nil)): .sizeof(.identifier("Int"))
+                        .prefix(op: .subtract, .constant(.nil)): .sizeof(.identifier("Int")),
                     ])
                 ),
                 .expression(
-                    .identifier("Array").dot("String", genericArguments: ["String"])
+                    .identifier("InlineArray", genericArguments: [.integerLiteral(0), .type("Int")]).dot("SubType", genericArguments: ["String"])
                 ),
                 .expression(
                     .await(.identifier("a").call())
@@ -44,9 +44,9 @@ class SwiftASTSerializerTests: XCTestCase {
                     .throw(.identifier("Error").dot("error")),
                 ],
                 elseIf: .if(clauses: [.init(pattern: .identifier("a", .init(type: .int)), expression: .constant(0))], body: [
-                    .return(.constant(1))
+                    .return(.constant(1)),
                 ], else: [
-                    .return(.constant(2))
+                    .return(.constant(2)),
                 ])
             ),
             .switch(
@@ -57,7 +57,7 @@ class SwiftASTSerializerTests: XCTestCase {
                         statements: [
                             .return(.constant(.rawConstant("raw_constant")))
                         ]
-                    )
+                    ),
                 ],
                 default: nil
             ),
@@ -68,7 +68,7 @@ class SwiftASTSerializerTests: XCTestCase {
                         .identifier("i"),
                         .constant(0).binary(op: .openRange, rhs: .constant(100)),
                         body: [
-                            .continue(targetLabel: "label")
+                            .continue(targetLabel: "label"),
                         ]
                     ),
                     .continue(),
@@ -83,7 +83,7 @@ class SwiftASTSerializerTests: XCTestCase {
                 body: [
                     .expressions([
                         .block(body: [
-                            .break(targetLabel: "label")
+                            .break(targetLabel: "label"),
                         ])
                     ]),
                     .break(),
@@ -105,20 +105,20 @@ class SwiftASTSerializerTests: XCTestCase {
                 parameters: [.init(name: "a", type: .float)],
                 returnType: .bool,
                 body: [
-                    .expression(.binary(lhs: .identifier("a"), op: .lessThan, rhs: .constant(2)))
+                    .expression(.binary(lhs: .identifier("a"), op: .lessThan, rhs: .constant(2))),
                 ]
             ),
             .guard(.identifier("a"), else: [
                 .return(nil),
             ]),
             .expression(
-                .try(.identifier("a"))
+                .try(.identifier("a")),
             ),
             .expression(
-                .keyPath(.base(.identifier("self")))
+                .keyPath(.base(.identifier("self"))),
             ),
             .expression(
-                .keyPath(baseType: SwiftType.int, .nested(.base(.postfixes(.base(.subscript([.unlabeled(.constant(0))])))), .identifier("self", .nested(.base(.forceUnwrap), .safeUnwrap))))
+                .keyPath(baseType: SwiftType.int, .nested(.base(.postfixes(.base(.subscript([.unlabeled(.constant(0))])))), .identifier("self", .nested(.base(.forceUnwrap), .safeUnwrap)))),
             ),
         ]
 
