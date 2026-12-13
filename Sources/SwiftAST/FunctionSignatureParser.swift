@@ -80,13 +80,13 @@ public final class FunctionSignatureParser {
     /// - Returns: A function signature, with name, parameters and a return type.
     /// - Throws: Lexing errors, if string is malformed.
     public static func parseSignature(from string: String) throws -> FunctionSignature {
-        let lexer = Lexer(input: string)
+        var lexer = Lexer(input: string)
 
-        let signature = try parseSignature(from: lexer)
+        let signature = try parseSignature(from: &lexer)
 
         // Verify extraneous input
         if !lexer.isEof() {
-            let rem = lexer.withTemporaryIndex { lexer.consumeRemaining() }
+            let rem = lexer.withTemporaryIndex { $0.consumeRemaining() }
 
             throw lexer.syntaxError("Extraneous input '\(rem)'")
         }
@@ -122,7 +122,7 @@ public final class FunctionSignatureParser {
     /// signature, starting at the function identifier name.
     /// - Returns: A function signature, with name, parameters and a return type.
     /// - Throws: Lexing errors, if string is malformed.
-    public static func parseSignature(from lexer: Lexer) throws -> FunctionSignature {
+    public static func parseSignature(from lexer: inout Lexer) throws -> FunctionSignature {
         let tokenizer = Tokenizer(lexer: lexer)
 
         // 'mutating'?
@@ -142,8 +142,10 @@ public final class FunctionSignatureParser {
         // Return type (optional)
         var returnType: SwiftType = .void
         if tokenizer.consumeToken(ifTypeIs: .functionArrow) != nil {
-            returnType = try SwiftTypeParser.parse(from: tokenizer.lexer)
+            returnType = try SwiftTypeParser.parse(from: &tokenizer.lexer)
         }
+
+        lexer = tokenizer.lexer
 
         return
             FunctionSignature(
@@ -174,7 +176,7 @@ public final class FunctionSignatureParser {
     /// signature, starting at the 'subscript' keyword.
     /// - Returns: A subscript signature, with parameters and a return type.
     /// - Throws: Lexing errors, if string is malformed.
-    public static func parseSubscriptSignature(from lexer: Lexer) throws -> SubscriptSignature {
+    public static func parseSubscriptSignature(from lexer: inout Lexer) throws -> SubscriptSignature {
         let tokenizer = Tokenizer(lexer: lexer)
 
         try tokenizer.advance(overTokenType: .subscript)
@@ -183,7 +185,9 @@ public final class FunctionSignatureParser {
 
         // Return type
         try tokenizer.advance(overTokenType: .functionArrow) // ->
-        let returnType = try SwiftTypeParser.parse(from: tokenizer.lexer)
+        let returnType = try SwiftTypeParser.parse(from: &tokenizer.lexer)
+
+        lexer = tokenizer.lexer
 
         return
             SubscriptSignature(
@@ -213,13 +217,13 @@ public final class FunctionSignatureParser {
     /// - Returns: A subscript signature, with parameters and a return type.
     /// - Throws: Lexing errors, if string is malformed.
     public static func parseSubscriptSignature(from string: String) throws -> SubscriptSignature {
-        let lexer = Lexer(input: string)
+        var lexer = Lexer(input: string)
 
-        let signature = try parseSubscriptSignature(from: lexer)
+        let signature = try parseSubscriptSignature(from: &lexer)
 
         // Verify extraneous input
         if !lexer.isEof() {
-            let rem = lexer.withTemporaryIndex { lexer.consumeRemaining() }
+            let rem = lexer.withTemporaryIndex { $0.consumeRemaining() }
 
             throw lexer.syntaxError("Extraneous input '\(rem)'")
         }
@@ -287,12 +291,12 @@ public final class FunctionSignatureParser {
     /// - Returns: An array of parameter signatures from the input string.
     /// - Throws: Lexing errors, if string is malformed.
     public static func parseParameters(from string: String) throws -> [ParameterSignature] {
-        let lexer = Lexer(input: string)
-        let params = try parseParameters(from: lexer)
+        var lexer = Lexer(input: string)
+        let params = try parseParameters(from: &lexer)
 
         // Verify extraneous input
         if !lexer.isEof() {
-            let rem = lexer.withTemporaryIndex { lexer.consumeRemaining() }
+            let rem = lexer.withTemporaryIndex { $0.consumeRemaining() }
 
             throw lexer.syntaxError("Extraneous input '\(rem)'")
         }
@@ -361,9 +365,11 @@ public final class FunctionSignatureParser {
     /// list enclosed within parenthesis.
     /// - Returns: An array of parameter signatures from the input string.
     /// - Throws: Lexing errors, if string is malformed.
-    public static func parseParameters(from lexer: Lexer) throws -> [ParameterSignature] {
+    public static func parseParameters(from lexer: inout Lexer) throws -> [ParameterSignature] {
         let tokenizer = Tokenizer(lexer: lexer)
         let params = try parseParameterList(tokenizer: tokenizer)
+
+        lexer = tokenizer.lexer
 
         return params
     }
@@ -477,7 +483,7 @@ public final class FunctionSignatureParser {
         }
 
         attributes.append(contentsOf: try parseTypeAnnotations(tokenizer: tokenizer))
-        type = try SwiftTypeParser.parse(from: tokenizer.lexer)
+        type = try SwiftTypeParser.parse(from: &tokenizer.lexer)
 
         // Append attributes
         switch type {
@@ -525,7 +531,7 @@ public final class FunctionSignatureParser {
             // Skip until comma or closeParens and make a string of that interval
             // to form a meaningful error message
             tokenizer.lexer.skipWhitespace()
-            let range = tokenizer.lexer.startRange()
+            let startIndex = tokenizer.lexer.inputIndex
 
             while !tokenizer.isEof && !tokenizer.tokenType(is: .comma) && !tokenizer.tokenType(is: .closeParens) {
                 tokenizer.skipToken()
@@ -533,13 +539,12 @@ public final class FunctionSignatureParser {
 
             throw tokenizer.lexer.syntaxError(
                 offset: index,
-                "Default values for arguments must either be 'default' or '[]', found '\(range.string())'"
+                "Default values for arguments must either be 'default' or '[]', found '\(tokenizer.lexer.inputString[startIndex..<tokenizer.lexer.inputIndex])'"
             )
         }
     }
 
     private enum Token: String, TokenProtocol {
-        nonisolated(unsafe)
         private static let identifierLexer = (.letter | "_") + (.letter | "_" | .digit)*
 
         case openParens = "("
@@ -560,7 +565,7 @@ public final class FunctionSignatureParser {
         case eof
         case `subscript`
 
-        func advance(in lexer: Lexer) throws {
+        func advance(in lexer: inout Lexer) throws {
             let len = length(in: lexer)
             guard len > 0 else {
                 throw LexerError.miscellaneous("Cannot advance")
@@ -603,7 +608,7 @@ public final class FunctionSignatureParser {
             }
 
             if lexer.safeIsNextChar(equalTo: "_") {
-                return lexer.withTemporaryIndex {
+                return lexer.withTemporaryIndex { lexer in
                     try? lexer.advance()
 
                     if lexer.safeNextCharPasses(with: { !Lexer.isLetter($0) && !Lexer.isDigit($0) && $0 != "_" }) {
@@ -624,7 +629,7 @@ public final class FunctionSignatureParser {
 
             if Lexer.isLetter(next) {
                 guard let ident = try? lexer.withTemporaryIndex(changes: {
-                    try identifierLexer.consume(from: lexer)
+                    try identifierLexer.consume(from: &$0)
                 }) else {
                     return nil
                 }

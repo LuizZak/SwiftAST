@@ -6,9 +6,9 @@ public class SwiftTypeParser {
 
     /// Parses a Swift type from a given type string
     public static func parse(from string: String) throws -> SwiftType {
-        let lexer = Lexer(input: string)
+        var lexer = Lexer(input: string)
 
-        let result = try parse(from: lexer)
+        let result = try parse(from: &lexer)
 
         if !lexer.isEof() {
             throw unexpectedTokenError(lexer: Tokenizer(lexer: lexer))
@@ -130,9 +130,11 @@ public class SwiftTypeParser {
     ///
     /// digit : [0-9] ;
     /// ```
-    public static func parse(from lexer: Lexer) throws -> SwiftType {
+    public static func parse(from lexer: inout Lexer) throws -> SwiftType {
         let tokenizer = Tokenizer(lexer: lexer)
-        return try parseType(tokenizer)
+        let result = try parseType(tokenizer)
+        lexer = tokenizer.lexer
+        return result
     }
 
     private static func parseType(_ lexer: Tokenizer) throws -> SwiftType {
@@ -147,8 +149,10 @@ public class SwiftTypeParser {
             } else if lexer.tokenType(is: .ampersand) {
                 // Protocol type composition
                 let prot
-                    = try verifyProtocolCompositionTrailing(after: [.nominal(ident)],
-                                                            lexer: lexer)
+                    = try verifyProtocolCompositionTrailing(
+                        after: [.nominal(ident)],
+                        lexer: lexer
+                    )
 
                 type = .protocolComposition(prot)
             } else if lexer.tokenType(is: .period) {
@@ -205,7 +209,6 @@ public class SwiftTypeParser {
     ///     : '<' swift-type (',' swift-type)* '>'
     /// ```
     private static func parseNominalType(_ lexer: Tokenizer) throws -> NominalSwiftType {
-
         let identifier = try lexer.advance(overTokenType: .identifier)
 
         // Attempt a generic type parse
@@ -223,7 +226,6 @@ public class SwiftTypeParser {
     ///     : type-identifier '&' type-identifier ('&' type-identifier)* ;
     /// ```
     private static func parseProtocolCompositionComponent(_ lexer: Tokenizer) throws -> ProtocolCompositionComponent {
-
         // Nested type
         if let nested = nestedTypeCategory(at: lexer) {
             switch nested {
@@ -307,7 +309,8 @@ public class SwiftTypeParser {
     /// ```
     private static func verifyProtocolCompositionTrailing(
         after types: [ProtocolCompositionComponent],
-        lexer: Tokenizer) throws -> ProtocolCompositionSwiftType {
+        lexer: Tokenizer
+    ) throws -> ProtocolCompositionSwiftType {
 
         var types = types
 
@@ -651,22 +654,28 @@ public class SwiftTypeParser {
             switch parameters[0].1 {
             case .nominal(let nominal):
                 let prot =
-                    try verifyProtocolCompositionTrailing(after: [.nominal(nominal)],
-                                                          lexer: lexer)
+                    try verifyProtocolCompositionTrailing(
+                        after: [.nominal(nominal)],
+                        lexer: lexer
+                    )
 
                 return .protocolComposition(prot)
 
             case .nested(let nested):
                 let prot =
-                    try verifyProtocolCompositionTrailing(after: [.nested(nested)],
-                                                          lexer: lexer)
+                    try verifyProtocolCompositionTrailing(
+                        after: [.nested(nested)],
+                        lexer: lexer
+                    )
 
                 return .protocolComposition(prot)
 
             case .protocolComposition(let composition):
                 let prot =
-                    try verifyProtocolCompositionTrailing(after: Array(composition),
-                                                          lexer: lexer)
+                    try verifyProtocolCompositionTrailing(
+                        after: Array(composition),
+                        lexer: lexer
+                    )
 
                 return .protocolComposition(prot)
 
@@ -739,6 +748,7 @@ public class SwiftTypeParser {
                 }
 
                 return attribute
+
             case "escaping":
                 let attribute = BlockTypeAttribute.escaping
 
@@ -749,6 +759,7 @@ public class SwiftTypeParser {
                 }
 
                 return attribute
+
             case "convention":
                 try lexer.advance(overTokenType: .openParens)
 
@@ -764,11 +775,12 @@ public class SwiftTypeParser {
                     return .convention(.block)
 
                 case "swift":
-                    // Althouugh 'swift' is a valid block convention, by default
+                    // Although 'swift' is a valid block convention, by default
                     // all blocks are swift convention unless otherwise stated,
                     // so simply return as no convention block and parsing will
                     // default to a swift block
                     backtracker.backtrack()
+
                 default:
                     backtracker.backtrack()
                 }
@@ -787,9 +799,11 @@ public class SwiftTypeParser {
         // Meta-type / nested type
         if lexer.consumeToken(ifTypeIs: .period) != nil {
             let bt = lexer.backtracker()
+
             guard let ident = lexer.consumeToken(ifTypeIs: .identifier)?.value else {
                 throw unexpectedTokenError(lexer: lexer)
             }
+
             if ident == "Type" || ident == "Protocol" {
                 return try verifyTrailing(after: .metatype(for: type), lexer: lexer)
             }
@@ -808,8 +822,7 @@ public class SwiftTypeParser {
 
         // Implicitly unwrapped optional
         if lexer.consumeToken(ifTypeIs: .exclamationMark) != nil {
-            return try verifyTrailing(after: .implicitUnwrappedOptional(type),
-                                      lexer: lexer)
+            return try verifyTrailing(after: .implicitUnwrappedOptional(type), lexer: lexer)
         }
 
         return type
@@ -866,10 +879,13 @@ public class SwiftTypeParser {
             switch self {
             case .invalidType:
                 return "Invalid Swift type signature"
+
             case .expectedBlockType(let offset):
                 return "Expected block type at column \(offset + 1)"
+
             case .expectedMetatype(let offset):
                 return "Expected .Type or .Protocol metatype at column \(offset + 1)"
+
             case let .notProtocolComposable(type, offset):
                 return """
                     Found protocol composition, but type \(type) is not composable \
@@ -877,6 +893,7 @@ public class SwiftTypeParser {
                     """
             case let .unexpectedToken(token, offset):
                 return "Unexpected token '\(token)' at column \(offset + 1)"
+
             case let .expectedOfToken(offset):
                 return "Expected 'of' at column \(offset + 1)"
             }
@@ -885,9 +902,7 @@ public class SwiftTypeParser {
 }
 
 enum SwiftTypeToken: String, TokenProtocol {
-    nonisolated(unsafe)
     private static let identifierLexer = (.letter | "_") + (.letter | "_" | .digit)*
-    nonisolated(unsafe)
     private static let signedIntegerLexer = ["-"] + .digit+
 
     public static let eofToken: SwiftTypeToken = .eof
@@ -928,26 +943,36 @@ enum SwiftTypeToken: String, TokenProtocol {
              .colon, .ampersand, .openBrace, .closeBrace, .openBracket,
              .closeBracket, .comma, .at:
             return 1
+
         case .functionArrow:
             return 2
+
         case .ellipsis, .any:
             return 3
+
         case .some, .each:
             return 4
+
         case .inout:
             return 5
+
         case .repeat:
             return 6
+
         case .identifier:
             return SwiftTypeToken.identifierLexer.maximumLength(in: lexer) ?? 0
+
         case .signedInteger:
             return SwiftTypeToken.signedIntegerLexer.maximumLength(in: lexer) ?? 0
+
         case .eof:
             return 0
         }
     }
 
     public static func tokenType(at lexer: Lexer) -> SwiftTypeToken? {
+        var lexer = lexer
+
         do {
             let next = try lexer.peek()
 
@@ -955,34 +980,47 @@ enum SwiftTypeToken: String, TokenProtocol {
             switch next {
             case "(":
                 return .openParens
+
             case ")":
                 return .closeParens
+
             case ".":
                 if lexer.checkNext(matches: "...") {
                     return .ellipsis
                 }
 
                 return .period
+
             case "?":
+
                 return .questionMark
             case "!":
+
                 return .exclamationMark
             case ":":
+
                 return .colon
             case "&":
+
                 return .ampersand
             case "[":
+
                 return .openBrace
             case "]":
+
                 return .closeBrace
             case "<":
+
                 return .openBracket
             case ">":
+
                 return .closeBracket
             case "@":
+
                 return .at
             case ",":
                 return .comma
+
             case "-":
                 if try lexer.peekForward() == ">" {
                     try lexer.advanceLength(2)
@@ -994,6 +1032,7 @@ enum SwiftTypeToken: String, TokenProtocol {
                 if numberRule.passes(in: lexer) {
                     return .signedInteger
                 }
+
             default:
                 break
             }
@@ -1001,19 +1040,25 @@ enum SwiftTypeToken: String, TokenProtocol {
             // Identifier
             if identifierLexer.passes(in: lexer) {
                 // Check it's not actually a keyword
-                let ident = try lexer.withTemporaryIndex { try identifierLexer.consume(from: lexer) }
+                let ident = try lexer.withTemporaryIndex { try identifierLexer.consume(from: &$0) }
 
-                if ident == "inout" {
+                switch ident {
+                case "inout":
                     return .inout
-                } else if ident == "some" {
+
+                case "some":
                     return .some
-                } else if ident == "any" {
+
+                case "any":
                     return .any
-                } else if ident == "repeat" {
+
+                case "repeat":
                     return .repeat
-                } else if ident == "each" {
+
+                case "each":
                     return .each
-                } else {
+
+                default:
                     return .identifier
                 }
             }
@@ -1034,7 +1079,6 @@ private extension SwiftType {
     func withAttributes(_ attributes: [BlockTypeAttribute]) -> SwiftType {
         switch self {
         case .block(let blockType):
-
             return .block(
                 returnType: blockType.returnType,
                 parameters: blockType.parameters,

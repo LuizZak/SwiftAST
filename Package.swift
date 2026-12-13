@@ -16,7 +16,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/LuizZak/MiniLexer.git", exact: "0.10.0"),
+        .package(url: "https://github.com/LuizZak/MiniLexer.git", exact: "0.14.0"),
         .package(url: "https://github.com/LuizZak/MiniGraphviz.git", exact: "0.2.0"),
         .package(url: "https://github.com/LuizZak/MiniDigraph.git", exact: "0.9.1"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
