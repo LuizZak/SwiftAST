@@ -37,7 +37,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n1 [label="entry"]
                     n2 [label="{compound}"]
                     n3 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                 }
@@ -82,7 +82,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n8 [label="b"]
                     n9 [label="{end scope of {compound}}"]
                     n10 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4
@@ -146,7 +146,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n18 [label="{end scope of {defer}}"]
                     n19 [label="{end scope of {compound}}"]
                     n20 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4
@@ -222,7 +222,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n22 [label="{end scope of {catch}}"]
                     n23 [label="{end scope of {if}}"]
                     n24 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4
@@ -294,7 +294,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n16 [label="ifBody: Int = 0"]
                     n17 [label="{end scope of {if}}"]
                     n18 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4
@@ -358,7 +358,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n14 [label="c: Int = 0"]
                     n15 [label="{end scope of {for}}"]
                     n16 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4
@@ -408,7 +408,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n4 [label="a"]
                     n5 [label="{return}"]
                     n6 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4
@@ -447,7 +447,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n6 [label="{exp}"]
                     n7 [label="b"]
                     n8 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4
@@ -502,7 +502,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n16 [label="postDo"]
                     n17 [label="{end scope of {compound}}"]
                     n18 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4
@@ -572,7 +572,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                     n14 [label="catchBlock"]
                     n15 [label="e"]
                     n16 [label="exit"]
-                
+
                     n1 -> n2
                     n2 -> n3
                     n3 -> n4

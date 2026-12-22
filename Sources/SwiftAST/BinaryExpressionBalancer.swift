@@ -31,7 +31,7 @@ public class BinaryExpressionBalancer {
         case .left:
             didMutate = true
             return rotateLeft(binary)
-        
+
         case .right:
             didMutate = true
             return rotateRight(binary)

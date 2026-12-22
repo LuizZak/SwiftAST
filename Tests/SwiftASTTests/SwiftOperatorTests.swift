@@ -18,12 +18,12 @@ class SwiftOperatorTests: XCTestCase {
         assert(.subtract, is: .arithmetic, precedenceAsInfix: .additionPrecedence)
         assert(.bitwiseOr, is: .bitwise, precedenceAsInfix: .additionPrecedence)
         assert(.bitwiseXor, is: .bitwise, precedenceAsInfix: .additionPrecedence)
-        
+
         assert(.openRange, is: .range, precedenceAsInfix: .rangePrecedence)
         assert(.closedRange, is: .range, precedenceAsInfix: .rangePrecedence)
-        
+
         assert(.nullCoalesce, is: .nullCoalesce, precedenceAsInfix: .nullCoalescePrecedence)
-        
+
         assert(.lessThan, is: .comparison, precedenceAsInfix: .comparisonPrecedence)
         assert(.lessThanOrEqual, is: .comparison, precedenceAsInfix: .comparisonPrecedence)
         assert(.greaterThan, is: .comparison, precedenceAsInfix: .comparisonPrecedence)

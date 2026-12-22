@@ -10,9 +10,9 @@ public enum TypeFormatter {
         includeFuncKeyword: Bool = false,
         includeStatic: Bool = true
     ) -> String {
-        
+
         var result = ""
-        
+
         if signature.isStatic && includeStatic {
             result += "static "
         }
@@ -24,21 +24,21 @@ public enum TypeFormatter {
                 result += traitDesc + " "
             }
         }
-        
+
         if includeFuncKeyword {
             result += "func "
         }
-        
+
         if includeName {
             result += signature.name
         }
-        
+
         result += asString(parameters: signature.parameters)
-        
+
         if signature.returnType != .void {
             result += " -> \(stringify(signature.returnType))"
         }
-        
+
         return result
     }
 
@@ -48,38 +48,38 @@ public enum TypeFormatter {
         includeSubscriptKeyword: Bool = true,
         includeStatic: Bool = true
     ) -> String {
-        
+
         var result = ""
-        
+
         if signature.isStatic && includeStatic {
             result += "static "
         }
-        
+
         if includeSubscriptKeyword {
             result += "subscript"
         }
-        
+
         result += asString(parameters: signature.parameters)
-        
+
         if signature.returnType != .void {
             result += " -> \(stringify(signature.returnType))"
         }
-        
+
         return result
     }
-    
+
     /// Generates a string representation of a given set of function parameters,
     /// with parenthesis enclosing the types.
     ///
     /// Returns an empty set of parenthesis if the parameters are empty.
     public static func asString(parameters: [ParameterSignature]) -> String {
         var result = "("
-        
+
         result += parameters.map(\.description).joined(separator: ", ")
-        
+
         return result + ")"
     }
-    
+
     public static func stringify(_ type: SwiftType) -> String {
         type.description
     }

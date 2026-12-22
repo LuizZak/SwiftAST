@@ -238,7 +238,7 @@ extension BinaryExpressionBalancerTests {
         let exp2 = associateLeft(rhs, lhs)
 
         let sut = BinaryExpressionBalancer()
-        
+
         return (sut.balance(exp1), sut.balance(exp2))
     }
 

@@ -677,11 +677,11 @@ private func assertLinesMatch(
         \(firstChangedLine.element.1)
         --
         Strings:
-        
+
         \(actual)
-        
+
         vs
-        
+
         \(expected)
         """,
         file: file,

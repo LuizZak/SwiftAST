@@ -83,7 +83,7 @@ class FunctionSignatureTests: XCTestCase {
             ]
         )
     }
-    
+
     func testAsSelector() {
         XCTAssertEqual(
             FunctionSignature(name: "test", parameters: []).asSelector,
@@ -105,7 +105,7 @@ class FunctionSignatureTests: XCTestCase {
                               ]).asSelector,
             SelectorSignature(isStatic: false, keywords: ["addObserver", nil, "forEventType"])
         )
-        
+
         // Tests that if the first label from a function signature is not empty
         // that it is joined with the function name to form a single camelcased
         // method name

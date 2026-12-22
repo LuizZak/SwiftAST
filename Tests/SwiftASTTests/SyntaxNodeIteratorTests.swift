@@ -1372,11 +1372,11 @@ extension SyntaxNodeIteratorTests {
                     Expected index \(i) of iterator are unequal switch cases:
 
                     Expected:
-                    
+
                     \(dumpNode(exp))
 
                     Found:
-                    
+
                     \(dumpNode(act))
                     """,
                     file: expected.file,
@@ -1391,11 +1391,11 @@ extension SyntaxNodeIteratorTests {
                     Expected index \(i) of iterator are unequal switch default cases:
 
                     Expected:
-                    
+
                     \(dumpNode(exp))
 
                     Found:
-                    
+
                     \(dumpNode(act))
                     """,
                     file: expected.file,
@@ -1410,11 +1410,11 @@ extension SyntaxNodeIteratorTests {
                     Expected index \(i) of iterator are unequal conditional clauses:
 
                     Expected:
-                    
+
                     \(dumpNode(exp))
 
                     Found:
-                    
+
                     \(dumpNode(act))
                     """,
                     file: expected.file,
@@ -1429,11 +1429,11 @@ extension SyntaxNodeIteratorTests {
                     Expected index \(i) of iterator are unequal conditional clause elements:
 
                     Expected:
-                    
+
                     \(dumpNode(exp))
 
                     Found:
-                    
+
                     \(dumpNode(act))
                     """,
                     file: expected.file,
