@@ -23,9 +23,10 @@ public final class FunctionSignatureParser {
     ///     | '_' ':'
     ///     ;
     /// ```
-    public static func parseIdentifier(from lexer: Lexer) throws -> FunctionIdentifier {
-
+    public static func parseIdentifier(from lexer: inout Lexer) throws -> FunctionIdentifier {
         let tokenizer = Tokenizer(lexer: lexer)
+
+        defer { lexer = tokenizer.lexer }
 
         let identifier = String(try tokenizer.advance(overTokenType: .identifier).value)
         var params: [String?] = []
@@ -60,7 +61,7 @@ public final class FunctionSignatureParser {
     ///
     /// ```
     /// function-signature
-    ///     | 'mutating'? identifier parameter-signature throws-clause? return-type?
+    ///     : 'mutating'? identifier parameter-signature throws-clause? return-type?
     ///     ;
     ///
     /// throws-clause
@@ -103,7 +104,7 @@ public final class FunctionSignatureParser {
     ///
     /// ```
     /// function-signature
-    ///     | 'mutating'? identifier parameter-signature throws-clause? return-type?
+    ///     : 'mutating'? identifier parameter-signature throws-clause? return-type?
     ///     ;
     ///
     /// throws-clause
@@ -125,6 +126,8 @@ public final class FunctionSignatureParser {
     public static func parseSignature(from lexer: inout Lexer) throws -> FunctionSignature {
         let tokenizer = Tokenizer(lexer: lexer)
 
+        defer { lexer = tokenizer.lexer }
+
         // 'mutating'?
         var isMutating = false
         if tokenizer.consumeToken(ifTypeIs: .mutating) != nil {
@@ -145,8 +148,6 @@ public final class FunctionSignatureParser {
             returnType = try SwiftTypeParser.parse(from: &tokenizer.lexer)
         }
 
-        lexer = tokenizer.lexer
-
         return
             FunctionSignature(
                 name: String(identifier.value),
@@ -166,7 +167,7 @@ public final class FunctionSignatureParser {
     ///
     /// ```
     /// subscript-signature
-    ///     | 'subscript' parameter-signature return-type
+    ///     : 'subscript' parameter-signature return-type
     ///     ;
     /// ```
     ///
@@ -206,7 +207,7 @@ public final class FunctionSignatureParser {
     ///
     /// ```
     /// subscript-signature
-    ///     | 'subscript' parameter-signature return-type
+    ///     : 'subscript' parameter-signature return-type
     ///     ;
     /// ```
     ///
