@@ -11,7 +11,7 @@ public class SwiftTypeParser {
         let result = try parse(from: &lexer)
 
         if !lexer.isEof() {
-            throw unexpectedTokenError(lexer: Tokenizer(lexer: lexer))
+            throw unexpectedTokenError(tokenizer: Tokenizer(lexer: lexer))
         }
 
         return result
@@ -132,38 +132,38 @@ public class SwiftTypeParser {
     /// ```
     public static func parse(from lexer: inout Lexer) throws -> SwiftType {
         let tokenizer = Tokenizer(lexer: lexer)
+        defer { lexer = tokenizer.lexer }
         let result = try parseType(tokenizer)
-        lexer = tokenizer.lexer
         return result
     }
 
-    private static func parseType(_ lexer: Tokenizer) throws -> SwiftType {
+    private static func parseType(_ tokenizer: Tokenizer) throws -> SwiftType {
         let type: SwiftType
 
-        if lexer.tokenType(is: .identifier) {
-            let ident = try parseNominalType(lexer)
+        if tokenizer.tokenType(is: .identifier) {
+            let ident = try parseNominalType(tokenizer)
 
             // Void type
             if ident == .typeName("Void") {
                 type = .void
-            } else if lexer.tokenType(is: .ampersand) {
+            } else if tokenizer.tokenType(is: .ampersand) {
                 // Protocol type composition
                 let prot
                     = try verifyProtocolCompositionTrailing(
                         after: [.nominal(ident)],
-                        lexer: lexer
+                        tokenizer: tokenizer
                     )
 
                 type = .protocolComposition(prot)
-            } else if lexer.tokenType(is: .period) {
+            } else if tokenizer.tokenType(is: .period) {
                 // Verify meta-type access
                 var isMetatypeAccess = false
 
-                let periodBT = lexer.backtracker()
-                if lexer.consumeToken(ifTypeIs: .period) != nil {
+                let periodBT = tokenizer.backtracker()
+                if tokenizer.consumeToken(ifTypeIs: .period) != nil {
                     // Backtrack out of this method, in case it's actually a metatype
                     // trailing
-                    if let identifier = lexer.consumeToken(ifTypeIs: .identifier)?.value,
+                    if let identifier = tokenizer.consumeToken(ifTypeIs: .identifier)?.value,
                         identifier == "Type" || identifier == "Protocol" {
                         isMetatypeAccess = true
                     }
@@ -173,28 +173,28 @@ public class SwiftTypeParser {
 
                 // Nested type
                 if !isMetatypeAccess {
-                    type = try parseNestedType(lexer, after: .nominal(ident))
+                    type = try parseNestedType(tokenizer, after: .nominal(ident))
                 } else {
                     type = .nominal(ident)
                 }
             } else {
                 type = .nominal(ident)
             }
-        } else if lexer.tokenType(is: .openBrace) {
-            type = try parseArrayOrInlineArrayOrDictionary(lexer)
-        } else if lexer.tokenType(is: .openParens) || lexer.tokenType(is: .at) {
-            type = try parseTupleOrBlock(lexer)
-        } else if lexer.tokenType(is: .some) {
-            type = try parseOpaqueType(lexer)
-        } else if lexer.tokenType(is: .any) {
-            type = try parseBoxedType(lexer)
-        } else if lexer.tokenType(is: .repeat) || lexer.tokenType(is: .each) {
-            type = try parseParameterPack(lexer)
+        } else if tokenizer.tokenType(is: .openBrace) {
+            type = try parseArrayOrInlineArrayOrDictionary(tokenizer)
+        } else if tokenizer.tokenType(is: .openParens) || tokenizer.tokenType(is: .at) {
+            type = try parseTupleOrBlock(tokenizer)
+        } else if tokenizer.tokenType(is: .some) {
+            type = try parseOpaqueType(tokenizer)
+        } else if tokenizer.tokenType(is: .any) {
+            type = try parseBoxedType(tokenizer)
+        } else if tokenizer.tokenType(is: .repeat) || tokenizer.tokenType(is: .each) {
+            type = try parseParameterPack(tokenizer)
         } else {
-            throw unexpectedTokenError(lexer: lexer)
+            throw unexpectedTokenError(tokenizer: tokenizer)
         }
 
-        return try verifyTrailing(after: type, lexer: lexer)
+        return try verifyTrailing(after: type, tokenizer: tokenizer)
     }
 
     /// Parses a nominal identifier type.
@@ -208,13 +208,13 @@ public class SwiftTypeParser {
     /// generic-argument-clause
     ///     : '<' swift-type (',' swift-type)* '>'
     /// ```
-    private static func parseNominalType(_ lexer: Tokenizer) throws -> NominalSwiftType {
-        let identifier = try lexer.advance(overTokenType: .identifier)
+    private static func parseNominalType(_ tokenizer: Tokenizer) throws -> NominalSwiftType {
+        let identifier = try tokenizer.advance(overTokenType: .identifier)
 
         // Attempt a generic type parse
         let type =
             try verifyGenericArgumentsTrailing(after: String(identifier.value),
-                                               lexer: lexer)
+                                               tokenizer: tokenizer)
 
         return type
     }
@@ -225,41 +225,41 @@ public class SwiftTypeParser {
     /// protocol-composition
     ///     : type-identifier '&' type-identifier ('&' type-identifier)* ;
     /// ```
-    private static func parseProtocolCompositionComponent(_ lexer: Tokenizer) throws -> ProtocolCompositionComponent {
+    private static func parseProtocolCompositionComponent(_ tokenizer: Tokenizer) throws -> ProtocolCompositionComponent {
         // Nested type
-        if let nested = nestedTypeCategory(at: lexer) {
+        if let nested = nestedTypeCategory(at: tokenizer) {
             switch nested {
             case .nested:
-                let base = try parseNominalType(lexer)
-                let nested = try parseNestedType(lexer, after: .nominal(base))
+                let base = try parseNominalType(tokenizer)
+                let nested = try parseNestedType(tokenizer, after: .nominal(base))
 
                 switch nested {
                 case .nested(let nested):
                     return .nested(nested)
                 default:
-                    throw notProtocolComposableError(type: try parseType(lexer), lexer: lexer)
+                    throw notProtocolComposableError(type: try parseType(tokenizer), tokenizer: tokenizer)
                 }
             case .metatype:
-                throw notProtocolComposableError(type: try parseType(lexer), lexer: lexer)
+                throw notProtocolComposableError(type: try parseType(tokenizer), tokenizer: tokenizer)
             }
         }
 
         // Nominal type
-        let nominal = try parseNominalType(lexer)
+        let nominal = try parseNominalType(tokenizer)
 
         return .nominal(nominal)
     }
 
     /// Returns the category of a nesting at a given point of the provided lexer.
     /// Returns nil, in case no nested type was found to test for at all.
-    private static func nestedTypeCategory(at lexer: Tokenizer) -> NestedTypeCategory? {
-        let bt = lexer.backtracker()
+    private static func nestedTypeCategory(at tokenizer: Tokenizer) -> NestedTypeCategory? {
+        let bt = tokenizer.backtracker()
         defer {
             bt.backtrack()
         }
 
         do {
-            let base = try parseType(lexer)
+            let base = try parseType(tokenizer)
 
             switch base {
             case .nested:
@@ -274,18 +274,18 @@ public class SwiftTypeParser {
         }
     }
 
-    private static func parseNestedType(_ lexer: Tokenizer, after base: SwiftType) throws -> SwiftType {
+    private static func parseNestedType(_ tokenizer: Tokenizer, after base: SwiftType) throws -> SwiftType {
         var baseType: SwiftType = base
 
         repeat {
-            let periodBT = lexer.backtracker()
+            let periodBT = tokenizer.backtracker()
 
-            try lexer.advance(overTokenType: .period)
+            try tokenizer.advance(overTokenType: .period)
 
             do {
                 // Check if the nesting is not actually a metatype access
-                let identBT = lexer.backtracker()
-                let ident = lexer.consumeToken(ifTypeIs: .identifier)?.value
+                let identBT = tokenizer.backtracker()
+                let ident = tokenizer.consumeToken(ifTypeIs: .identifier)?.value
                 if ident == "Type" || ident == "Protocol" {
                     periodBT.backtrack()
                     break
@@ -294,9 +294,9 @@ public class SwiftTypeParser {
                 identBT.backtrack()
             }
 
-            let next = try parseNominalType(lexer)
+            let next = try parseNominalType(tokenizer)
             baseType = .nested(.init(base: base, nested: next))
-        } while lexer.tokenType(is: .period)
+        } while tokenizer.tokenType(is: .period)
 
         return baseType
     }
@@ -309,19 +309,19 @@ public class SwiftTypeParser {
     /// ```
     private static func verifyProtocolCompositionTrailing(
         after types: [ProtocolCompositionComponent],
-        lexer: Tokenizer
+        tokenizer: Tokenizer
     ) throws -> ProtocolCompositionSwiftType {
 
         var types = types
 
-        while lexer.consumeToken(ifTypeIs: .ampersand) != nil {
+        while tokenizer.consumeToken(ifTypeIs: .ampersand) != nil {
             // If we find a parenthesis, unwrap the tuple (if it's a tuple) and
             // check if all its inner types are nominal, then it's a composable
             // type.
-            if lexer.tokenType(is: .openParens) {
-                let toParens = lexer.backtracker()
+            if tokenizer.tokenType(is: .openParens) {
+                let toParens = tokenizer.backtracker()
 
-                let type = try parseType(lexer)
+                let type = try parseType(tokenizer)
                 switch type {
 
                 case .nominal(let nominal):
@@ -336,10 +336,10 @@ public class SwiftTypeParser {
                 default:
                     toParens.backtrack()
 
-                    throw notProtocolComposableError(type: type, lexer: lexer)
+                    throw notProtocolComposableError(type: type, tokenizer: tokenizer)
                 }
             } else {
-                types.append(try parseProtocolCompositionComponent(lexer))
+                types.append(try parseProtocolCompositionComponent(tokenizer))
             }
         }
 
@@ -354,20 +354,20 @@ public class SwiftTypeParser {
     /// ```
     private static func verifyGenericArgumentsTrailing(
         after typeName: String,
-        lexer: Tokenizer
+        tokenizer: Tokenizer
     ) throws -> NominalSwiftType {
 
-        guard lexer.consumeToken(ifTypeIs: .openBracket) != nil else {
+        guard tokenizer.consumeToken(ifTypeIs: .openBracket) != nil else {
             return .typeName(typeName)
         }
 
         var types: [GenericArgumentSwiftType] = []
 
         repeat {
-            types.append(try parseGenericArgument(lexer))
-        } while !lexer.isEof && lexer.consumeToken(ifTypeIs: .comma) != nil
+            types.append(try parseGenericArgument(tokenizer))
+        } while !tokenizer.isEof && tokenizer.consumeToken(ifTypeIs: .comma) != nil
 
-        try lexer.advance(overTokenType: .closeBracket)
+        try tokenizer.advance(overTokenType: .closeBracket)
 
         return .generic(typeName, parameters: .fromCollection(types))
     }
@@ -380,12 +380,12 @@ public class SwiftTypeParser {
     ///     | swift-type
     ///     ;
     /// ```
-    private static func parseGenericArgument(_ lexer: Tokenizer) throws -> GenericArgumentSwiftType {
-        if let integer = lexer.consumeToken(ifTypeIs: .signedInteger), let value = Int(integer.value) {
+    private static func parseGenericArgument(_ tokenizer: Tokenizer) throws -> GenericArgumentSwiftType {
+        if let integer = tokenizer.consumeToken(ifTypeIs: .signedInteger), let value = Int(integer.value) {
             return .literal(value)
         }
 
-        return .type(try parseType(lexer))
+        return .type(try parseType(tokenizer))
     }
 
     /// Parses an array, inline array, or dictionary type.
@@ -400,32 +400,32 @@ public class SwiftTypeParser {
     /// dictionary
     ///     : '[' type ':' type ']' ;
     /// ```
-    private static func parseArrayOrInlineArrayOrDictionary(_ lexer: Tokenizer) throws -> SwiftType {
-        try lexer.advance(overTokenType: .openBrace)
+    private static func parseArrayOrInlineArrayOrDictionary(_ tokenizer: Tokenizer) throws -> SwiftType {
+        try tokenizer.advance(overTokenType: .openBrace)
 
-        if let count = lexer.consumeToken(ifTypeIs: .signedInteger), let intCount = Int(count.value) {
-            let ident = try lexer.advance(overTokenType: .identifier)
+        if let count = tokenizer.consumeToken(ifTypeIs: .signedInteger), let intCount = Int(count.value) {
+            let ident = try tokenizer.advance(overTokenType: .identifier)
             if ident.value != "of" {
-                throw expectedOfTokenError(lexer: lexer)
+                throw expectedOfTokenError(tokenizer: tokenizer)
             }
 
-            let type = try parseType(lexer)
+            let type = try parseType(tokenizer)
 
-            try lexer.advance(overTokenType: .closeBrace)
+            try tokenizer.advance(overTokenType: .closeBrace)
 
             return .inlineArray(count: intCount, type)
         }
 
-        let type1 = try parseType(lexer)
+        let type1 = try parseType(tokenizer)
         var type2: SwiftType?
 
-        if lexer.tokenType(is: .colon) {
-            lexer.consumeToken(ifTypeIs: .colon)
+        if tokenizer.tokenType(is: .colon) {
+            tokenizer.consumeToken(ifTypeIs: .colon)
 
-            type2 = try parseType(lexer)
+            type2 = try parseType(tokenizer)
         }
 
-        try lexer.advance(overTokenType: .closeBrace)
+        try tokenizer.advance(overTokenType: .closeBrace)
 
         if let type2 = type2 {
             return .dictionary(key: type1, value: type2)
@@ -440,10 +440,10 @@ public class SwiftTypeParser {
     /// opaque
     ///     : 'some' type ;
     /// ```
-    private static func parseOpaqueType(_ lexer: Tokenizer) throws -> SwiftType {
-        try lexer.advance(overTokenType: .some)
+    private static func parseOpaqueType(_ tokenizer: Tokenizer) throws -> SwiftType {
+        try tokenizer.advance(overTokenType: .some)
 
-        let type = try parseType(lexer)
+        let type = try parseType(tokenizer)
 
         return .opaque(type)
     }
@@ -454,10 +454,10 @@ public class SwiftTypeParser {
     /// boxed
     ///     : 'any' type ;
     /// ```
-    private static func parseBoxedType(_ lexer: Tokenizer) throws -> SwiftType {
-        try lexer.advance(overTokenType: .any)
+    private static func parseBoxedType(_ tokenizer: Tokenizer) throws -> SwiftType {
+        try tokenizer.advance(overTokenType: .any)
 
-        let type = try parseType(lexer)
+        let type = try parseType(tokenizer)
 
         return .boxed(type)
     }
@@ -470,15 +470,15 @@ public class SwiftTypeParser {
     ///     | 'each' swift-type
     ///     ;
     /// ```
-    private static func parseParameterPack(_ lexer: Tokenizer) throws -> SwiftType {
-        if lexer.consumeToken(ifTypeIs: .repeat) != nil {
-            let type = try parseType(lexer)
+    private static func parseParameterPack(_ tokenizer: Tokenizer) throws -> SwiftType {
+        if tokenizer.consumeToken(ifTypeIs: .repeat) != nil {
+            let type = try parseType(tokenizer)
 
             return .parameterPack(.repeat(type))
         } else {
-            try lexer.advance(overTokenType: .each)
+            try tokenizer.advance(overTokenType: .each)
 
-            let type = try parseType(lexer)
+            let type = try parseType(tokenizer)
 
             return .parameterPack(.each(type))
         }
@@ -521,11 +521,11 @@ public class SwiftTypeParser {
     ///     | '@' identifier '(' ..* ')'
     ///     ;
     /// ```
-    private static func parseTupleOrBlock(_ lexer: Tokenizer) throws -> SwiftType {
+    private static func parseTupleOrBlock(_ tokenizer: Tokenizer) throws -> SwiftType {
         var attributes: [BlockTypeAttribute] = []
 
         func verifyAndSkipAnnotations() throws {
-            if let attr = verifyBlockTypeAttribute(lexer: lexer) {
+            if let attr = verifyBlockTypeAttribute(tokenizer: tokenizer) {
                 attributes.append(attr)
 
                 // Check for another attribute
@@ -533,20 +533,20 @@ public class SwiftTypeParser {
                 return
             }
 
-            guard lexer.consumeToken(ifTypeIs: .at) != nil else {
+            guard tokenizer.consumeToken(ifTypeIs: .at) != nil else {
                 return
             }
 
-            try lexer.advance(overTokenType: .identifier)
+            try tokenizer.advance(overTokenType: .identifier)
 
             // Check for parenthesis on the annotation by detecting an open parens
             // with no whitespace right after the annotation identifier
-            if lexer.lexer.safeIsNextChar(equalTo: "(") && lexer.consumeToken(ifTypeIs: .openParens) != nil {
-                while !lexer.isEof && !lexer.tokenType(is: .closeParens) {
-                    try lexer.advance(overTokenType: lexer.tokenType())
+            if tokenizer.lexer.safeIsNextChar(equalTo: "(") && tokenizer.consumeToken(ifTypeIs: .openParens) != nil {
+                while !tokenizer.isEof && !tokenizer.tokenType(is: .closeParens) {
+                    try tokenizer.advance(overTokenType: tokenizer.tokenType())
                 }
 
-                try lexer.advance(overTokenType: .closeParens)
+                try tokenizer.advance(overTokenType: .closeParens)
             }
 
             // Check for another attribute
@@ -565,18 +565,18 @@ public class SwiftTypeParser {
         try verifyAndSkipAnnotations()
         let funcAttributes = flushAnnotations()
 
-        try lexer.advance(overTokenType: .openParens)
+        try tokenizer.advance(overTokenType: .openParens)
 
-        while !lexer.tokenType(is: .closeParens) {
+        while !tokenizer.tokenType(is: .closeParens) {
             // Inout label
             var expectsType = false
 
-            if lexer.consumeToken(ifTypeIs: .inout) != nil {
+            if tokenizer.consumeToken(ifTypeIs: .inout) != nil {
                 expectsType = true
             }
 
             // Attributes
-            if lexer.tokenType(is: .at) {
+            if tokenizer.tokenType(is: .at) {
                 expectsType = true
             }
 
@@ -586,37 +586,37 @@ public class SwiftTypeParser {
             // to be read
             if !expectsType {
                 // Check if we're handling a label
-                let hasSingleLabel: Bool = lexer.backtracking {
-                    lexer.consumeToken(ifTypeIs: .identifier) != nil
-                        && lexer.consumeToken(ifTypeIs: .colon) != nil
+                let hasSingleLabel: Bool = tokenizer.backtracking {
+                    tokenizer.consumeToken(ifTypeIs: .identifier) != nil
+                        && tokenizer.consumeToken(ifTypeIs: .colon) != nil
                 }
-                let hasDoubleLabel: Bool = lexer.backtracking {
-                    lexer.consumeToken(ifTypeIs: .identifier) != nil
-                        && lexer.consumeToken(ifTypeIs: .identifier) != nil
-                        && lexer.consumeToken(ifTypeIs: .colon) != nil
+                let hasDoubleLabel: Bool = tokenizer.backtracking {
+                    tokenizer.consumeToken(ifTypeIs: .identifier) != nil
+                        && tokenizer.consumeToken(ifTypeIs: .identifier) != nil
+                        && tokenizer.consumeToken(ifTypeIs: .colon) != nil
                 }
 
                 if hasSingleLabel {
-                    label = (lexer.consumeToken(ifTypeIs: .identifier)?.value).map(String.init)
-                    lexer.consumeToken(ifTypeIs: .colon)
+                    label = (tokenizer.consumeToken(ifTypeIs: .identifier)?.value).map(String.init)
+                    tokenizer.consumeToken(ifTypeIs: .colon)
                 } else if hasDoubleLabel {
-                    lexer.consumeToken(ifTypeIs: .identifier)
-                    lexer.consumeToken(ifTypeIs: .identifier)
-                    lexer.consumeToken(ifTypeIs: .colon)
+                    tokenizer.consumeToken(ifTypeIs: .identifier)
+                    tokenizer.consumeToken(ifTypeIs: .identifier)
+                    tokenizer.consumeToken(ifTypeIs: .colon)
                 }
             }
 
             // Inout label
-            if lexer.consumeToken(ifTypeIs: .inout) != nil {
+            if tokenizer.consumeToken(ifTypeIs: .inout) != nil {
                 if expectsType {
-                    throw unexpectedTokenError(lexer: lexer)
+                    throw unexpectedTokenError(tokenizer: tokenizer)
                 }
             }
 
-            let type = try parseType(lexer)
+            let type = try parseType(tokenizer)
 
             // Verify ellipsis for variadic parameter
-            if lexer.consumeToken(ifTypeIs: .ellipsis) != nil {
+            if tokenizer.consumeToken(ifTypeIs: .ellipsis) != nil {
                 parameters.append((label, .array(type)))
 
                 expectsBlock = true
@@ -627,28 +627,28 @@ public class SwiftTypeParser {
 
             // Expect either a new type or a closing parens to finish off this
             // parameter list
-            if lexer.consumeToken(ifTypeIs: .comma) == nil && !lexer.tokenType(is: .closeParens) {
-                throw unexpectedTokenError(lexer: lexer)
+            if tokenizer.consumeToken(ifTypeIs: .comma) == nil && !tokenizer.tokenType(is: .closeParens) {
+                throw unexpectedTokenError(tokenizer: tokenizer)
             }
         }
 
-        try lexer.advance(overTokenType: .closeParens)
+        try tokenizer.advance(overTokenType: .closeParens)
 
         // It's a block if if features a function arrow afterwards...
-        if lexer.consumeToken(ifTypeIs: .functionArrow) != nil {
-            returnType = try parseType(lexer)
+        if tokenizer.consumeToken(ifTypeIs: .functionArrow) != nil {
+            returnType = try parseType(tokenizer)
 
             return .block(returnType: returnType, parameters: parameters.map { $0.1 }, attributes: Set(funcAttributes))
         } else if expectsBlock {
-            throw expectedBlockType(lexer: lexer)
+            throw expectedBlockType(tokenizer: tokenizer)
         }
 
         // ...otherwise it is a tuple
 
         // Check for protocol compositions (types must be all nominal)
-        if lexer.tokenType(is: .ampersand) {
+        if tokenizer.tokenType(is: .ampersand) {
             if parameters.count != 1 {
-                throw unexpectedTokenError(lexer: lexer)
+                throw unexpectedTokenError(tokenizer: tokenizer)
             }
 
             switch parameters[0].1 {
@@ -656,7 +656,7 @@ public class SwiftTypeParser {
                 let prot =
                     try verifyProtocolCompositionTrailing(
                         after: [.nominal(nominal)],
-                        lexer: lexer
+                        tokenizer: tokenizer
                     )
 
                 return .protocolComposition(prot)
@@ -665,7 +665,7 @@ public class SwiftTypeParser {
                 let prot =
                     try verifyProtocolCompositionTrailing(
                         after: [.nested(nested)],
-                        lexer: lexer
+                        tokenizer: tokenizer
                     )
 
                 return .protocolComposition(prot)
@@ -674,13 +674,13 @@ public class SwiftTypeParser {
                 let prot =
                     try verifyProtocolCompositionTrailing(
                         after: Array(composition),
-                        lexer: lexer
+                        tokenizer: tokenizer
                     )
 
                 return .protocolComposition(prot)
 
             default:
-                throw notProtocolComposableError(type: parameters[0].1, lexer: lexer)
+                throw notProtocolComposableError(type: parameters[0].1, tokenizer: tokenizer)
             }
         }
 
@@ -732,17 +732,17 @@ public class SwiftTypeParser {
     ///     | 'swift'
     ///     ;
     /// ```
-    private static func verifyBlockTypeAttribute(lexer: Tokenizer) -> BlockTypeAttribute? {
-        let backtracker = lexer.backtracker()
+    private static func verifyBlockTypeAttribute(tokenizer: Tokenizer) -> BlockTypeAttribute? {
+        let backtracker = tokenizer.backtracker()
 
         do {
-            try lexer.advance(overTokenType: .at)
+            try tokenizer.advance(overTokenType: .at)
 
-            switch try lexer.advance(overTokenType: .identifier).value {
+            switch try tokenizer.advance(overTokenType: .identifier).value {
             case "autoclosure":
                 let attribute = BlockTypeAttribute.autoclosure
                 // Check for a '(' immediately after the attribute name
-                if lexer.lexer.safeIsNextChar(equalTo: "(") {
+                if tokenizer.lexer.safeIsNextChar(equalTo: "(") {
                     backtracker.backtrack()
                     return nil
                 }
@@ -753,7 +753,7 @@ public class SwiftTypeParser {
                 let attribute = BlockTypeAttribute.escaping
 
                 // Check for a '(' immediately after the attribute name
-                if lexer.lexer.safeIsNextChar(equalTo: "(") {
+                if tokenizer.lexer.safeIsNextChar(equalTo: "(") {
                     backtracker.backtrack()
                     return nil
                 }
@@ -761,11 +761,11 @@ public class SwiftTypeParser {
                 return attribute
 
             case "convention":
-                try lexer.advance(overTokenType: .openParens)
+                try tokenizer.advance(overTokenType: .openParens)
 
-                let ident = try lexer.advance(overTokenType: .identifier).value
+                let ident = try tokenizer.advance(overTokenType: .identifier).value
 
-                try lexer.advance(overTokenType: .closeParens)
+                try tokenizer.advance(overTokenType: .closeParens)
 
                 switch ident {
                 case "c":
@@ -795,67 +795,67 @@ public class SwiftTypeParser {
         return nil
     }
 
-    private static func verifyTrailing(after type: SwiftType, lexer: Tokenizer) throws -> SwiftType {
+    private static func verifyTrailing(after type: SwiftType, tokenizer: Tokenizer) throws -> SwiftType {
         // Meta-type / nested type
-        if lexer.consumeToken(ifTypeIs: .period) != nil {
-            let bt = lexer.backtracker()
+        if tokenizer.consumeToken(ifTypeIs: .period) != nil {
+            let bt = tokenizer.backtracker()
 
-            guard let ident = lexer.consumeToken(ifTypeIs: .identifier)?.value else {
-                throw unexpectedTokenError(lexer: lexer)
+            guard let ident = tokenizer.consumeToken(ifTypeIs: .identifier)?.value else {
+                throw unexpectedTokenError(tokenizer: tokenizer)
             }
 
             if ident == "Type" || ident == "Protocol" {
-                return try verifyTrailing(after: .metatype(for: type), lexer: lexer)
+                return try verifyTrailing(after: .metatype(for: type), tokenizer: tokenizer)
             }
 
             bt.backtrack()
 
-            let nominal = try parseNominalType(lexer)
+            let nominal = try parseNominalType(tokenizer)
 
-            return try verifyTrailing(after: .nested(.init(base: type, nested: nominal)), lexer: lexer)
+            return try verifyTrailing(after: .nested(.init(base: type, nested: nominal)), tokenizer: tokenizer)
         }
 
         // Optional
-        if lexer.consumeToken(ifTypeIs: .questionMark) != nil {
-            return try verifyTrailing(after: .optional(type), lexer: lexer)
+        if tokenizer.consumeToken(ifTypeIs: .questionMark) != nil {
+            return try verifyTrailing(after: .optional(type), tokenizer: tokenizer)
         }
 
         // Implicitly unwrapped optional
-        if lexer.consumeToken(ifTypeIs: .exclamationMark) != nil {
-            return try verifyTrailing(after: .implicitUnwrappedOptional(type), lexer: lexer)
+        if tokenizer.consumeToken(ifTypeIs: .exclamationMark) != nil {
+            return try verifyTrailing(after: .implicitUnwrappedOptional(type), tokenizer: tokenizer)
         }
 
         return type
     }
 
-    private static func expectedMetatypeError(lexer: Tokenizer) -> Error {
-        let index = indexOn(lexer: lexer)
+    private static func expectedMetatypeError(tokenizer: Tokenizer) -> Error {
+        let index = indexOn(tokenizer: tokenizer)
         return .expectedMetatype(index)
     }
 
-    private static func expectedBlockType(lexer: Tokenizer) -> Error {
-        let index = indexOn(lexer: lexer)
+    private static func expectedBlockType(tokenizer: Tokenizer) -> Error {
+        let index = indexOn(tokenizer: tokenizer)
         return .expectedBlockType(index)
     }
 
-    private static func unexpectedTokenError(lexer: Tokenizer) -> Error {
-        let index = indexOn(lexer: lexer)
-        return .unexpectedToken(lexer.token().tokenType.tokenString, index)
+    private static func unexpectedTokenError(tokenizer: Tokenizer) -> Error {
+        let index = indexOn(tokenizer: tokenizer)
+        return .unexpectedToken(tokenizer.token().tokenType.tokenString, index)
     }
 
-    private static func expectedOfTokenError(lexer: Tokenizer) -> Error {
-        let index = indexOn(lexer: lexer)
+    private static func expectedOfTokenError(tokenizer: Tokenizer) -> Error {
+        let index = indexOn(tokenizer: tokenizer)
         return .expectedOfToken(index)
     }
 
-    private static func notProtocolComposableError(type: SwiftType, lexer: Tokenizer) -> Error {
-        let index = indexOn(lexer: lexer)
+    private static func notProtocolComposableError(type: SwiftType, tokenizer: Tokenizer) -> Error {
+        let index = indexOn(tokenizer: tokenizer)
         return .notProtocolComposable(type, index)
     }
 
-    private static func indexOn(lexer: Tokenizer) -> Int {
-        let input = lexer.lexer.inputString
-        return input.distance(from: input.startIndex, to: lexer.lexer.inputIndex)
+    private static func indexOn(tokenizer: Tokenizer) -> Int {
+        let input = tokenizer.lexer.inputString
+        return input.distance(from: input.startIndex, to: tokenizer.lexer.inputIndex)
     }
 
     /// Category for a nested type expression
