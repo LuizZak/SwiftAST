@@ -144,6 +144,16 @@ public class KeyPathExpression: Expression, ExpressionKindType {
                 return .nested(inner.accept(visitor), item.accept(visitor))
             }
         }
+
+        public func accept<Visitor: AsyncExpressionVisitor>(_ visitor: Visitor) async -> KeyPathComponents where Visitor.ExprResult: Expression {
+            switch self {
+            case .base(let item):
+                return await .base(item.accept(visitor))
+
+            case .nested(let inner, let item):
+                return await .nested(inner.accept(visitor), item.accept(visitor))
+            }
+        }
     }
 
     public enum KeyPathComponent: Codable, Hashable, CustomStringConvertible, ExpressionComponent {
@@ -214,6 +224,19 @@ public class KeyPathExpression: Expression, ExpressionKindType {
                 return .postfixes(postfixes.accept(visitor))
             }
         }
+
+        public func accept<Visitor: AsyncExpressionVisitor>(_ visitor: Visitor) async -> KeyPathComponent where Visitor.ExprResult: Expression {
+            switch self {
+            case .identifier(let identifier, let postfixes?):
+                return await .identifier(identifier, postfixes.accept(visitor))
+
+            case .identifier(let identifier, nil):
+                return .identifier(identifier)
+
+            case .postfixes(let postfixes):
+                return await .postfixes(postfixes.accept(visitor))
+            }
+        }
     }
 
     public indirect enum KeyPathPostfixes: Codable, Hashable, CustomStringConvertible, ExpressionComponent {
@@ -268,6 +291,16 @@ public class KeyPathExpression: Expression, ExpressionKindType {
 
             case .nested(let inner, let item):
                 return .nested(inner.accept(visitor), item.accept(visitor))
+            }
+        }
+
+        public func accept<Visitor: AsyncExpressionVisitor>(_ visitor: Visitor) async -> KeyPathPostfixes where Visitor.ExprResult: Expression {
+            switch self {
+            case .base(let item):
+                return await .base(item.accept(visitor))
+
+            case .nested(let inner, let item):
+                return await .nested(inner.accept(visitor), item.accept(visitor))
             }
         }
     }
@@ -341,6 +374,24 @@ public class KeyPathExpression: Expression, ExpressionKindType {
                 return .subscript(arguments.map({ arg in
                     var arg = arg
                     arg.expression = visitor.visitExpression(arg.expression)
+
+                    return arg
+                }))
+            }
+        }
+
+        public func accept<Visitor: AsyncExpressionVisitor>(_ visitor: Visitor) async -> KeyPathPostfix where Visitor.ExprResult: Expression {
+            switch self {
+            case .forceUnwrap:
+                return .forceUnwrap
+
+            case .safeUnwrap:
+                return .safeUnwrap
+
+            case .subscript(let arguments):
+                return await .subscript(arguments.asyncMap({ arg in
+                    var arg = arg
+                    arg.expression = await visitor.visitExpression(arg.expression)
 
                     return arg
                 }))
