@@ -471,7 +471,9 @@ public final class AnonymousSyntaxNodeVisitor: ExpressionVisitor, StatementVisit
     public func visitStatementVariableDeclaration(_ decl: StatementVariableDeclaration) {
         listener(decl)
 
-        decl.initialization?.accept(self)
+        if let initialization = decl.initialization {
+            visitExpression(initialization)
+        }
     }
 
     /// Visits a local function statement
@@ -486,7 +488,7 @@ public final class AnonymousSyntaxNodeVisitor: ExpressionVisitor, StatementVisit
             }
         }
 
-        stmt.function.body.accept(self)
+        visitStatement(stmt.function.body)
     }
 
     /// Visits a throw statement

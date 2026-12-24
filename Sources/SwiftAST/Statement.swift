@@ -72,6 +72,29 @@ public class Statement: SyntaxNode, Codable, Equatable, Hashable {
         fatalError("Must be overridden by subclasses")
     }
 
+    /// Accepts the given asynchronous visitor instance, calling the appropriate
+    /// visiting method according to this statement's type.
+    ///
+    /// - Parameter visitor: The visitor to accept
+    /// - Returns: The result of the visitor's `visit-` call when applied to this
+    /// statement
+    @inlinable
+    public func accept<V: AsyncStatementVisitor>(_ visitor: V) async -> V.StmtResult {
+        fatalError("Must be overridden by subclasses")
+    }
+
+    /// Accepts the given asynchronous stateful visitor instance, calling the
+    /// appropriate visiting method according to this statement's type.
+    ///
+    /// - Parameter visitor: The visitor to accept
+    /// - Parameter state: The state to pass to the visitor
+    /// - Returns: The result of the visitor's `visit-` call when applied to this
+    /// statement
+    @inlinable
+    public func accept<V: AsyncStatementStatefulVisitor>(_ visitor: V, state: V.State) async -> V.StmtResult {
+        fatalError("Must be overridden by subclasses")
+    }
+
     public func isEqual(to other: Statement) -> Bool {
         false
     }

@@ -228,7 +228,7 @@ public final class AnonymousSyntaxNodeStatefulVisitor<State>: StatementStatefulV
     public func visitLocalFunction(_ stmt: LocalFunctionStatement, state: State) {
         let state = listener(stmt, state)
 
-        stmt.function.body.accept(self, state: state)
+        visitStatement(stmt.function.body, state: state)
     }
 
     /// Visits a throw statement

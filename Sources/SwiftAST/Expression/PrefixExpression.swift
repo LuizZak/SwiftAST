@@ -60,6 +60,11 @@ public class PrefixExpression: Expression, ExpressionKindType {
         visitor.visitPrefix(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitPrefix(self)
+    }
+
     public override func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
 

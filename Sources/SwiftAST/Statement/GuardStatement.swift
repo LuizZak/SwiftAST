@@ -107,6 +107,16 @@ public class GuardStatement: Statement, StatementKindType {
         visitor.visitGuard(self, state: state)
     }
 
+    @inlinable
+    public override func accept<V: AsyncStatementVisitor>(_ visitor: V) async -> V.StmtResult {
+        await visitor.visitGuard(self)
+    }
+
+    @inlinable
+    public override func accept<V: AsyncStatementStatefulVisitor>(_ visitor: V, state: V.State) async -> V.StmtResult {
+        await visitor.visitGuard(self, state: state)
+    }
+
     public override func isEqual(to other: Statement) -> Bool {
         switch other {
         case let rhs as GuardStatement:

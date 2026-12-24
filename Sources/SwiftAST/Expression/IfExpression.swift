@@ -153,6 +153,11 @@ public class IfExpression: Expression, ExpressionKindType {
         visitor.visitIf(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitIf(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as IfExpression:

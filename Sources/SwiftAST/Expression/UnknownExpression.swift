@@ -36,6 +36,11 @@ public class UnknownExpression: Expression, ExpressionKindType {
         visitor.visitUnknown(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitUnknown(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         other is UnknownExpression
     }

@@ -50,6 +50,11 @@ public class AwaitExpression: Expression, ExpressionKindType {
         visitor.visitAwait(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitAwait(self)
+    }
+
     public override func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
 

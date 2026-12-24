@@ -46,6 +46,11 @@ public class KeyPathExpression: Expression, ExpressionKindType {
     }
 
     @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitKeyPath(self)
+    }
+
+    @inlinable
     public override func copy() -> KeyPathExpression {
         KeyPathExpression(baseType: baseType, keyPathComponents: keyPathComponents.copy()).copyTypeAndMetadata(from: self)
     }

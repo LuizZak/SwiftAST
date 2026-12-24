@@ -86,6 +86,16 @@ public final class ConditionalClauses: SyntaxNode, Equatable, Hashable, Codable 
         visitor.visitConditionalClauses(self, state: state)
     }
 
+    @inlinable
+    public func accept<V: AsyncStatementVisitor>(_ visitor: V) async -> V.ConditionalClausesResult {
+        await visitor.visitConditionalClauses(self)
+    }
+
+    @inlinable
+    public func accept<V: AsyncStatementStatefulVisitor>(_ visitor: V, state: V.State) async -> V.ConditionalClausesResult {
+        await visitor.visitConditionalClauses(self, state: state)
+    }
+
     internal func collect(expressions: inout [SyntaxNode]) {
         clauses.forEach { clause in
             clause.collect(expressions: &expressions)
@@ -193,6 +203,16 @@ public class ConditionalClauseElement: SyntaxNode, Equatable, Hashable, Codable 
     @inlinable
     public func accept<V: StatementStatefulVisitor>(_ visitor: V, state: V.State) -> V.ConditionalClauseElementResult {
         visitor.visitConditionalClauseElement(self, state: state)
+    }
+
+    @inlinable
+    public func accept<V: AsyncStatementVisitor>(_ visitor: V) async -> V.ConditionalClauseElementResult {
+        await visitor.visitConditionalClauseElement(self)
+    }
+
+    @inlinable
+    public func accept<V: AsyncStatementStatefulVisitor>(_ visitor: V, state: V.State) async -> V.ConditionalClauseElementResult {
+        await visitor.visitConditionalClauseElement(self, state: state)
     }
 
     internal func collect(expressions: inout [SyntaxNode]) {

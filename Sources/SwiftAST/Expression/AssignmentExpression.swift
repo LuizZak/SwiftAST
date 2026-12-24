@@ -70,6 +70,11 @@ public class AssignmentExpression: Expression, ExpressionKindType {
         visitor.visitAssignment(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitAssignment(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as AssignmentExpression:

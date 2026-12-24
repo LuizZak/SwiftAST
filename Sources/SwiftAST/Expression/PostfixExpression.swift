@@ -121,6 +121,11 @@ public class PostfixExpression: Expression, ExpressionKindType {
         visitor.visitPostfix(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitPostfix(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as PostfixExpression:

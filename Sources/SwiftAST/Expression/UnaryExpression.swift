@@ -60,6 +60,11 @@ public class UnaryExpression: Expression, ExpressionKindType {
         visitor.visitUnary(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitUnary(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as UnaryExpression:

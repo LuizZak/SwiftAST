@@ -75,6 +75,11 @@ public class BlockLiteralExpression: Expression, ExpressionKindType {
         visitor.visitBlock(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitBlock(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as BlockLiteralExpression:

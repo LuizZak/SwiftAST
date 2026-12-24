@@ -21,6 +21,16 @@ public class FallthroughStatement: Statement, StatementKindType {
         visitor.visitFallthrough(self, state: state)
     }
 
+    @inlinable
+    public override func accept<V: AsyncStatementVisitor>(_ visitor: V) async -> V.StmtResult {
+        await visitor.visitFallthrough(self)
+    }
+
+    @inlinable
+    public override func accept<V: AsyncStatementStatefulVisitor>(_ visitor: V, state: V.State) async -> V.StmtResult {
+        await visitor.visitFallthrough(self, state: state)
+    }
+
     public override func isEqual(to other: Statement) -> Bool {
         other is FallthroughStatement
     }

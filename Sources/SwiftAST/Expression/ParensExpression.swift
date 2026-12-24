@@ -52,6 +52,11 @@ public class ParensExpression: Expression, ExpressionKindType {
         visitor.visitParens(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitParens(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as ParensExpression:

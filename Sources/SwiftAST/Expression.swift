@@ -136,6 +136,17 @@ public class Expression: SyntaxNode, Codable, ExpressionComponent, Equatable, Ha
         visitor.visitExpression(self)
     }
 
+    /// Accepts the given asynchronous visitor instance, calling the appropriate
+    /// visiting method according to this expression's type.
+    ///
+    /// - Parameter visitor: The visitor to accept
+    /// - Returns: The result of the visitor's `visit-` call when applied to this
+    /// expression
+    @inlinable
+    open func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitExpression(self)
+    }
+
     @inlinable
     open override func copy() -> Expression {
         fatalError("Must be overridden by subclasses")

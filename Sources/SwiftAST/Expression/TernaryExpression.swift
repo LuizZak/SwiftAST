@@ -70,6 +70,11 @@ public class TernaryExpression: Expression, ExpressionKindType {
         visitor.visitTernary(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitTernary(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as TernaryExpression:

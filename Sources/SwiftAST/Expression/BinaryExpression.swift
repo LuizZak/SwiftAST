@@ -72,6 +72,11 @@ public class BinaryExpression: Expression, ExpressionKindType {
         visitor.visitBinary(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitBinary(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as BinaryExpression:

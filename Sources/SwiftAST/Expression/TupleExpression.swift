@@ -49,6 +49,11 @@ public class TupleExpression: Expression, ExpressionKindType {
     }
 
     @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitTuple(self)
+    }
+
+    @inlinable
     public override func copy() -> Expression {
         TupleExpression(elements: elements.map { $0.copy() }).copyTypeAndMetadata(from: self)
     }

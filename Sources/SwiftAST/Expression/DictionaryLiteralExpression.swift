@@ -57,6 +57,11 @@ public class DictionaryLiteralExpression: Expression, ExpressionKindType {
         visitor.visitDictionary(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitDictionary(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as DictionaryLiteralExpression:

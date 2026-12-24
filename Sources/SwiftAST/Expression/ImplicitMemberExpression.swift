@@ -41,6 +41,11 @@ public class ImplicitMemberExpression: Expression, ExpressibleByStringLiteral, E
     }
 
     @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitImplicitMember(self)
+    }
+
+    @inlinable
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as ImplicitMemberExpression:

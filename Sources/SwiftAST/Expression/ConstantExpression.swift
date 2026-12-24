@@ -80,6 +80,11 @@ public class ConstantExpression: Expression, ExpressibleByStringLiteral, Express
         visitor.visitConstant(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitConstant(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as ConstantExpression:

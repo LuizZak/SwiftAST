@@ -51,6 +51,11 @@ public class TypeCheckExpression: Expression, ExpressionKindType {
         visitor.visitTypeCheck(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitTypeCheck(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as TypeCheckExpression:

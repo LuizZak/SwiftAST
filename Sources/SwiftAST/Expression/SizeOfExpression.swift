@@ -85,6 +85,11 @@ public class SizeOfExpression: Expression, ExpressionKindType {
         visitor.visitSizeOf(self)
     }
 
+    @inlinable
+    public override func accept<V: AsyncExpressionVisitor>(_ visitor: V) async -> V.ExprResult {
+        await visitor.visitSizeOf(self)
+    }
+
     public override func isEqual(to other: Expression) -> Bool {
         switch other {
         case let rhs as SizeOfExpression:
