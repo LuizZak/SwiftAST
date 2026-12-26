@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftASTMacros
 
-class SwiftASTTypeMacroTests: XCTestCase {
+struct SwiftASTTypeMacroTests {
     let testMacros: [String: Macro.Type] = [
         "ast_expandType": SwiftASTTypeMacro.self,
     ]
 
-    func testMacro_nested() {
+    @Test
+    func macro_nested() {
         assertMacroExpansion("""
             #ast_expandType<MyType.Inner>()
             #ast_expandType<MyType.Inner<Int>>()
@@ -24,7 +25,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_nominal() {
+    @Test
+    func macro_nominal() {
         assertMacroExpansion("""
             #ast_expandType<MyType>()
             #ast_expandType<MyType<Int>>()
@@ -39,7 +41,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_protocolComposition() {
+    @Test
+    func macro_protocolComposition() {
         assertMacroExpansion("""
             #ast_expandType<Type1 & Type2>()
             #ast_expandType<Type1<Int> & Type2.Inner>()
@@ -54,7 +57,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_tuple() {
+    @Test
+    func macro_tuple() {
         assertMacroExpansion("""
             #ast_expandType<()>()
             #ast_expandType<(Type1)>()
@@ -68,7 +72,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_block() {
+    @Test
+    func macro_block() {
         assertMacroExpansion("""
             #ast_expandType<() -> Void>()
             #ast_expandType<(Int, Double) -> String>()
@@ -114,7 +119,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_metatype() {
+    @Test
+    func macro_metatype() {
         assertMacroExpansion("""
             #ast_expandType<Type1.Type>()
             """,
@@ -124,7 +130,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_optional() {
+    @Test
+    func macro_optional() {
         assertMacroExpansion("""
             #ast_expandType<Int?>()
             """,
@@ -134,7 +141,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_implicitlyUnwrappedOptional() {
+    @Test
+    func macro_implicitlyUnwrappedOptional() {
         assertMacroExpansion("""
             #ast_expandType<Int!>()
             """,
@@ -144,7 +152,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_array() {
+    @Test
+    func macro_array() {
         assertMacroExpansion("""
             #ast_expandType<[Int]>()
             """,
@@ -154,7 +163,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_dictionary() {
+    @Test
+    func macro_dictionary() {
         assertMacroExpansion("""
             #ast_expandType<[Int: String]>()
             """,
@@ -166,7 +176,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
 
     // MARK: - Diagnostics tests
 
-    func testMacro_diagnostics_unsupportedTypeSpecifier() {
+    @Test
+    func macro_diagnostics_unsupportedTypeSpecifier() {
         assertDiagnostics("""
             #ast_expandType<inout Int>()
             """,
@@ -181,7 +192,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_unsupportedAttributedType() {
+    @Test
+    func macro_diagnostics_unsupportedAttributedType() {
         assertDiagnostics("""
             #ast_expandType<@attribute Int>()
             """,
@@ -196,7 +208,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_nested_unsupportedBaseType() {
+    @Test
+    func macro_diagnostics_nested_unsupportedBaseType() {
         assertDiagnostics("""
             #ast_expandType<[Int].Element>()
             """,
@@ -211,7 +224,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_block_unsupportedAttribute() {
+    @Test
+    func macro_diagnostics_block_unsupportedAttribute() {
         assertDiagnostics("""
             #ast_expandType<@attribute () -> Void>()
             """,
@@ -226,7 +240,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_block_effectSpecifiers() {
+    @Test
+    func macro_diagnostics_block_effectSpecifiers() {
         assertDiagnostics("""
             #ast_expandType<() throws -> Void>()
             """,
@@ -241,7 +256,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_block_argument_firstName() {
+    @Test
+    func macro_diagnostics_block_argument_firstName() {
         assertDiagnostics("""
             #ast_expandType<(a: A) -> Void>()
             """,
@@ -256,7 +272,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_block_argument_inout() {
+    @Test
+    func macro_diagnostics_block_argument_inout() {
         assertDiagnostics("""
             #ast_expandType<(inout A) -> Void>()
             """,
@@ -271,7 +288,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_block_argument_ellipsis() {
+    @Test
+    func macro_diagnostics_block_argument_ellipsis() {
         assertDiagnostics("""
             #ast_expandType<(A...) -> Void>()
             """,
@@ -286,7 +304,8 @@ class SwiftASTTypeMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_protocolComposition_unsupportedType() {
+    @Test
+    func macro_diagnostics_protocolComposition_unsupportedType() {
         assertDiagnostics("""
             #ast_expandType<A & [B]>()
             """,

@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftASTMacros
 
-class SwiftASTExpressionMacro_StatementTests: XCTestCase {
+struct SwiftASTExpressionMacro_StatementTests {
     let testMacros: [String: Macro.Type] = [
         "ast_expandExpression": SwiftASTExpressionMacro.self,
     ]
 
-    func testMacro_break() {
+    @Test
+    func macro_break() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 break
@@ -26,7 +27,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_compound() {
+    @Test
+    func macro_compound() {
         assertMacroExpansion("""
             #ast_expandExpression({ a; b; c })
             """,
@@ -46,7 +48,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_continue() {
+    @Test
+    func macro_continue() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 continue
@@ -63,7 +66,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_defer() {
+    @Test
+    func macro_defer() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 defer { abc }
@@ -83,7 +87,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_do() {
+    @Test
+    func macro_do() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 do { abc }
@@ -126,7 +131,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_repeatWhile() {
+    @Test
+    func macro_repeatWhile() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 repeat {
@@ -149,7 +155,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expressions() {
+    @Test
+    func macro_expressions() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 abc
@@ -174,7 +181,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_fallthrough() {
+    @Test
+    func macro_fallthrough() {
         assertMacroExpansion("""
             #ast_expandExpression({ fallthrough })
             """,
@@ -188,7 +196,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_guard() {
+    @Test
+    func macro_guard() {
         assertMacroExpansion("""
             #ast_expandExpression({ guard abc, def else { } })
             """,
@@ -211,7 +220,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_for() {
+    @Test
+    func macro_for() {
         assertMacroExpansion("""
             #ast_expandExpression({ for a in b { } })
             """,
@@ -230,7 +240,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_for_whereClause() {
+    @Test
+    func macro_for_whereClause() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 for a in b where c {
@@ -252,7 +263,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_localFunction() {
+    @Test
+    func macro_localFunction() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 func abc(a: A, b: B, c: C?) -> D {
@@ -300,7 +312,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_return() {
+    @Test
+    func macro_return() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 return
@@ -317,7 +330,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_throw() {
+    @Test
+    func macro_throw() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 throw abc
@@ -333,7 +347,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_variableDeclarations() {
+    @Test
+    func macro_variableDeclarations() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 let a: Double = 0
@@ -374,7 +389,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_variableDeclarations_multipleBindings() {
+    @Test
+    func macro_variableDeclarations_multipleBindings() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 let a: Int, b: Double = 0
@@ -410,7 +426,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_while() {
+    @Test
+    func macro_while() {
         assertMacroExpansion("""
             #ast_expandExpression({ while true { } })
             """,
@@ -433,7 +450,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_pattern_valueBindingPattern() {
+    @Test
+    func macro_pattern_valueBindingPattern() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 switch a {
@@ -467,7 +485,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
 
     // MARK: Diagnostics tests
 
-    func testMacro_diagnostic_unsupportedDecl() {
+    @Test
+    func macro_diagnostic_unsupportedDecl() {
         assertDiagnostics("""
             #ast_expandExpression({
                 class A { }
@@ -484,7 +503,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_unsupportedConditional_availability() {
+    @Test
+    func macro_diagnostic_unsupportedConditional_availability() {
         assertDiagnostics("""
             #ast_expandExpression({
                 if #available(*) {
@@ -502,7 +522,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_unsupportedConditional_implicitOptionalBindingName() {
+    @Test
+    func macro_diagnostic_unsupportedConditional_implicitOptionalBindingName() {
         assertDiagnostics("""
             #ast_expandExpression({
                 if let abc {
@@ -520,7 +541,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_catchBlocksWithMultiplePatterns() {
+    @Test
+    func macro_diagnostic_catchBlocksWithMultiplePatterns() {
         assertDiagnostics("""
             #ast_expandExpression({
                 do {
@@ -539,7 +561,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_catchBlocksWithWhereClause() {
+    @Test
+    func macro_diagnostic_catchBlocksWithWhereClause() {
         assertDiagnostics("""
             #ast_expandExpression({
                 do {
@@ -558,7 +581,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_switch_interleavedIfConfig() {
+    @Test
+    func macro_diagnostic_switch_interleavedIfConfig() {
         assertDiagnostics("""
             #ast_expandExpression({
                 switch a {
@@ -579,7 +603,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_switch_twoDefaultCases() {
+    @Test
+    func macro_diagnostic_switch_twoDefaultCases() {
         assertDiagnostics("""
             #ast_expandExpression({
                 switch a {
@@ -599,7 +624,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_for_casePattern() {
+    @Test
+    func macro_diagnostic_for_casePattern() {
         assertDiagnostics("""
             #ast_expandExpression({
                 for case a in b {
@@ -617,7 +643,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_for_try() {
+    @Test
+    func macro_diagnostic_for_try() {
         assertDiagnostics("""
             #ast_expandExpression({
                 for try a in b {
@@ -635,7 +662,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_for_await() {
+    @Test
+    func macro_diagnostic_for_await() {
         assertDiagnostics("""
             #ast_expandExpression({
                 for await a in b {
@@ -653,7 +681,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_for_typeAnnotation() {
+    @Test
+    func macro_diagnostic_for_typeAnnotation() {
         assertDiagnostics("""
             #ast_expandExpression({
                 for a: A in b {
@@ -671,7 +700,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_attributes() {
+    @Test
+    func macro_diagnostic_localFunction_attributes() {
         assertDiagnostics("""
             #ast_expandExpression({
                 @attribute
@@ -690,7 +720,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunctionStatement_modifiers() {
+    @Test
+    func macro_diagnostic_localFunctionStatement_modifiers() {
         assertDiagnostics("""
             #ast_expandExpression({
                 infix func a() {
@@ -708,7 +739,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_genericParameters() {
+    @Test
+    func macro_diagnostic_localFunction_genericParameters() {
         assertDiagnostics("""
             #ast_expandExpression({
                 func a<T>() {
@@ -726,7 +758,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_genericWhereClause() {
+    @Test
+    func macro_diagnostic_localFunction_genericWhereClause() {
         assertDiagnostics("""
             #ast_expandExpression({
                 func a() where T: U {
@@ -744,7 +777,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_noBody() {
+    @Test
+    func macro_diagnostic_localFunction_noBody() {
         assertDiagnostics("""
             #ast_expandExpression({
                 func a()
@@ -761,7 +795,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_functionSignature_parameterSignature_attributes() {
+    @Test
+    func macro_diagnostic_localFunction_functionSignature_parameterSignature_attributes() {
         assertDiagnostics("""
             #ast_expandExpression({
                 func a(@B b: Int) {
@@ -779,7 +814,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_functionSignature_parameterSignature_defaultValues() {
+    @Test
+    func macro_diagnostic_localFunction_functionSignature_parameterSignature_defaultValues() {
         assertDiagnostics("""
             #ast_expandExpression({
                 func a(b: Int = 0) {
@@ -797,7 +833,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_functionSignature_parameterSignature_asyncTrait() {
+    @Test
+    func macro_diagnostic_localFunction_functionSignature_parameterSignature_asyncTrait() {
         assertDiagnostics("""
             #ast_expandExpression({
                 func a() async {
@@ -815,7 +852,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_functionSignature_parameterSignature_reasyncTrait() {
+    @Test
+    func macro_diagnostic_localFunction_functionSignature_parameterSignature_reasyncTrait() {
         assertDiagnostics("""
             #ast_expandExpression({
                 func a() reasync {
@@ -833,7 +871,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_localFunction_functionSignature_parameterSignature_rethrowsTrait() {
+    @Test
+    func macro_diagnostic_localFunction_functionSignature_parameterSignature_rethrowsTrait() {
         assertDiagnostics("""
             #ast_expandExpression({
                 func a() rethrows {
@@ -851,7 +890,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_variableDeclarations_attributes() {
+    @Test
+    func macro_diagnostic_variableDeclarations_attributes() {
         assertDiagnostics("""
             #ast_expandExpression({
                 @attr let a = 0
@@ -868,7 +908,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_variableDeclarations_unsupportedModifier() {
+    @Test
+    func macro_diagnostic_variableDeclarations_unsupportedModifier() {
         assertDiagnostics("""
             #ast_expandExpression({
                 lazy let a: Int = 0
@@ -885,7 +926,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_variableDeclarations_noTypeAnnotations() {
+    @Test
+    func macro_diagnostic_variableDeclarations_noTypeAnnotations() {
         assertDiagnostics("""
             #ast_expandExpression({
                 let a = 0
@@ -902,7 +944,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_variableDeclarations_nonIdentifierPattern() {
+    @Test
+    func macro_diagnostic_variableDeclarations_nonIdentifierPattern() {
         assertDiagnostics("""
             #ast_expandExpression({
                 let (a, b): (Int, Double) = (0, 1)
@@ -963,7 +1006,8 @@ class SwiftASTExpressionMacro_StatementTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_pattern_unsupported_typeCastingIsPattern() {
+    @Test
+    func macro_diagnostic_pattern_unsupported_typeCastingIsPattern() {
         assertDiagnostics("""
             #ast_expandExpression({
                 switch a {

@@ -1,20 +1,21 @@
-import XCTest
+import Testing
 
 @testable import SwiftAST
 
-class IfExpressionTests: XCTestCase {
-    func testIfLet() {
+struct IfExpressionTests {
+    @Test
+    func ifLet() {
         let sut = IfExpression.ifLet(.identifier("a"), .identifier("b"), body: [
             .expression(.identifier("c")),
         ])
 
-        XCTAssertEqual(sut.conditionalClauses.clauses, [
+        #expect(sut.conditionalClauses.clauses == [
             .init(
                 pattern: .valueBindingPattern(constant: true, .identifier("a")),
                 expression: .identifier("b")
             ),
         ])
-        XCTAssertEqual(sut.body, [
+        #expect(sut.body == [
             .expression(.identifier("c"))
         ])
     }

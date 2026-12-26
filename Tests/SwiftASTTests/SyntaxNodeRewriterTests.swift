@@ -1,10 +1,11 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class SyntaxNodeRewriterTests: XCTestCase {
+struct SyntaxNodeRewriterTests {
     /// Tests that a pass of a bare syntax rewriter doesn't accidentally modifies
     /// the syntax tree when it should otherwise not.
-    func testRewriterKeepsSyntaxTreeEqual() {
+    @Test
+    func rewriterKeepsSyntaxTreeEqual() {
         let makeNode: () -> Statement = {
             Statement.compound([
                 .if(
@@ -34,13 +35,14 @@ class SyntaxNodeRewriterTests: XCTestCase {
 
         let sut = SyntaxNodeRewriter()
 
-        XCTAssertEqual(sut.visitStatement(makeNode()), makeNode())
+        #expect(sut.visitStatement(makeNode()) == makeNode())
     }
 
     /// Tests Postfix.returnType & FunctionCallPostfix.callableSignature metadata
     /// information is kept when traversing a syntax tree  and visiting a function
     /// call postfix node
-    func testRewriterKeepsFunctionCallPostfixInformation() {
+    @Test
+    func rewriterKeepsFunctionCallPostfixInformation() {
         let makeNode: () -> SwiftAST.Expression = {
             Expression
                 .identifier("a")
@@ -55,17 +57,15 @@ class SyntaxNodeRewriterTests: XCTestCase {
 
         let result = sut.visitExpression(makeNode())
 
-        XCTAssertEqual(result.asPostfix?.op.optionalAccessKind, .safeUnwrap)
-        XCTAssertEqual(result.asPostfix?.functionCall?.returnType, .int)
-        XCTAssertEqual(
-            result.asPostfix?.functionCall?.callableSignature,
-            .swiftBlock(returnType: .int, parameters: [.typeName("b")])
-        )
+        #expect(result.asPostfix?.op.optionalAccessKind == .safeUnwrap)
+        #expect(result.asPostfix?.functionCall?.returnType == .int)
+        #expect(result.asPostfix?.functionCall?.callableSignature == .swiftBlock(returnType: .int, parameters: [.typeName("b")]))
     }
 
     /// Tests Postfix.returnType metadata information is kept when traversing a
     /// syntax tree and visiting a subscription postfix node
-    func testRewriterKeepsSubscriptInformation() {
+    @Test
+    func rewriterKeepsSubscriptInformation() {
         let makeNode: () -> SwiftAST.Expression = {
             Expression.identifier("a").optional().sub(.identifier("b"), type: .int)
         }
@@ -73,13 +73,14 @@ class SyntaxNodeRewriterTests: XCTestCase {
 
         let result = sut.visitExpression(makeNode())
 
-        XCTAssertEqual(result.asPostfix?.subscription?.returnType, .int)
-        XCTAssertEqual(result.asPostfix?.op.optionalAccessKind, .safeUnwrap)
+        #expect(result.asPostfix?.subscription?.returnType == .int)
+        #expect(result.asPostfix?.op.optionalAccessKind == .safeUnwrap)
     }
 
     /// Tests Postfix.returnType metadata information is kept when traversing a
     /// syntax tree and visiting a member access postfix node
-    func testRewriterKeepsMemberInformation() {
+    @Test
+    func rewriterKeepsMemberInformation() {
         let makeNode: () -> SwiftAST.Expression = {
             Expression.identifier("a").optional().dot("b", type: .int)
         }
@@ -87,7 +88,7 @@ class SyntaxNodeRewriterTests: XCTestCase {
 
         let result = sut.visitExpression(makeNode())
 
-        XCTAssertEqual(result.asPostfix?.member?.returnType, .int)
-        XCTAssertEqual(result.asPostfix?.op.optionalAccessKind, .safeUnwrap)
+        #expect(result.asPostfix?.member?.returnType == .int)
+        #expect(result.asPostfix?.op.optionalAccessKind == .safeUnwrap)
     }
 }

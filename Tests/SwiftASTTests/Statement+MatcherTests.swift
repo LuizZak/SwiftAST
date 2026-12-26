@@ -1,7 +1,7 @@
-import XCTest
+import Testing
 
 @testable import SwiftAST
 
-class Statement_MatcherTests: XCTestCase {
+struct Statement_MatcherTests {
 
 }

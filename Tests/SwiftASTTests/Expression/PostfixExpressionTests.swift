@@ -1,91 +1,104 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class MemberPostfixTests: XCTestCase {
-    func testDescription() {
+struct MemberPostfixTests {
+    @Test
+    func description() {
         let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: nil)
-        XCTAssertEqual(sut.description, ".member")
+        #expect(sut.description == ".member")
     }
 
-    func testGenericArguments() {
+    @Test
+    func genericArguments() {
         let sut = MemberPostfix(name: "member", genericArguments: ["Int", .integerLiteral(10)], argumentNames: nil)
-        XCTAssertEqual(sut.description, ".member<Int, 10>")
+        #expect(sut.description == ".member<Int, 10>")
     }
 
-    func testArgumentNamesEmptyDescription() {
+    @Test
+    func argumentNamesEmptyDescription() {
         let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: [])
-        XCTAssertEqual(sut.description, ".member()")
+        #expect(sut.description == ".member()")
     }
 
-    func testArgumentNamesNonEmptyDescription() {
+    @Test
+    func argumentNamesNonEmptyDescription() {
         let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: [.init(identifier: "a"), .init(identifier: "_")])
-        XCTAssertEqual(sut.description, ".member(a:_:)")
+        #expect(sut.description == ".member(a:_:)")
     }
 
-    func testGenericArgumentsAndArgumentNamesNonEmptyDescription() {
+    @Test
+    func genericArgumentsAndArgumentNamesNonEmptyDescription() {
         let sut = MemberPostfix(name: "member", genericArguments: ["String"], argumentNames: [.init(identifier: "a"), .init(identifier: "_")])
-        XCTAssertEqual(sut.description, ".member<String>(a:_:)")
+        #expect(sut.description == ".member<String>(a:_:)")
     }
 
-    func testSafeOptionalDescription() {
+    @Test
+    func safeOptionalDescription() {
         let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: nil)
         sut.optionalAccessKind = .safeUnwrap
-        XCTAssertEqual(sut.description, "?.member")
+        #expect(sut.description == "?.member")
     }
 
-    func testForceUnwrapOptionalDescription() {
+    @Test
+    func forceUnwrapOptionalDescription() {
         let sut = MemberPostfix(name: "member", genericArguments: nil, argumentNames: nil)
         sut.optionalAccessKind = .forceUnwrap
-        XCTAssertEqual(sut.description, "!.member")
+        #expect(sut.description == "!.member")
     }
 }
 
-class SubscriptPostfixTests: XCTestCase {
-    func testDescription() {
+struct SubscriptPostfixTests {
+    @Test
+    func description() {
         let sut = SubscriptPostfix(expression: .constant(0))
-        XCTAssertEqual(sut.description, "[0]")
+        #expect(sut.description == "[0]")
     }
 
-    func testSafeOptionalDescription() {
+    @Test
+    func safeOptionalDescription() {
         let sut = SubscriptPostfix(expression: .constant(0))
         sut.optionalAccessKind = .safeUnwrap
-        XCTAssertEqual(sut.description, "?[0]")
+        #expect(sut.description == "?[0]")
     }
 
-    func testForceUnwrapOptionalDescription() {
+    @Test
+    func forceUnwrapOptionalDescription() {
         let sut = SubscriptPostfix(expression: .constant(0))
         sut.optionalAccessKind = .forceUnwrap
-        XCTAssertEqual(sut.description, "![0]")
+        #expect(sut.description == "![0]")
     }
 }
 
-class FunctionCallPostfixTests: XCTestCase {
-    func testDescription() {
+struct FunctionCallPostfixTests {
+    @Test
+    func description() {
         let arguments: [FunctionCallArgument] = [
             .init(label: "foo", expression: .constant(0)),
             .init(label: nil, expression: .constant(1)),
         ]
         let sut = FunctionCallPostfix(arguments: arguments)
-        XCTAssertEqual(sut.description, "(foo: 0, 1)")
+        #expect(sut.description == "(foo: 0, 1)")
     }
 
-    func testSafeOptionalDescription() {
+    @Test
+    func safeOptionalDescription() {
         let arguments: [FunctionCallArgument] = [
             .init(label: "foo", expression: .constant(0)),
             .init(label: nil, expression: .constant(1)),
         ]
         let sut = FunctionCallPostfix(arguments: arguments)
         sut.optionalAccessKind = .safeUnwrap
-        XCTAssertEqual(sut.description, "?(foo: 0, 1)")
+        #expect(sut.description == "?(foo: 0, 1)")
     }
 
-    func testForceUnwrapOptionalDescription() {
+    @Test
+    func forceUnwrapOptionalDescription() {
         let arguments: [FunctionCallArgument] = [
             .init(label: "foo", expression: .constant(0)),
             .init(label: nil, expression: .constant(1)),
         ]
         let sut = FunctionCallPostfix(arguments: arguments)
         sut.optionalAccessKind = .forceUnwrap
-        XCTAssertEqual(sut.description, "!(foo: 0, 1)")
+        #expect(sut.description == "!(foo: 0, 1)")
     }
 }

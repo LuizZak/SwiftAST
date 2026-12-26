@@ -1,189 +1,210 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class ValueMatcher_MatchersTests: XCTestCase {
+struct ValueMatcher_MatchersTests {
+    @Test
+    func not() {
+        let rule = SwiftAST.not(SwiftAST.equals(1))
 
-    func testNot() {
-        let rule = not(equals(1))
-
-        XCTAssert(rule.evaluate(0))
-        XCTAssertFalse(rule.evaluate(1))
+        #expect(rule.evaluate(0))
+        #expect(!rule.evaluate(1))
     }
 
-    func testNotOnMatcher() {
-        let rule = not(ValueMatcher().match(equals(1)))
+    @Test
+    func notOnMatcher() {
+        let rule = SwiftAST.not(ValueMatcher().match(SwiftAST.equals(1)))
 
-        XCTAssert(rule.matches(0))
-        XCTAssertFalse(rule.matches(1))
+        #expect(rule.matches(0))
+        #expect(!rule.matches(1))
     }
 
-    func testNotOperator() {
-        let rule = !ValueMatcher().match(equals(1))
+    @Test
+    func notOperator() {
+        let rule = !ValueMatcher().match(SwiftAST.equals(1))
 
-        XCTAssert(rule.matches(0))
-        XCTAssertFalse(rule.matches(1))
+        #expect(rule.matches(0))
+        #expect(!rule.matches(1))
     }
 
-    func testNotOperatorOnMatchRule() {
+    @Test
+    func notOperatorOnMatchRule() {
         let rule = !MatchRule<Int>.equals(1)
 
-        XCTAssert(rule.evaluate(0))
-        XCTAssertFalse(rule.evaluate(1))
+        #expect(rule.evaluate(0))
+        #expect(!rule.evaluate(1))
     }
 
-    func testEquals() {
-        switch equals(1) {
+    @Test
+    func equals() {
+        switch SwiftAST.equals(1) {
         case .equals(1):
             // Success!
             break
         default:
-            XCTFail("Expected `equals` to produce a MatchRule.equals case")
+            Issue.record("Expected `equals` to produce a MatchRule.equals case")
         }
     }
 
-    func testEqualsExecute() {
-        let sut = ValueMatcher().match(equals(1))
+    @Test
+    func equalsExecute() {
+        let sut = ValueMatcher().match(SwiftAST.equals(1))
 
-        XCTAssert(sut.matches(1))
-        XCTAssertFalse(sut.matches(2))
+        #expect(sut.matches(1))
+        #expect(!sut.matches(2))
     }
 
-    func testEqualsWithNonNilOptional() {
-        let sut = ValueMatcher<Int>().match(equals(1 as Int?))
+    @Test
+    func equalsWithNonNilOptional() {
+        let sut = ValueMatcher<Int>().match(SwiftAST.equals(1 as Int?))
 
-        XCTAssert(sut.matches(1))
-        XCTAssertFalse(sut.matches(2))
+        #expect(sut.matches(1))
+        #expect(!sut.matches(2))
     }
 
-    func testEqualsNil() {
-        let sut = ValueMatcher<Int>().match(equals(nil))
+    @Test
+    func equalsNil() {
+        let sut = ValueMatcher<Int>().match(SwiftAST.equals(nil))
 
-        XCTAssertFalse(sut.matches(0))
+        #expect(!sut.matches(0))
     }
 
-    func testLazyEquals() {
-        switch lazyEquals(1) {
+    @Test
+    func lazyEquals() {
+        switch SwiftAST.lazyEquals(1) {
         case .lazyEquals:
             // Success!
             break
         default:
-            XCTFail("Expected `lazyEquals` to produce a MatchRule.lazyEquals case")
+            Issue.record("Expected `lazyEquals` to produce a MatchRule.lazyEquals case")
         }
     }
 
-    func testLazyEqualsExecute() {
-        let sut = ValueMatcher().match(lazyEquals(1))
+    @Test
+    func lazyEqualsExecute() {
+        let sut = ValueMatcher().match(SwiftAST.lazyEquals(1))
 
-        XCTAssert(sut.matches(1))
-        XCTAssertFalse(sut.matches(2))
+        #expect(sut.matches(1))
+        #expect(!sut.matches(2))
     }
 
-    func testLazyEqualsWithNonNilOptional() {
-        let sut = ValueMatcher<Int>().match(lazyEquals(1 as Int?))
+    @Test
+    func lazyEqualsWithNonNilOptional() {
+        let sut = ValueMatcher<Int>().match(SwiftAST.lazyEquals(1 as Int?))
 
-        XCTAssert(sut.matches(1))
-        XCTAssertFalse(sut.matches(2))
+        #expect(sut.matches(1))
+        #expect(!sut.matches(2))
     }
 
-    func testLazyEqualsNil() {
-        let sut = ValueMatcher<Int>().match(lazyEquals(nil))
+    @Test
+    func lazyEqualsNil() {
+        let sut = ValueMatcher<Int>().match(SwiftAST.lazyEquals(nil))
 
-        XCTAssertFalse(sut.matches(0))
+        #expect(!sut.matches(0))
     }
 
-    func testLazyEqualsOnlyExecutesWhenMatching() {
+    @Test
+    func lazyEqualsOnlyExecutesWhenMatching() {
         var didGet = false
         var value: Int {
             didGet = true
             return 1
         }
 
-        let sut = ValueMatcher<Int>().match(.equals(1)).match(lazyEquals(value))
+        let sut = ValueMatcher<Int>().match(.equals(1)).match(SwiftAST.lazyEquals(value))
 
         _ = sut.matches(1)
 
-        XCTAssert(didGet)
+        #expect(didGet)
     }
 
-    func testLazyEqualsDoesNotExecuteWhenPreviousMatchingFails() {
+    @Test
+    func lazyEqualsDoesNotExecuteWhenPreviousMatchingFails() {
         var didGet = false
         var value: Int {
             didGet = true
             return 1
         }
 
-        let sut = ValueMatcher<Int>().match(.equals(1)).match(lazyEquals(value))
+        let sut = ValueMatcher<Int>().match(.equals(1)).match(SwiftAST.lazyEquals(value))
 
         _ = sut.matches(0)
 
-        XCTAssertFalse(didGet)
+        #expect(!didGet)
     }
 
-    func testIsNil() {
-        let sut = ValueMatcher<Int?>().match(if: isNil())
+    @Test
+    func isNil() {
+        let sut = ValueMatcher<Int?>().match(if: SwiftAST.isNil())
 
-        XCTAssert(sut.matches(nil))
-        XCTAssertFalse(sut.matches(0))
+        #expect(sut.matches(nil))
+        #expect(!sut.matches(0))
     }
 
-    func testHasCount() {
-        let sut = ValueMatcher<[Int]>().match(if: hasCount(2))
+    @Test
+    func hasCount() {
+        let sut = ValueMatcher<[Int]>().match(if: SwiftAST.hasCount(2))
 
-        XCTAssert(sut.matches([1, 2]))
-        XCTAssertFalse(sut.matches([]))
-        XCTAssertFalse(sut.matches([1]))
-        XCTAssertFalse(sut.matches([1, 2, 3]))
+        #expect(sut.matches([1, 2]))
+        #expect(!sut.matches([]))
+        #expect(!sut.matches([1]))
+        #expect(!sut.matches([1, 2, 3]))
     }
 
-    func testEquateValueMatcherToBooleanTrue() {
+    @Test
+    func equateValueMatcherToBooleanTrue() {
         let sut = ValueMatcher<Int>().match(1) == true
 
-        XCTAssert(sut.matches(1))
-        XCTAssertFalse(sut.matches(2))
+        #expect(sut.matches(1))
+        #expect(!sut.matches(2))
     }
 
-    func testEquateValueMatcherToBooleanFalse() {
+    @Test
+    func equateValueMatcherToBooleanFalse() {
         let sut = ValueMatcher<Int>().match(1) == false
 
-        XCTAssertFalse(sut.matches(1))
-        XCTAssert(sut.matches(2))
+        #expect(!sut.matches(1))
+        #expect(sut.matches(2))
     }
 
-    func testCollectionHasCount() {
+    @Test
+    func collectionHasCount() {
         let sut = ValueMatcher<[Int]>().hasCount(2)
 
-        XCTAssertFalse(sut.matches([1]))
-        XCTAssert(sut.matches([1, 2]))
-        XCTAssertFalse(sut.matches([1, 2, 3]))
+        #expect(!sut.matches([1]))
+        #expect(sut.matches([1, 2]))
+        #expect(!sut.matches([1, 2, 3]))
     }
 
-    func testCollectionAtIndexRule() {
+    @Test
+    func collectionAtIndexRule() {
         let sut =
             ValueMatcher<[Int]>()
             .atIndex(1, rule: .differentThan(1))
 
-        XCTAssert(sut.matches([0, 2]))
-        XCTAssertFalse(sut.matches([0, 1]))
-        XCTAssertFalse(sut.matches([0]))
+        #expect(sut.matches([0, 2]))
+        #expect(!sut.matches([0, 1]))
+        #expect(!sut.matches([0]))
     }
 
-    func testCollectionAtIndexEquals() {
+    @Test
+    func collectionAtIndexEquals() {
         let sut =
             ValueMatcher<[Int]>()
             .atIndex(1, equals: 1)
 
-        XCTAssert(sut.matches([0, 1]))
-        XCTAssertFalse(sut.matches([0]))
-        XCTAssertFalse(sut.matches([0, 2]))
+        #expect(sut.matches([0, 1]))
+        #expect(!sut.matches([0]))
+        #expect(!sut.matches([0, 2]))
     }
 
-    func testCollectionAtIndexMatcher() {
+    @Test
+    func collectionAtIndexMatcher() {
         let sut =
             ValueMatcher<[Int]>()
             .atIndex(1, matcher: ValueMatcher<Int>().match(if: .equals(1)))
 
-        XCTAssert(sut.matches([0, 1]))
-        XCTAssertFalse(sut.matches([0]))
-        XCTAssertFalse(sut.matches([0, 2]))
+        #expect(sut.matches([0, 1]))
+        #expect(!sut.matches([0]))
+        #expect(!sut.matches([0, 2]))
     }
 }

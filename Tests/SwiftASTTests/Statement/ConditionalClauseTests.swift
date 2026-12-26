@@ -1,21 +1,23 @@
-import XCTest
+import Testing
 
 @testable import SwiftAST
 
-class ConditionalClauseTests: XCTestCase {
-    func testParent() {
+struct ConditionalClauseTests {
+    @Test
+    func parent() {
         let pattern = Pattern.expression(.identifier("b"))
         let exp = Expression.identifier("a")
         let clause = makeElement(pattern: pattern, expression: exp)
 
         let sut = makeSut([clause])
 
-        XCTAssertIdentical(sut, clause.parent)
-        XCTAssertIdentical(clause, pattern.subExpressions[0].parent)
-        XCTAssertIdentical(clause, exp.parent)
+        #expect(sut === clause.parent)
+        #expect(clause === pattern.subExpressions[0].parent)
+        #expect(clause === exp.parent)
     }
 
-    func testCopy_copiesMetadata() {
+    @Test
+    func copy_copiesMetadata() {
         let patternExp = Expression.identifier("b")
         let pattern = Pattern.expression(patternExp)
         let exp = Expression.identifier("a")
@@ -29,10 +31,10 @@ class ConditionalClauseTests: XCTestCase {
 
         let copy = sut.copy()
 
-        XCTAssertEqual(copy.clauses[0].pattern?.subExpressions[0].metadata["metadata"] as? Int, 0)
-        XCTAssertEqual(copy.clauses[0].expression.metadata["metadata"] as? Int, 1)
-        XCTAssertEqual(copy.clauses[0].metadata["metadata"] as? Int, 2)
-        XCTAssertEqual(copy.metadata["metadata"] as? Int, 3)
+        #expect(copy.clauses[0].pattern?.subExpressions[0].metadata["metadata"] as? Int == 0)
+        #expect(copy.clauses[0].expression.metadata["metadata"] as? Int == 1)
+        #expect(copy.clauses[0].metadata["metadata"] as? Int == 2)
+        #expect(copy.metadata["metadata"] as? Int == 3)
     }
 }
 

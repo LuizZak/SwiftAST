@@ -1,11 +1,12 @@
 import SwiftAST
-import XCTest
+import Testing
 
 import struct SwiftAST.ValueTransformer
 
-class ValueTransformerTests: XCTestCase {
+struct ValueTransformerTests {
 
-    func testTransformExpression() {
+    @Test
+    func transformExpression() {
         let transformer =
             ValueTransformer()
             .decompose()
@@ -28,18 +29,16 @@ class ValueTransformerTests: XCTestCase {
 
         let result = transformer(transform: exp)
 
-        XCTAssertEqual(
-            result,
-            Expression
+        #expect(result == Expression
                 .identifier("UIFont")
                 .call([
                     .labeled("name", .constant("Helvetica Neue")),
                     .labeled("size", .constant(11)),
-                ])
-        )
+                ]))
     }
 
-    func testFailTransformExpression() {
+    @Test
+    func failTransformExpression() {
         let transformer =
             ValueTransformer<SwiftAST.Expression, SwiftAST.Expression>()
             .decompose()
@@ -52,8 +51,7 @@ class ValueTransformerTests: XCTestCase {
             .asFunctionCall(labels: ["name", "size"])
 
         // Incorrect type (validate closure)
-        XCTAssertNil(
-            transformer(
+        #expect(transformer(
                 transform:
                     Expression
                     .identifier("UIFont")
@@ -64,12 +62,10 @@ class ValueTransformerTests: XCTestCase {
                         .labeled("size", .constant(11)),
                         .labeled("weight", .constant("UIFontWeightBold")),
                     ])
-            )
-        )
+            ) == nil)
 
         // Missing method member access
-        XCTAssertNil(
-            transformer.transform(
+        #expect(transformer.transform(
                 value:
                     Expression
                     .identifier("UIFont")
@@ -78,12 +74,10 @@ class ValueTransformerTests: XCTestCase {
                         .unlabeled(Expression.constant("Helvetica Neue")),
                         .labeled("size", .constant(11)),
                     ])
-            )
-        )
+            ) == nil)
 
         // Too many parameters
-        XCTAssertNil(
-            transformer.transform(
+        #expect(transformer.transform(
                 value:
                     Expression
                     .identifier("UIFont")
@@ -94,33 +88,32 @@ class ValueTransformerTests: XCTestCase {
                         .labeled("size", .constant(11)),
                         .labeled("weight", .constant("UIFontWeightBold")),
                     ])
-            )
-        )
+            ) == nil)
 
         // Too few parameters
-        XCTAssertNil(
-            transformer.transform(
+        #expect(transformer.transform(
                 value:
                     Expression
                     .identifier("UIFont")
                     .typed("TypeName")
                     .dot("fontWithSize")
                     .call()
-            )
-        )
+            ) == nil)
     }
 
-    func testValidate() {
+    @Test
+    func validate() {
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
             .validate { $0 != "2" }
 
-        XCTAssertEqual(transformer(transform: 0), "0")
-        XCTAssertEqual(transformer(transform: 1), "1")
-        XCTAssertNil(transformer(transform: 2))
+        #expect(transformer(transform: 0) == "0")
+        #expect(transformer(transform: 1) == "1")
+        #expect(transformer(transform: 2) == nil)
     }
 
-    func testDebugTransform() {
+    @Test
+    func debugTransform() {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -130,16 +123,14 @@ class ValueTransformerTests: XCTestCase {
 
         _ = transformer.debugTransform(value: 1, printer.print)
 
-        XCTAssertEqual(
-            printer.string(),
-            """
+        #expect(printer.string() == """
             Invoking transformer from test.swift:2 with 1...
             Transformation succeeded with 1
-            """
-        )
+            """)
     }
 
-    func testDebugTransformNested() {
+    @Test
+    func debugTransformNested() {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -154,18 +145,16 @@ class ValueTransformerTests: XCTestCase {
 
 
 
-        XCTAssertEqual(
-            printer.string(),
-            """
+        #expect(printer.string() == """
             Invoking transformer from test.swift:3 with 2...
             Invoking transformer from test.swift:2 with 2...
             Transformation succeeded with 2
             Transformation succeeded with 1
-            """
-        )
+            """)
     }
 
-    func testDebugTransformFailedTransformation() {
+    @Test
+    func debugTransformFailedTransformation() {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -181,17 +170,15 @@ class ValueTransformerTests: XCTestCase {
 
         _ = transformer.debugTransform(value: 1, printer.print)
 
-        XCTAssertEqual(
-            printer.string(),
-            """
+        #expect(printer.string() == """
             Invoking transformer from test.swift:6 with 1...
             Invoking transformer from test.swift:3 with 1...
             Transformation from test.swift:3 failed: Transformer returned nil
-            """
-        )
+            """)
     }
 
-    func testDebugTransformFailedMiddleTransformation() {
+    @Test
+    func debugTransformFailedMiddleTransformation() {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -210,18 +197,16 @@ class ValueTransformerTests: XCTestCase {
 
         _ = transformer.debugTransform(value: 4, printer.print)
 
-        XCTAssertEqual(
-            printer.string(),
-            """
+        #expect(printer.string() == """
             Invoking transformer from test.swift:9 with 4...
             Invoking transformer from test.swift:6 with 4...
             Invoking transformer from test.swift:3 with 4...
             Transformation from test.swift:3 failed: Transformer returned nil
-            """
-        )
+            """)
     }
 
-    func testDebugTransformFailValidationResult() {
+    @Test
+    func debugTransformFailValidationResult() {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -241,17 +226,15 @@ class ValueTransformerTests: XCTestCase {
 
         _ = transformer.debugTransform(value: 1, printer.print)
 
-        XCTAssertEqual(
-            printer.string(),
-            """
+        #expect(printer.string() == """
             Invoking transformer from test.swift:10 with 1...
             Invoking transformer from test.swift:3 with 1...
             Transformation from test.swift:3 failed: Validation failed: value.count (1) <= 3
-            """
-        )
+            """)
     }
 
-    func testDebugTransformComplex() {
+    @Test
+    func debugTransformComplex() {
         let exp =
             Expression
             .identifier("CGRect").call([
@@ -300,20 +283,18 @@ class ValueTransformerTests: XCTestCase {
 
         _ = sut.debugTransform(value: exp, printer.print)
 
-        XCTAssertEqual(
-            printer.string(),
-            """
+        #expect(printer.string() == """
             Invoking transformer from test.swift:22 with CGRect(x: 1, y: 2, width: 3, height: 4).contains(CGRect(x: 1, y: 2, width: 3, height: 4))...
             Invoking transformer from test.swift:21 with CGRect(x: 1, y: 2, width: 3, height: 4).contains(CGRect(x: 1, y: 2, width: 3, height: 4))...
             Invoking transformer from test.swift:6 with CGRect(x: 1, y: 2, width: 3, height: 4).contains(CGRect(x: 1, y: 2, width: 3, height: 4))...
             Invoking transformer from test.swift:4 with CGRect(x: 1, y: 2, width: 3, height: 4).contains(CGRect(x: 1, y: 2, width: 3, height: 4))...
             Transformation succeeded with [CGRect(x: 1, y: 2, width: 3, height: 4).contains, CGRect(x: 1, y: 2, width: 3, height: 4)]
             Transformation from test.swift:6 failed: Failed to pass matcher at test.swift:9
-            """
-        )
+            """)
     }
 
-    func testDebugTransformMessageIsLazilyEvaluated() {
+    @Test
+    func debugTransformMessageIsLazilyEvaluated() {
         var wasInvoked = false
         var message: String {
             wasInvoked = true
@@ -328,7 +309,7 @@ class ValueTransformerTests: XCTestCase {
 
         _ = sut(transform: 1)
 
-        XCTAssertFalse(wasInvoked)
+        #expect(!wasInvoked)
     }
 }
 

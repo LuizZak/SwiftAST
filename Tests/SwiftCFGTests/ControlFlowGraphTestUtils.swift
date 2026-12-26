@@ -1,7 +1,5 @@
+import Testing
 import SwiftAST
-import SwiftSyntax
-import SwiftParser
-import XCTest
 import MiniGraphviz
 
 @testable import SwiftCFG
@@ -10,100 +8,90 @@ internal func sanitize(
     _ graph: ControlFlowGraph,
     expectsUnreachable: Bool = false,
     expectsNonExitEndNodes: Bool = false,
-    file: StaticString = #filePath,
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
 
     if !graph.nodes.contains(where: { $0 === graph.entry }) {
-        XCTFail(
+        Issue.record(
             """
             Graph's entry node is not currently present in nodes array
             """,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
     if !graph.nodes.contains(where: { $0 === graph.exit }) {
-        XCTFail(
+        Issue.record(
             """
             Graph's exit node is not currently present in nodes array
             """,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
     if graph.entry.node !== graph.exit.node {
-        XCTFail(
+        Issue.record(
             """
             Graph's entry and exit nodes must point to the same AST node
             """,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
     for edge in graph.edges {
         if !graph.containsNode(edge.start) {
-            XCTFail(
+            Issue.record(
                 """
                 Edge contains reference for node that is not present in graph: \(edge.start.node)
                 """,
-                file: file,
-                line: line
+            sourceLocation: sourceLocation
             )
         }
         if !graph.containsNode(edge.end) {
-            XCTFail(
+            Issue.record(
                 """
                 Edge contains reference for node that is not present in graph: \(edge.end.node)
                 """,
-                file: file,
-                line: line
+            sourceLocation: sourceLocation
             )
         }
     }
 
     for node in graph.nodes {
         if node is ControlFlowSubgraphNode {
-            XCTFail(
+            Issue.record(
                 """
                 Found non-expanded subgraph node: \(node.node)
                 """,
-                file: file,
-                line: line
+            sourceLocation: sourceLocation
             )
         }
 
         if graph.allEdges(for: node).isEmpty && node !== graph.entry && node !== graph.exit {
-            XCTFail(
+            Issue.record(
                 """
                 Found a free node with no edges or connections: \(node.node)
                 """,
-                file: file,
-                line: line
+                sourceLocation: sourceLocation
             )
 
             continue
         }
 
         if !expectsUnreachable && node !== graph.entry && graph.edges(towards: node).isEmpty {
-            XCTFail(
+            Issue.record(
                 """
                 Found non-entry node that has no connections towards it: \(node.node)
                 """,
-                file: file,
-                line: line
+                sourceLocation: sourceLocation
             )
         }
 
         if !expectsNonExitEndNodes && node !== graph.exit && graph.edges(from: node).isEmpty {
-            XCTFail(
+            Issue.record(
                 """
                 Found non-exit node that has no connections from it: \(node.node)
                 """,
-                file: file,
-                line: line
+                sourceLocation: sourceLocation
             )
         }
     }

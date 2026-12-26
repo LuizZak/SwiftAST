@@ -1,30 +1,11 @@
-import XCTest
+import Testing
 
 @testable import SwiftAST
 @testable import SwiftCFG
 
-class ControlFlowGraph_CreationStmtTests: XCTestCase {
-    override func setUp() {
-        // recordMode = true
-    }
-
-    override class func tearDown() {
-        super.tearDown()
-
-        do {
-            try updateAllRecordedGraphviz()
-        } catch {
-            print("Error updating test list: \(error)")
-        }
-    }
-
-    override func tearDownWithError() throws {
-        try throwErrorIfInGraphvizRecordMode()
-
-        try super.tearDownWithError()
-    }
-
-    func testExpression() {
+struct ControlFlowGraph_CreationStmtTests {
+    @Test
+    func expression() {
         let stmt: CompoundStatement = [
             .expression(.identifier("exp"))
         ]
@@ -49,13 +30,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpressions() {
+    @Test
+    func expressions() {
         let stmt: CompoundStatement = [
             .expression(.identifier("exp1")),
             .expression(.identifier("exp2")),
@@ -85,13 +67,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testVariableDeclaration() {
+    @Test
+    func variableDeclaration() {
         let stmt: CompoundStatement = [
             .variableDeclaration(identifier: "v1", type: .int, initialization: nil),
             .variableDeclaration(identifier: "v2", type: .int, initialization: nil),
@@ -121,13 +104,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testVariableDeclaration_multipleDeclarations() {
+    @Test
+    func variableDeclaration_multipleDeclarations() {
         let stmt: CompoundStatement = [
             .variableDeclarations([
                 .init(identifier: "v1", type: .int, initialization: .identifier("a")),
@@ -161,13 +145,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testVariableDeclaration_initialization() {
+    @Test
+    func variableDeclaration_initialization() {
         let stmt: CompoundStatement = [
             .variableDeclaration(identifier: "v1", type: .int, initialization: .identifier("a")),
             .variableDeclaration(identifier: "v2", type: .int, initialization: nil),
@@ -199,13 +184,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDoStatement() {
+    @Test
+    func doStatement() {
         let stmt: CompoundStatement = [
             Statement.do([
                 .expression(
@@ -238,13 +224,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDoStatement_labeledBreak() {
+    @Test
+    func doStatement_labeledBreak() {
         let stmt: CompoundStatement = [
             .while(.identifier("predicate"), body: [
                 Statement.do([
@@ -294,13 +281,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDoStatement_catchErrorFlow() {
+    @Test
+    func doStatement_catchErrorFlow() {
         let stmt: CompoundStatement = [
             .expression(.identifier("preDo")),
             .do([
@@ -361,11 +349,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDoStatement_catchConditionalErrorFlow() {
+    @Test
+    func doStatement_catchConditionalErrorFlow() {
         let stmt: CompoundStatement = [
             .do([
                 .expression(.identifier("preError")),
@@ -434,11 +423,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDoStatement_catchNestedErrorFlow() {
+    @Test
+    func doStatement_catchNestedErrorFlow() {
         let stmt: CompoundStatement = [
             .expression(.identifier("preDo")),
             .do([
@@ -505,11 +495,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDoStatement_multipleCatchFlow() {
+    @Test
+    func doStatement_multipleCatchFlow() {
         // TODO: Support catch skipping depending on catch block's pattern.
 
         let stmt: CompoundStatement = [
@@ -582,11 +573,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDoStatement_catchWithNoError() {
+    @Test
+    func doStatement_catchWithNoError() {
         let stmt: CompoundStatement = [
             .do([
                 .expression(.identifier("a")),
@@ -632,10 +624,11 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
+    @Test
     func testGuard() {
         let stmt: CompoundStatement = [
             Statement.guard(
@@ -675,13 +668,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testGuard_controlFlowBreak() {
+    @Test
+    func guard_controlFlowBreak() {
         let stmt: CompoundStatement = [
             Statement.guard(
                 .identifier("predicate"),
@@ -728,13 +722,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testGuard_multiClause() {
+    @Test
+    func guard_multiClause() {
         let stmt: CompoundStatement = [
             Statement.guard(
                 clauses: [
@@ -781,13 +776,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testWhileLoop() {
+    @Test
+    func whileLoop() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("predicate"),
@@ -825,11 +821,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testWhileLoop_empty() {
+    @Test
+    func whileLoop_empty() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("predicate"),
@@ -862,11 +859,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testWhileLoop_labeledContinue() {
+    @Test
+    func whileLoop_labeledContinue() {
         let stmt: CompoundStatement = [
             .while(
                 .identifier("predicate"),
@@ -914,11 +912,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testWhileLoop_labeledBreak() {
+    @Test
+    func whileLoop_labeledBreak() {
         let stmt: CompoundStatement = [
             .while(
                 .identifier("predicate"),
@@ -966,11 +965,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testWhileLoop_withBreakAndContinuePaths() {
+    @Test
+    func whileLoop_withBreakAndContinuePaths() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("whilePredicate"),
@@ -1038,11 +1038,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testWhileLoop_multiClause() {
+    @Test
+    func whileLoop_multiClause() {
         let stmt: CompoundStatement = [
             Statement.while(
                 clauses: [
@@ -1090,11 +1091,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testRepeatWhileLoop() {
+    @Test
+    func repeatWhileLoop() {
         let stmt: CompoundStatement = [
             Statement.repeatWhile(
                 .identifier("predicate"),
@@ -1131,11 +1133,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testRepeatWhileLoop_empty() {
+    @Test
+    func repeatWhileLoop_empty() {
         let stmt: CompoundStatement = [
             Statement.repeatWhile(
                 .identifier("predicate"),
@@ -1166,11 +1169,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testRepeatWhileLoop_labeledContinue() {
+    @Test
+    func repeatWhileLoop_labeledContinue() {
         let stmt: CompoundStatement = [
             .repeatWhile(
                 .identifier("predicate"),
@@ -1216,11 +1220,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testRepeatWhileLoop_labeledBreak() {
+    @Test
+    func repeatWhileLoop_labeledBreak() {
         let stmt: CompoundStatement = [
             .repeatWhile(
                 .identifier("predicate"),
@@ -1266,11 +1271,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testRepeatWhileLoop_break() {
+    @Test
+    func repeatWhileLoop_break() {
         let stmt: CompoundStatement = [
             Statement.repeatWhile(
                 .identifier("predicate"),
@@ -1305,11 +1311,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testForLoop() {
+    @Test
+    func forLoop() {
         let stmt: CompoundStatement = [
             Statement.for(
                 .identifier("i"),
@@ -1347,11 +1354,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testForLoop_empty() {
+    @Test
+    func forLoop_empty() {
         let stmt: CompoundStatement = [
             Statement.for(
                 .identifier("i"),
@@ -1383,11 +1391,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testForLoop_labeledContinue() {
+    @Test
+    func forLoop_labeledContinue() {
         let stmt: CompoundStatement = [
             Statement.for(
                 .identifier("i"),
@@ -1434,11 +1443,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testForLoop_labeledBreak() {
+    @Test
+    func forLoop_labeledBreak() {
         let stmt: CompoundStatement = [
             Statement.for(
                 .identifier("i"),
@@ -1485,11 +1495,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testForLoop_whereClause() {
+    @Test
+    func forLoop_whereClause() {
         let stmt: CompoundStatement = [
             Statement.for(
                 .identifier("i"),
@@ -1531,11 +1542,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testForLoop_whereClause_shortCircuit() {
+    @Test
+    func forLoop_whereClause_shortCircuit() {
         let stmt: CompoundStatement = [
             Statement.for(
                 .identifier("i"),
@@ -1582,11 +1594,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testReturnStatement() {
+    @Test
+    func returnStatement() {
         let stmt: CompoundStatement = [
             .return(nil),
         ]
@@ -1609,11 +1622,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testReturnStatement_withExpression() {
+    @Test
+    func returnStatement_withExpression() {
         let stmt: CompoundStatement = [
             .return(.identifier("exp")),
         ]
@@ -1638,11 +1652,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testReturnStatement_inLoop() {
+    @Test
+    func returnStatement_inLoop() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("predicate"),
@@ -1679,11 +1694,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testReturnStatement_skipRemaining() {
+    @Test
+    func returnStatement_skipRemaining() {
         let stmt: CompoundStatement = [
             .expression(.identifier("preReturn")),
             .return(nil),
@@ -1716,11 +1732,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testThrowStatement() {
+    @Test
+    func throwStatement() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("predicate"),
@@ -1759,11 +1776,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testThrowStatement_errorFlow() {
+    @Test
+    func throwStatement_errorFlow() {
         let stmt: CompoundStatement = [
             .expression(.identifier("preError")),
             .throw(.identifier("Error")),
@@ -1798,11 +1816,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testThrowStatement_conditionalErrorFlow() {
+    @Test
+    func throwStatement_conditionalErrorFlow() {
         let stmt: CompoundStatement = [
             .expression(.identifier("preError")),
             .if(.identifier("a"), body: [
@@ -1850,11 +1869,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testBreakStatement() {
+    @Test
+    func breakStatement() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("v"),
@@ -1891,11 +1911,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testBreak_labeled_loopDefer() {
+    @Test
+    func break_labeled_loopDefer() {
         let stmt: CompoundStatement = [
             Statement.for(
                 .identifier("a"),
@@ -1985,13 +2006,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testContinueStatement() {
+    @Test
+    func continueStatement() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("v"),
@@ -2028,11 +2050,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testContinueStatement_skippingOverRemainingOfMethod() {
+    @Test
+    func continueStatement_skippingOverRemainingOfMethod() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("v"),
@@ -2074,11 +2097,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testContinue_labeled_loopDefer() {
+    @Test
+    func continue_labeled_loopDefer() {
         let stmt: CompoundStatement = [
             Statement.for(
                 .identifier("a"),
@@ -2163,13 +2187,14 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDeferStatement() {
+    @Test
+    func deferStatement() {
         let stmt: CompoundStatement = [
             Statement.defer([
                 Statement.expression(.identifier("a")),
@@ -2210,11 +2235,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDeferStatement_multiplePaths() {
+    @Test
+    func deferStatement_multiplePaths() {
         let stmt: CompoundStatement = [
             .expression(.identifier("a")),
             .do([
@@ -2297,11 +2323,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testDeferStatement_inIf() {
+    @Test
+    func deferStatement_inIf() {
         let stmt: CompoundStatement = [
             Statement.if(
                 .identifier("a"),
@@ -2363,11 +2390,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDeferStatement_inIfElse() {
+    @Test
+    func deferStatement_inIfElse() {
         let stmt: CompoundStatement = [
             Statement.if(
                 .identifier("a"),
@@ -2444,11 +2472,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDeferStatement_inLoop() {
+    @Test
+    func deferStatement_inLoop() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("a"),
@@ -2503,11 +2532,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDeferStatement_inLoopWithBreak() {
+    @Test
+    func deferStatement_inLoopWithBreak() {
         let stmt: CompoundStatement = [
             Statement.while(
                 .identifier("a"),
@@ -2573,11 +2603,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDeferStatement_inRepeatWhileLoop() {
+    @Test
+    func deferStatement_inRepeatWhileLoop() {
         let stmt: CompoundStatement = [
             Statement.repeatWhile(
                 .identifier("predicate"),
@@ -2625,11 +2656,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testDeferStatement_interwoven() {
+    @Test
+    func deferStatement_interwoven() {
         let stmt: CompoundStatement = [
             Statement.defer([
                 Statement.expression(.identifier("a")),
@@ -2718,11 +2750,12 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testDeferStatement_orderingOnJumps() {
+    @Test
+    func deferStatement_orderingOnJumps() {
         let stmt: CompoundStatement = [
             .do([
                 .defer([
@@ -2806,7 +2839,7 @@ class ControlFlowGraph_CreationStmtTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 }

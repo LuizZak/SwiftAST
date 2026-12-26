@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftASTMacros
 
-class SwiftASTStatementsMacroTests: XCTestCase {
+struct SwiftASTStatementsMacroTests {
     let testMacros: [String: Macro.Type] = [
         "ast_expandStatements": SwiftASTStatementsMacro.self,
     ]
 
-    func testMacro_compoundStatement() {
+    @Test
+    func macro_compoundStatement() {
         assertMacroExpansion("""
             #ast_expandStatements({
                 let a: Int = 0
@@ -50,7 +51,8 @@ class SwiftASTStatementsMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_singleStatement_false() {
+    @Test
+    func macro_singleStatement_false() {
         assertMacroExpansion("""
             #ast_expandStatements(singleStatement: false, {
                 while a {
@@ -73,7 +75,8 @@ class SwiftASTStatementsMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_singleStatement_true() {
+    @Test
+    func macro_singleStatement_true() {
         assertMacroExpansion("""
             #ast_expandStatements(singleStatement: true, {
                 while a {
@@ -98,7 +101,8 @@ class SwiftASTStatementsMacroTests: XCTestCase {
 
     // MARK: - Diagnostics tests
 
-    func testMacro_diagnostics_expectedClosureArgument() {
+    @Test
+    func macro_diagnostics_expectedClosureArgument() {
         assertDiagnostics("""
             #ast_expandStatements()
             """,
@@ -113,7 +117,8 @@ class SwiftASTStatementsMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_singleStatement_notBoolean() {
+    @Test
+    func macro_diagnostics_singleStatement_notBoolean() {
         assertDiagnostics("""
             #ast_expandStatements(singleStatement: identifier, { })
             """,
@@ -128,7 +133,8 @@ class SwiftASTStatementsMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_singleStatement_emptyClosure() {
+    @Test
+    func macro_diagnostics_singleStatement_emptyClosure() {
         assertDiagnostics("""
             #ast_expandStatements(singleStatement: true, { })
             """,
@@ -143,7 +149,8 @@ class SwiftASTStatementsMacroTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_unknownLabel() {
+    @Test
+    func macro_diagnostics_unknownLabel() {
         assertDiagnostics("""
             #ast_expandStatements(label: true, { })
             """,

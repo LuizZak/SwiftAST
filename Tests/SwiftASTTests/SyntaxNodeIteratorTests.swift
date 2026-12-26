@@ -1,8 +1,9 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class SyntaxNodeIteratorTests: XCTestCase {
-    func testAssignmentExpression() {
+struct SyntaxNodeIteratorTests {
+    @Test
+    func assignmentExpression() {
         assertExpression(
             .assignment(lhs: .identifier("a"), op: .assign, rhs: .identifier("b")),
             iteratesAs: [
@@ -13,7 +14,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testBinaryExpression() {
+    @Test
+    func binaryExpression() {
         assertExpression(
             .binary(lhs: .identifier("a"), op: .add, rhs: .identifier("b")),
             iteratesAs: [
@@ -24,7 +26,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testUnary() {
+    @Test
+    func unary() {
         assertExpression(
             .unary(op: .negate, .identifier("a")),
             iteratesAs: [
@@ -34,7 +37,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testSizeOf() {
+    @Test
+    func sizeOf() {
         assertExpression(
             .sizeof(.identifier("a")),
             iteratesAs: [
@@ -44,7 +48,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPrefix() {
+    @Test
+    func prefix() {
         assertExpression(
             .prefix(op: .negate, .identifier("a")),
             iteratesAs: [
@@ -54,7 +59,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPostfix() {
+    @Test
+    func postfix() {
         assertExpression(
             .identifier("a").dot("a"),
             iteratesAs: [
@@ -100,7 +106,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testParens() {
+    @Test
+    func parens() {
         assertExpression(
             .parens(.identifier("a")),
             iteratesAs: [
@@ -110,7 +117,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testCast() {
+    @Test
+    func cast() {
         assertExpression(
             .identifier("a").casted(to: .typeName("B")),
             iteratesAs: [
@@ -120,7 +128,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTypeCheck() {
+    @Test
+    func typeCheck() {
         assertExpression(
             .identifier("a").typeCheck(as: .typeName("B")),
             iteratesAs: [
@@ -130,7 +139,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testArrayLiteral() {
+    @Test
+    func arrayLiteral() {
         assertExpression(
             .arrayLiteral([.identifier("a"), .identifier("b")]),
             iteratesAs: [
@@ -141,7 +151,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testDictionaryLiteral() {
+    @Test
+    func dictionaryLiteral() {
         assertExpression(
             .dictionaryLiteral([
                 .init(key: .identifier("a"), value: .identifier("b")),
@@ -160,7 +171,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTernary() {
+    @Test
+    func ternary() {
         assertExpression(
             .ternary(.identifier("a"), true: .identifier("b"), false: .identifier("c")),
             iteratesAs: [
@@ -176,7 +188,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTuple() {
+    @Test
+    func tuple() {
         assertExpression(
             .tuple([.identifier("a"), .identifier("b")]),
             iteratesAs: [
@@ -187,7 +200,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testSelector() {
+    @Test
+    func selector() {
         assertExpression(
             .selector(FunctionIdentifier(name: "f", argumentLabels: [])),
             iteratesAs: [
@@ -196,7 +210,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTryExpression() {
+    @Test
+    func tryExpression() {
         assertExpression(
             .try(.identifier("a")),
             iteratesAs: [
@@ -206,11 +221,13 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testBlockTraversalFalse() {
+    @Test
+    func blockTraversalFalse() {
         assertExpression(makeBlock(), iteratesAs: [makeBlock()])
     }
 
-    func testBlockTraversalTrue() {
+    @Test
+    func blockTraversalTrue() {
         assertExpression(
             makeBlock(),
             inspectingBlocks: true,
@@ -223,6 +240,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
+    @Test
     func testGuard() {
         assertStatement(
             .guard(.constant(true), else: [.do([.break()])]),
@@ -241,6 +259,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
+    @Test
     func testDo() {
         assertStatement(
             .do([.break(), .continue()]),
@@ -253,7 +272,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testDoCatchBlock() {
+    @Test
+    func doCatchBlock() {
         assertStatement(
             .do([
                 .expression(.identifier("a")),
@@ -288,7 +308,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testWhileStatement() {
+    @Test
+    func whileStatement() {
         assertStatement(
             .while(.constant(true), body: [.break(), .continue()]),
             iteratesAs: [
@@ -308,7 +329,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testWhileStatement_multipleClauses() {
+    @Test
+    func whileStatement_multipleClauses() {
         let stmt: Statement =
             .while(clauses: [
                 .init(pattern: .expression(.identifier("a")), expression: .constant(true)),
@@ -351,7 +373,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
      And then recursively within each one, in breadth-first manner.
      */
 
-    func testForStatementNotInspectingBlocks() {
+    @Test
+    func forStatementNotInspectingBlocks() {
         assertStatement(
             .for(
                 .expression(makeBlock()),
@@ -383,7 +406,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testForStatementInspectingBlocks() {
+    @Test
+    func forStatementInspectingBlocks() {
         assertStatement(
             .for(
                 .expression(makeBlock("a")),
@@ -426,7 +450,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testCompound() {
+    @Test
+    func compound() {
         assertStatement(
             .compound([
                 .expression(.identifier("a")),
@@ -445,7 +470,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testSwitchNotInspectingBlocks() throws {
+    @Test
+    func switchNotInspectingBlocks() throws {
         let switchExp = makeBlock("a")
         let stmt = Expression.switch(
             switchExp,
@@ -499,7 +525,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testSwitchInspectingBlocks() throws {
+    @Test
+    func switchInspectingBlocks() throws {
         let switchExp = makeBlock("a")
         let stmt = Expression.switch(
             switchExp,
@@ -567,6 +594,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
+    @Test
     func testDefer() {
         assertStatement(
             .defer([
@@ -590,11 +618,13 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
+    @Test
     func testReturn() {
         assertStatement(.return(nil), iteratesAs: [Statement.return(nil)])
     }
 
-    func testReturnInspectingBlocks() {
+    @Test
+    func returnInspectingBlocks() {
         assertStatement(
             .return(makeBlock("a")),
             inspectingBlocks: true,
@@ -608,19 +638,23 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
+    @Test
     func testBreak() {
         assertStatement(.break(), iteratesAs: [Statement.break()])
     }
 
+    @Test
     func testContinue() {
         assertStatement(.continue(), iteratesAs: [Statement.continue()])
     }
 
-    func testFallthourh() {
+    @Test
+    func fallthourh() {
         assertStatement(.fallthrough, iteratesAs: [Statement.fallthrough])
     }
 
-    func testVariableDeclarationsNotInspectingBlocks() {
+    @Test
+    func variableDeclarationsNotInspectingBlocks() {
         assertStatement(
             Statement.variableDeclarations([
                 StatementVariableDeclaration(
@@ -653,7 +687,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testVariableDeclarationsInspectingBlocks() {
+    @Test
+    func variableDeclarationsInspectingBlocks() {
         assertStatement(
             Statement.variableDeclarations([
                 StatementVariableDeclaration(
@@ -690,7 +725,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testCastExpression() {
+    @Test
+    func castExpression() {
         assertExpression(
             .cast(makeBlock(), type: .void),
             inspectingBlocks: true,
@@ -704,7 +740,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testUnaryExpression() {
+    @Test
+    func unaryExpression() {
         assertExpression(
             .unary(op: .negate, makeBlock("a")),
             inspectingBlocks: true,
@@ -718,7 +755,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPrefixExpression() {
+    @Test
+    func prefixExpression() {
         assertExpression(
             .prefix(op: .negate, makeBlock("a")),
             inspectingBlocks: true,
@@ -732,7 +770,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPostfixSubscriptExpression() {
+    @Test
+    func postfixSubscriptExpression() {
         assertExpression(
             makeBlock().sub(makeBlock("b")),
             inspectingBlocks: true,
@@ -753,7 +792,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPostfixFunctionCallExpression() {
+    @Test
+    func postfixFunctionCallExpression() {
         assertExpression(
             makeBlock("a").call([.unlabeled(makeBlock("b"))]),
             inspectingBlocks: true,
@@ -774,7 +814,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testParensExpression() {
+    @Test
+    func parensExpression() {
         assertExpression(
             .parens(makeBlock("a")),
             inspectingBlocks: true,
@@ -788,7 +829,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testArrayLiteralExpression() {
+    @Test
+    func arrayLiteralExpression() {
         assertExpression(
             .arrayLiteral([makeBlock(), makeBlock("b")]),
             inspectingBlocks: true,
@@ -809,7 +851,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testDictionaryLiteralExpression() {
+    @Test
+    func dictionaryLiteralExpression() {
         assertExpression(
             .dictionaryLiteral([
                 ExpressionDictionaryPair(key: makeBlock("a"), value: makeBlock("b"))
@@ -849,7 +892,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTernaryExpression() {
+    @Test
+    func ternaryExpression() {
         assertExpression(
             .ternary(
                 makeBlock("a"),
@@ -883,7 +927,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPattern() {
+    @Test
+    func pattern() {
         let expr: IfExpression = .if(
             clauses: [
                 .init(
@@ -918,7 +963,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
     /// When visiting expressions within blocks, enqueue them such that they happen
     /// only after expressions within the depth the block where visited.
     /// This allows the search to occur in a more controller breadth-first manner.
-    func testStatementVisitOrder() {
+    @Test
+    func statementVisitOrder() {
         assertStatement(
             .expressions([
                 .identifier("a"),
@@ -970,7 +1016,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testLocalFunctionStatement_inspectBlocksFalse() {
+    @Test
+    func localFunctionStatement_inspectBlocksFalse() {
         assertStatement(
             .localFunction(
                 signature: FunctionSignature(name: "f"),
@@ -992,7 +1039,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testLocalFunctionStatement_inspectBlocksTrue() {
+    @Test
+    func localFunctionStatement_inspectBlocksTrue() {
         assertStatement(
             .localFunction(
                 signature: FunctionSignature(name: "f"),
@@ -1022,7 +1070,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testThrowStatement() {
+    @Test
+    func throwStatement() {
         assertStatement(
             .throw(.identifier("a")),
             iteratesAs: [
@@ -1032,6 +1081,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
+    @Test
     func testIf() {
         assertStatement(
             .if(.constant(true), body: [.do([.break()])], else: [.do([.continue()])]),
@@ -1055,7 +1105,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testIfLet() {
+    @Test
+    func ifLet() {
         let stmt: Statement =
             .ifLet(
                 .expression(.identifier("a")), .constant(true),
@@ -1089,7 +1140,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testIf_multipleClauses() {
+    @Test
+    func if_multipleClauses() {
         let stmt: Statement =
             .if(clauses: [
                 .init(pattern: .expression(.identifier("a")), expression: .constant(true)),
@@ -1125,7 +1177,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testKeyPath() {
+    @Test
+    func keyPath() {
         let exp: KeyPathExpression = .keyPath(.base(.identifier("String")))
         assertExpression(
             exp,
@@ -1133,7 +1186,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testKeyPath_subscriptComponents() {
+    @Test
+    func keyPath_subscriptComponents() {
         let exp: KeyPathExpression = .keyPath(.base(.postfixes(.base(.subscript([.unlabeled(.constant(0))])))))
         assertExpression(
             exp,
@@ -1146,8 +1200,8 @@ class SyntaxNodeIteratorTests: XCTestCase {
 }
 
 extension SyntaxNodeIteratorTests {
-    typealias LazyIteratorElement<T: SyntaxNode> = ((T) -> SyntaxNode?, file: StaticString, line: UInt)
-    typealias IteratorElement = (node: SyntaxNode, file: StaticString, line: UInt)
+    typealias LazyIteratorElement<T: SyntaxNode> = ((T) -> SyntaxNode?, sourceLocation: SourceLocation)
+    typealias IteratorElement = (node: SyntaxNode, sourceLocation: SourceLocation)
 
     /// Creates a test block which contains only a single statement containing an
     /// `Expression.identifier()` case with a given input value as the identifier.
@@ -1166,8 +1220,7 @@ extension SyntaxNodeIteratorTests {
         _ source: SwiftAST.Expression,
         inspectingBlocks: Bool = false,
         iteratesAs expected: [SyntaxNode],
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let iterator =
             SyntaxNodeIterator(
@@ -1175,15 +1228,14 @@ extension SyntaxNodeIteratorTests {
                 inspectBlocks: inspectingBlocks
             )
 
-        assertIterator(iterator: iterator, iteratesAs: expected, file: file, line: line)
+        assertIterator(iterator: iterator, iteratesAs: expected, sourceLocation: sourceLocation)
     }
 
     private func assertStatement(
         _ source: Statement,
         inspectingBlocks: Bool = false,
         iteratesAs expected: [SyntaxNode],
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let iterator =
             SyntaxNodeIterator(
@@ -1191,15 +1243,14 @@ extension SyntaxNodeIteratorTests {
                 inspectBlocks: inspectingBlocks
             )
 
-        assertIterator(iterator: iterator, iteratesAs: expected, file: file, line: line)
+        assertIterator(iterator: iterator, iteratesAs: expected, sourceLocation: sourceLocation)
     }
 
     private func assertNodeLazily<T: SyntaxNode>(
         _ source: T,
         inspectingBlocks: Bool = false,
         iteratesAsKeyPaths expected: [LazyIteratorElement<T>],
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let iterator =
             SyntaxNodeIterator(
@@ -1211,8 +1262,7 @@ extension SyntaxNodeIteratorTests {
             iterator: iterator,
             object: source,
             iteratesLazilyAs: expected,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
@@ -1220,8 +1270,7 @@ extension SyntaxNodeIteratorTests {
         _ source: SyntaxNode,
         inspectingBlocks: Bool = false,
         iteratesAs expected: [IteratorElement],
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let iterator =
             SyntaxNodeIterator(
@@ -1232,32 +1281,28 @@ extension SyntaxNodeIteratorTests {
         assertIterator(
             iterator: iterator,
             iteratesAs: expected,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
     private func assertIterator(
         iterator: SyntaxNodeIterator,
         iteratesAs expected: [SyntaxNode],
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         var list: [IteratorElement] = []
 
         for node in expected {
             list.append((
                 node: node,
-                file: file,
-                line: line
+                sourceLocation: sourceLocation
             ))
         }
 
         assertIterator(
             iterator: iterator,
             iteratesAs: list,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
@@ -1265,37 +1310,33 @@ extension SyntaxNodeIteratorTests {
         iterator: SyntaxNodeIterator,
         object: T,
         iteratesLazilyAs expectedLazy: [LazyIteratorElement<T>],
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         var expectedList: [IteratorElement] = []
 
         for (i, expLazy) in expectedLazy.enumerated() {
             guard let element = expLazy.0(object) else {
-                XCTFail(
+                Issue.record(
                     "Unexpected nil element iterator at index #\(i)",
-                    file: expLazy.file,
-                    line: expLazy.line
+                    sourceLocation: sourceLocation
                 )
                 return
             }
 
-            expectedList.append((element, expLazy.file, expLazy.line))
+            expectedList.append((element, expLazy.sourceLocation))
         }
 
         assertIterator(
             iterator: iterator,
             iteratesAs: expectedList,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
     private func assertIterator(
         iterator: SyntaxNodeIterator,
         iteratesAs expectedList: [IteratorElement],
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let resultList = Array(AnyIterator(iterator))
 
@@ -1309,8 +1350,7 @@ extension SyntaxNodeIteratorTests {
                     expected: exp,
                     messageHeader: "Expected index \(i) of iterator to be:",
                     printTypes: true,
-                    file: expected.file,
-                    line: expected.line
+                    sourceLocation: expected.sourceLocation
                 )
 
             case (let exp as SwiftAST.Expression, let act as SwiftAST.Expression):
@@ -1321,23 +1361,21 @@ extension SyntaxNodeIteratorTests {
                     expected: exp,
                     messageHeader: "Expected index \(i) of iterator to be:",
                     printTypes: true,
-                    file: expected.file,
-                    line: expected.line
+                    sourceLocation: expected.sourceLocation
                 )
 
             case (let exp as CatchBlock, let act as CatchBlock):
                 if exp == act { continue }
 
                 if exp.pattern != act.pattern {
-                    XCTFail(
+                    Issue.record(
                         """
                         Expected index \(i) of iterator are catch blocks with different patterns:
 
                         expected: \(exp.pattern?.description ?? "<nil>")
                         found: \(act.pattern?.description ?? "<nil>")
                         """,
-                        file: expected.file,
-                        line: expected.line
+                        sourceLocation: expected.sourceLocation
                     )
                 } else if exp.body != act.body {
                     assertStatementsEqual(
@@ -1345,29 +1383,27 @@ extension SyntaxNodeIteratorTests {
                         expected: exp.body,
                         messageHeader: "Expected body of catch block at index \(i) of iterator to be:",
                         printTypes: true,
-                        file: expected.file,
-                        line: expected.line
+                        sourceLocation: expected.sourceLocation
                     )
                 }
 
             case (let exp as StatementVariableDeclaration, let act as StatementVariableDeclaration):
                 if exp == act { continue }
 
-                XCTFail(
+                Issue.record(
                     """
                     Expected index \(i) of iterator are unequal variable declarations:
 
                     expected: \(dumpNode(exp))
                     found: \(dumpNode(act))
                     """,
-                    file: expected.file,
-                    line: expected.line
+                    sourceLocation: expected.sourceLocation
                 )
 
             case (let exp as SwitchCase, let act as SwitchCase):
                 if exp == act { continue }
 
-                XCTFail(
+                Issue.record(
                     """
                     Expected index \(i) of iterator are unequal switch cases:
 
@@ -1379,14 +1415,13 @@ extension SyntaxNodeIteratorTests {
 
                     \(dumpNode(act))
                     """,
-                    file: expected.file,
-                    line: expected.line
+                    sourceLocation: expected.sourceLocation
                 )
 
             case (let exp as SwitchDefaultCase, let act as SwitchDefaultCase):
                 if exp == act { continue }
 
-                XCTFail(
+                Issue.record(
                     """
                     Expected index \(i) of iterator are unequal switch default cases:
 
@@ -1398,14 +1433,13 @@ extension SyntaxNodeIteratorTests {
 
                     \(dumpNode(act))
                     """,
-                    file: expected.file,
-                    line: expected.line
+                    sourceLocation: expected.sourceLocation
                 )
 
             case (let exp as ConditionalClauses, let act as ConditionalClauses):
                 if exp.isEqual(to: act) { continue }
 
-                XCTFail(
+                Issue.record(
                     """
                     Expected index \(i) of iterator are unequal conditional clauses:
 
@@ -1417,14 +1451,13 @@ extension SyntaxNodeIteratorTests {
 
                     \(dumpNode(act))
                     """,
-                    file: expected.file,
-                    line: expected.line
+                    sourceLocation: expected.sourceLocation
                 )
 
             case (let exp as ConditionalClauseElement, let act as ConditionalClauseElement):
                 if exp.isEqual(to: act) { continue }
 
-                XCTFail(
+                Issue.record(
                     """
                     Expected index \(i) of iterator are unequal conditional clause elements:
 
@@ -1436,18 +1469,16 @@ extension SyntaxNodeIteratorTests {
 
                     \(dumpNode(act))
                     """,
-                    file: expected.file,
-                    line: expected.line
+                    sourceLocation: expected.sourceLocation
                 )
 
             default:
-                XCTFail(
+                Issue.record(
                     """
                     Items at index \(i) of type \(type(of: expected.node)) and \(type(of: actual)) \
                     cannot be compared.
                     """,
-                    file: expected.file,
-                    line: expected.line
+                    sourceLocation: expected.sourceLocation
                 )
             }
 
@@ -1457,46 +1488,42 @@ extension SyntaxNodeIteratorTests {
         }
 
         if expectedList.count != resultList.count {
-            XCTFail(
+            var location = sourceLocation
+            location.line = expectedList.last?.sourceLocation.line ?? location.line
+
+            Issue.record(
                 """
                 Mismatched result count: Expected \(expectedList.count) item(s) but \
                 received \(resultList.count)
                 """,
-                file: file,
-                line: expectedList.last?.line ?? line
+                sourceLocation: location
             )
         }
     }
 
     func kp<T, S: SyntaxNode>(
         _ value: KeyPath<T, S>,
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) -> LazyIteratorElement<T> {
-
-        return ({ $0[keyPath: value] }, file, line)
+        return ({ $0[keyPath: value] }, sourceLocation: sourceLocation)
     }
 
     func kp<T, S: SyntaxNode>(
         _ value: KeyPath<T, S?>,
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) -> LazyIteratorElement<T> {
-
-        return ({ $0[keyPath: value] }, file, line)
+        return ({ $0[keyPath: value] }, sourceLocation: sourceLocation)
     }
 
     func el(
         _ value: SyntaxNode?,
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) throws -> IteratorElement {
-
         guard let value = value else {
             throw Error.unexpectedNil
         }
 
-        return (value, file, line)
+        return (value, sourceLocation: sourceLocation)
     }
 
     func dumpFullIterators(
@@ -1504,7 +1531,6 @@ extension SyntaxNodeIteratorTests {
         _ result: [SyntaxNode],
         differenceIndex: Int? = nil
     ) {
-
         print("Full iterators:")
 
         print("\nExpected:")

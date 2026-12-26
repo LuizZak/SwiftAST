@@ -1,8 +1,9 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class SwiftOperatorTests: XCTestCase {
-    func testOperatorCategoryAndPrecedence() {
+struct SwiftOperatorTests {
+    @Test
+    func operatorCategoryAndPrecedence() {
         assert(.negate, is: .logical, precedenceAsInfix: .prefixPostfixPrecedence)
         assert(.bitwiseNot, is: .bitwise, precedenceAsInfix: .prefixPostfixPrecedence)
 
@@ -53,26 +54,21 @@ class SwiftOperatorTests: XCTestCase {
         _ op: SwiftOperator,
         is category: SwiftOperatorCategory,
         precedenceAsInfix: SwiftOperatorPrecedence,
-        file: StaticString = #file,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
 
         let opPrecedence = op.precedence(asInfix: true)
 
-        XCTAssertEqual(
-            op.category,
-            category,
+        #expect(
+            op.category == category,
             "Category for '\(op)' expected to be '\(category)', received '\(op.category)'",
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
 
-        XCTAssertEqual(
-            opPrecedence,
-            precedenceAsInfix,
+        #expect(
+            opPrecedence == precedenceAsInfix,
             "Infix precedence for '\(op)' expected to be '\(precedenceAsInfix)', received '\(opPrecedence)'",
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 }

@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import SwiftAST
 
-class BinaryExpressionBalancerTests: XCTestCase {
-    func testBalance_bitwiseShift() {
+struct BinaryExpressionBalancerTests {
+    @Test
+    func balance_bitwiseShift() {
         func test(_ op: SwiftOperator) {
             assert(operator: op, associatesEquallyWith: .bitwiseShiftLeft)
             assert(operator: op, precedes: .add)
@@ -18,7 +19,8 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.bitwiseShiftRight)
     }
 
-    func testBalance_multiplicative() {
+    @Test
+    func balance_multiplicative() {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: op, associatesEquallyWith: .multiply)
@@ -36,7 +38,8 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.bitwiseAnd)
     }
 
-    func testBalance_additive() {
+    @Test
+    func balance_additive() {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -54,7 +57,8 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.bitwiseOr)
     }
 
-    func testBalance_range() {
+    @Test
+    func balance_range() {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -70,7 +74,8 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.closedRange)
     }
 
-    func testBalance_nullCoalesce() {
+    @Test
+    func balance_nullCoalesce() {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -85,7 +90,8 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.nullCoalesce)
     }
 
-    func testBalance_comparison() {
+    @Test
+    func balance_comparison() {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -107,7 +113,8 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.greaterThanOrEqual)
     }
 
-    func testBalance_logicalConjunction() {
+    @Test
+    func balance_logicalConjunction() {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -122,7 +129,8 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.and)
     }
 
-    func testBalance_logicalDisjunction() {
+    @Test
+    func balance_logicalDisjunction() {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -137,7 +145,8 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.or)
     }
 
-    func testBalance_deepNested() throws {
+    @Test
+    func balance_deepNested() throws {
         let expected: BinaryExpression = .binary(
             lhs: .binary(
                 lhs: .identifier("a").binary(
@@ -164,7 +173,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
 
         let result = sut.balance(root)
 
-        XCTAssertEqual(result, expected, #"("\#(toString(result))") != ("\#(toString(expected))")"#)
+        #expect(result == expected, #"("\#(toString(result))") != ("\#(toString(expected))")"#)
     }
 }
 
@@ -176,16 +185,16 @@ extension BinaryExpressionBalancerTests {
     private func assert(
         operator op: SwiftOperator,
         precedes lowerOp: SwiftOperator,
-        file: StaticString = #file,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
 
-        guard let (exp1Binary, exp2Binary) = produceBinaryExpressions(
-            op,
-            lowerOp,
-            file: file,
-            line: line
-        ) else {
+        guard
+            let (exp1Binary, exp2Binary) = produceBinaryExpressions(
+                op,
+                lowerOp,
+                sourceLocation: sourceLocation
+            )
+        else {
             return
         }
 
@@ -193,15 +202,13 @@ extension BinaryExpressionBalancerTests {
             isLeftPrecedence: exp1Binary,
             leftOperator: op,
             rightOperator: lowerOp,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
         assert(
             isRightPrecedence: exp2Binary,
             leftOperator: lowerOp,
             rightOperator: op,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
@@ -209,8 +216,7 @@ extension BinaryExpressionBalancerTests {
     private func assert(
         operator op: SwiftOperator,
         associatesEquallyWith otherOp: SwiftOperator,
-        file: StaticString = #file,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
 
         let exp1 = associateLeft(op, otherOp)
@@ -221,8 +227,8 @@ extension BinaryExpressionBalancerTests {
         let exp1Result = sut.balance(exp1)
         let exp2Result = sut.balance(exp2)
 
-        XCTAssertEqual(exp1, exp1Result, "\(toString(exp1)) != \(toString(exp1Result))")
-        XCTAssertEqual(exp2, exp2Result, "\(toString(exp2)) != \(toString(exp2Result))")
+        #expect(exp1 == exp1Result, "\(toString(exp1)) != \(toString(exp1Result))", sourceLocation: sourceLocation)
+        #expect(exp2 == exp2Result, "\(toString(exp2)) != \(toString(exp2Result))", sourceLocation: sourceLocation)
     }
 
     /// Produces two nested binary expressions of the form `((a lhs b) rhs c)`
@@ -230,10 +236,8 @@ extension BinaryExpressionBalancerTests {
     private func produceBinaryExpressions(
         _ lhs: SwiftOperator,
         _ rhs: SwiftOperator,
-        file: StaticString = #file,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) -> (lhsBinary: BinaryExpression, rhsBinary: BinaryExpression)? {
-
         let exp1 = associateLeft(lhs, rhs)
         let exp2 = associateLeft(rhs, lhs)
 
@@ -247,7 +251,6 @@ extension BinaryExpressionBalancerTests {
         _ lhs: SwiftOperator,
         _ rhs: SwiftOperator
     ) -> BinaryExpression {
-
         .binary(
             lhs: .identifier("a"),
             op: lhs,
@@ -264,7 +267,6 @@ extension BinaryExpressionBalancerTests {
         _ lhs: SwiftOperator,
         _ rhs: SwiftOperator
     ) -> BinaryExpression {
-
         .binary(
             lhs: .binary(
                 lhs: .identifier("a"),
@@ -281,29 +283,23 @@ extension BinaryExpressionBalancerTests {
         isLeftPrecedence exp: BinaryExpression,
         leftOperator: SwiftOperator,
         rightOperator: SwiftOperator,
-        file: StaticString = #file,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         guard let lhs = exp.lhs.asBinary, exp.rhs.asBinary == nil else {
-            XCTFail(
+            Issue.record(
                 "Expected binary expression to be left-precedence but it was not: \(toString(exp))",
-                file: file,
-                line: line
+                sourceLocation: sourceLocation
             )
             return
         }
 
-        XCTAssertEqual(
-            lhs.op,
-            leftOperator,
-            file: file,
-            line: line
+        #expect(
+            lhs.op == leftOperator,
+            sourceLocation: sourceLocation
         )
-        XCTAssertEqual(
-            exp.op,
-            rightOperator,
-            file: file,
-            line: line
+        #expect(
+            exp.op == rightOperator,
+            sourceLocation: sourceLocation
         )
     }
 
@@ -312,29 +308,23 @@ extension BinaryExpressionBalancerTests {
         isRightPrecedence exp: BinaryExpression,
         leftOperator: SwiftOperator,
         rightOperator: SwiftOperator,
-        file: StaticString = #file,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         guard exp.lhs.asBinary == nil, let rhs = exp.rhs.asBinary else {
-            XCTFail(
+            Issue.record(
                 "Expected binary expression to be right-precedence but it was not: \(toString(exp))",
-                file: file,
-                line: line
+                sourceLocation: sourceLocation
             )
             return
         }
 
-        XCTAssertEqual(
-            exp.op,
-            leftOperator,
-            file: file,
-            line: line
+        #expect(
+            exp.op == leftOperator,
+            sourceLocation: sourceLocation
         )
-        XCTAssertEqual(
-            rhs.op,
-            rightOperator,
-            file: file,
-            line: line
+        #expect(
+            rhs.op == rightOperator,
+            sourceLocation: sourceLocation
         )
     }
 

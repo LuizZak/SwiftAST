@@ -1,37 +1,39 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class StatementTests: XCTestCase {
-    func testCreatingCompoundStatementWithLiteralProperlySetsParents() {
+struct StatementTests {
+    @Test
+    func creatingCompoundStatementWithLiteralProperlySetsParents() {
         let brk = BreakStatement()
         let stmt: CompoundStatement = [
             brk
         ]
 
-        XCTAssert(brk.parent === stmt)
+        #expect(brk.parent === stmt)
     }
 
-    func testIsLabelableStatementType() {
-        XCTAssertFalse(Statement.break().isLabelableStatementType)
-        XCTAssertFalse(Statement.continue().isLabelableStatementType)
-        XCTAssertFalse(Statement.compound([]).isLabelableStatementType)
-        XCTAssertFalse(Statement.defer([]).isLabelableStatementType)
-        XCTAssertFalse(Statement.expressions([]).isLabelableStatementType)
-        XCTAssertFalse(Statement.fallthrough.isLabelableStatementType)
-        XCTAssertFalse(Statement.return(.constant(.nil)).isLabelableStatementType)
-        XCTAssertFalse(Statement.unknown(UnknownASTContext(context: "")).isLabelableStatementType)
-        XCTAssertFalse(Statement.variableDeclarations([]).isLabelableStatementType)
+    @Test
+    func isLabelableStatementType() {
+        #expect(!Statement.break().isLabelableStatementType)
+        #expect(!Statement.continue().isLabelableStatementType)
+        #expect(!Statement.compound([]).isLabelableStatementType)
+        #expect(!Statement.defer([]).isLabelableStatementType)
+        #expect(!Statement.expressions([]).isLabelableStatementType)
+        #expect(!Statement.fallthrough.isLabelableStatementType)
+        #expect(!Statement.return(.constant(.nil)).isLabelableStatementType)
+        #expect(!Statement.unknown(UnknownASTContext(context: "")).isLabelableStatementType)
+        #expect(!Statement.variableDeclarations([]).isLabelableStatementType)
 
-        XCTAssertTrue(Statement.do([]).isLabelableStatementType)
-        XCTAssertTrue(Statement.repeatWhile(.constant(true), body: []).isLabelableStatementType)
-        XCTAssertTrue(
+        #expect(Statement.do([]).isLabelableStatementType)
+        #expect(Statement.repeatWhile(.constant(true), body: []).isLabelableStatementType)
+        #expect(
             Statement.for(.expression(.constant(true)), .constant(true), body: [])
                 .isLabelableStatementType
         )
-        XCTAssertTrue(Statement.if(.constant(true), body: [], else: nil).isLabelableStatementType)
-        XCTAssertTrue(
+        #expect(Statement.if(.constant(true), body: [], else: nil).isLabelableStatementType)
+        #expect(
             Statement.switch(.constant(true), cases: [], default: nil).isLabelableStatementType
         )
-        XCTAssertTrue(Statement.while(.constant(true), body: []).isLabelableStatementType)
+        #expect(Statement.while(.constant(true), body: []).isLabelableStatementType)
     }
 }

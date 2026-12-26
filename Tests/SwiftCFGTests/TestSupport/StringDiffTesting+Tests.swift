@@ -1,15 +1,10 @@
-import XCTest
+import Testing
 
-class StringDiffTestingTests: XCTestCase {
-    var testReporter: TestDiffReporter!
+struct StringDiffTestingTests {
+    let testReporter: TestDiffReporter = TestDiffReporter()
 
-    override func setUp() {
-        super.setUp()
-
-        testReporter = TestDiffReporter()
-    }
-
-    func testDiffSimpleString() {
+    @Test
+    func diffSimpleString() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -55,15 +50,17 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffEmptyStrings() {
+    @Test
+    func diffEmptyStrings() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter.diffTest(expected: "").diff("")
         #sourceLocation()
 
-        XCTAssertEqual(testReporter.messages.count, 0)
+        #expect(testReporter.messages.count == 0)
     }
 
-    func testDiffEqualStrings() {
+    @Test
+    func diffEqualStrings() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -79,10 +76,11 @@ class StringDiffTestingTests: XCTestCase {
             )
         #sourceLocation()
 
-        XCTAssertEqual(testReporter.messages.count, 0)
+        #expect(testReporter.messages.count == 0)
     }
 
-    func testDiffWhitespaceString() {
+    @Test
+    func diffWhitespaceString() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -119,7 +117,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffLargerExpectedString() {
+    @Test
+    func diffLargerExpectedString() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -167,7 +166,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffLargerExpectedStringWithMismatchInMiddle() {
+    @Test
+    func diffLargerExpectedStringWithMismatchInMiddle() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -215,7 +215,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffLargerResultString() {
+    @Test
+    func diffLargerResultString() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -264,7 +265,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffLargerResultStringWithMismatchInMiddle() {
+    @Test
+    func diffLargerResultStringWithMismatchInMiddle() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -316,7 +318,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffLargerExpectedStringWithChangeAtFirstLine() {
+    @Test
+    func diffLargerExpectedStringWithChangeAtFirstLine() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -364,7 +367,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffLargeMultiLineStrings() {
+    @Test
+    func diffLargeMultiLineStrings() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -445,7 +449,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffLargeMultiLineStringsNoLinesOmittedBefore() {
+    @Test
+    func diffLargeMultiLineStringsNoLinesOmittedBefore() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -504,7 +509,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffLargeMultiLineStringsNoLinesOmittedAfter() {
+    @Test
+    func diffLargeMultiLineStringsNoLinesOmittedAfter() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -563,7 +569,8 @@ class StringDiffTestingTests: XCTestCase {
         )
     }
 
-    func testDiffOnly() {
+    @Test
+    func diffOnly() {
         #sourceLocation(file: "test.swift", line: 1)
         testReporter
             .diffTest(
@@ -601,11 +608,9 @@ extension StringDiffTestingTests {
     public func diffTest(
         expected input: String,
         diffOnly: Bool = false,
-        file: StaticString = #filePath,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) -> DiffingTest {
-
-        let location = DiffLocation(file: file, line: line)
+        let location = DiffLocation(sourceLocation: sourceLocation)
         let diffable = DiffableString(string: input, location: location)
 
         return DiffingTest(
@@ -622,36 +627,32 @@ class TestDiffReporter: DiffTestCaseFailureReporter {
 
     func _recordFailure(
         withDescription description: String,
-        inFile filePath: StaticString,
-        atLine lineNumber: UInt,
+        sourceLocation: SourceLocation = #_sourceLocation,
         expected: Bool
     ) {
-
-        messages.append("\(filePath):\(lineNumber): " + description)
+        messages.append("\(sourceLocation.filePath):\(sourceLocation.line): " + description)
     }
 }
 
 private func assertLinesMatch(
     _ actual: String?,
     _ expected: String?,
-    file: StaticString = #file,
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
     guard actual != expected else {
         return
     }
     guard let actual, let expected else {
-        XCTAssertEqual(actual, expected, file: file, line: line)
+        #expect(actual == expected, sourceLocation: sourceLocation)
         return
     }
     let linesActual = actual.split(separator: "\n", omittingEmptySubsequences: false)
     let linesExpected = expected.split(separator: "\n", omittingEmptySubsequences: false)
 
     guard linesActual.count > 1 && linesExpected.count > 1 else {
-        XCTFail(
+        Issue.record(
             "Strings don't match:\n\(actual)\n\nvs\n\n\(expected)",
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
         return
     }
@@ -661,15 +662,14 @@ private func assertLinesMatch(
         .first(where: { $0.element.0 != $0.element.1 })
 
     guard let firstChangedLine else {
-        XCTFail(
+        Issue.record(
             "Strings don't match:\n\(actual)\n\nvs\n\n\(expected)",
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
         return
     }
 
-    XCTFail("""
+    Issue.record("""
         Strings don't match starting at line \(firstChangedLine.offset):
         --
         \(firstChangedLine.element.0)
@@ -684,8 +684,7 @@ private func assertLinesMatch(
 
         \(expected)
         """,
-        file: file,
-        line: line
+        sourceLocation: sourceLocation
     )
 }
 

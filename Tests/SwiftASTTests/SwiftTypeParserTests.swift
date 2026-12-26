@@ -1,182 +1,134 @@
+import Foundation
+import Testing
 import SwiftAST
-import XCTest
 
-class SwiftTypeParserTests: XCTestCase {
-    func testParseIdentifierType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type"),
-            SwiftType.typeName("Type")
-        )
+struct SwiftTypeParserTests {
+    @Test
+    func parseIdentifierType() throws {
+        try #expect(SwiftTypeParser.parse(from: "Type") == SwiftType.typeName("Type"))
     }
 
-    func testParseOptionalIdentifierType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type?"),
-            SwiftType.optional(.typeName("Type"))
-        )
+    @Test
+    func parseOptionalIdentifierType() throws {
+        try #expect(SwiftTypeParser.parse(from: "Type?") == SwiftType.optional(.typeName("Type")))
     }
 
-    func testParseOptionalImplicitlyUnwrappedOptionalIdentifierType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type?!"),
-            SwiftType.implicitUnwrappedOptional(.optional(.typeName("Type")))
-        )
+    @Test
+    func parseOptionalImplicitlyUnwrappedOptionalIdentifierType() throws {
+        try #expect(SwiftTypeParser.parse(from: "Type?!") == SwiftType.implicitUnwrappedOptional(.optional(.typeName("Type"))))
     }
 
-    func testNestedType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type1.Type2"),
-            SwiftType.typeName("Type1").nested("Type2")
-        )
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "[Type1].Type2"),
-            SwiftType.array(.typeName("Type1")).nested("Type2")
-        )
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "[Type1].Type2.Type3"),
-            SwiftType.array(.typeName("Type1")).nested("Type2").nested("Type3")
-        )
+    @Test
+    func nestedType() throws {
+        try #expect(SwiftTypeParser.parse(from: "Type1.Type2") == SwiftType.typeName("Type1").nested("Type2"))
+        try #expect(SwiftTypeParser.parse(from: "[Type1].Type2") == SwiftType.array(.typeName("Type1")).nested("Type2"))
+        try #expect(SwiftTypeParser.parse(from: "[Type1].Type2.Type3") == SwiftType.array(.typeName("Type1")).nested("Type2").nested("Type3"))
     }
 
-    func testParseEmptyTuple() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "()"),
-            SwiftType.void
-        )
+    @Test
+    func parseEmptyTuple() throws {
+        try #expect(SwiftTypeParser.parse(from: "()") == SwiftType.void)
     }
 
-    func testParseTupleType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(Type1, Type2)"),
-            SwiftType.tuple([
+    @Test
+    func parseTupleType() throws {
+        try #expect(SwiftTypeParser.parse(from: "(Type1, Type2)") == SwiftType.tuple([
                     .typeName("Type1"),
                     .typeName("Type2"),
-                ])
-            )
+                ]))
     }
 
-    func testParseTupleInTupleType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "((Type1, Type2), (Type3, Type4))"),
-            SwiftType.tuple([
+    @Test
+    func parseTupleInTupleType() throws {
+        try #expect(SwiftTypeParser.parse(from: "((Type1, Type2), (Type3, Type4))") == SwiftType.tuple([
                 .tuple([.typeName("Type1"), .typeName("Type2")]),
                 .tuple([.typeName("Type3"), .typeName("Type4")]),
-            ])
-        )
+            ]))
     }
 
-    func testParseTupleTypeWithLabels() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(label1: Type1, label2: Type2)"),
-            SwiftType.tuple(.types([.labeled("label1", "Type1"), .labeled("label2", "Type2")]))
-        )
+    @Test
+    func parseTupleTypeWithLabels() throws {
+        try #expect(SwiftTypeParser.parse(from: "(label1: Type1, label2: Type2)") == SwiftType.tuple(.types([.labeled("label1", "Type1"), .labeled("label2", "Type2")])))
     }
 
-    func testParseBlockType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(Type1) -> Type2"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockType() throws {
+        try #expect(SwiftTypeParser.parse(from: "(Type1) -> Type2") == SwiftType.swiftBlock(
                 returnType: .typeName("Type2"),
                 parameters: [.typeName("Type1")]
-            )
-        )
+            ))
     }
 
-    func testParseBlockWithParameterLabels() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(_ param: Type1, param2: Type2) -> Type2"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockWithParameterLabels() throws {
+        try #expect(SwiftTypeParser.parse(from: "(_ param: Type1, param2: Type2) -> Type2") == SwiftType.swiftBlock(
                 returnType: .typeName("Type2"),
                 parameters: [
                     .typeName("Type1"),
                     .typeName("Type2"),
                 ]
-            )
-        )
+            ))
     }
 
-    func testParseBlockArgumentWithInOut() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(inout Type1) -> Type2"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockArgumentWithInOut() throws {
+        try #expect(SwiftTypeParser.parse(from: "(inout Type1) -> Type2") == SwiftType.swiftBlock(
                 returnType: .typeName("Type2"),
                 parameters: [.typeName("Type1")]
-            )
-        )
+            ))
     }
 
-    func testParseBlockArgumentWithInOutAndParameterName() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(name: inout Type1) -> Type2"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockArgumentWithInOutAndParameterName() throws {
+        try #expect(SwiftTypeParser.parse(from: "(name: inout Type1) -> Type2") == SwiftType.swiftBlock(
                 returnType: .typeName("Type2"),
                 parameters: [.typeName("Type1")]
-            )
-        )
+            ))
     }
 
-    func testParseBlockArgumentWithInOutAndParameterNameAndLabel() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(label name: inout Type1) -> Type2"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockArgumentWithInOutAndParameterNameAndLabel() throws {
+        try #expect(SwiftTypeParser.parse(from: "(label name: inout Type1) -> Type2") == SwiftType.swiftBlock(
                 returnType: .typeName("Type2"),
                 parameters: [.typeName("Type1")]
-            )
-        )
+            ))
     }
 
-    func testParseOptionalBlock() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(() -> ())?"),
-            SwiftType.optional(.swiftBlock(returnType: .void))
-        )
+    @Test
+    func parseOptionalBlock() throws {
+        try #expect(SwiftTypeParser.parse(from: "(() -> ())?") == SwiftType.optional(.swiftBlock(returnType: .void)))
     }
 
-    func testParseBlockTypeWithAttributes() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "@convention(c) () -> ()"),
-            SwiftType.block(
+    @Test
+    func parseBlockTypeWithAttributes() throws {
+        try #expect(SwiftTypeParser.parse(from: "@convention(c) () -> ()") == SwiftType.block(
                 returnType: .void,
                 attributes: [.convention(.c)]
-            )
-        )
+            ))
 
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "@convention(block) () -> ()"),
-            SwiftType.block(
+        try #expect(SwiftTypeParser.parse(from: "@convention(block) () -> ()") == SwiftType.block(
                 returnType: .void,
                 attributes: [.convention(.block)]
-            )
-        )
+            ))
 
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "@convention(swift) () -> ()"),
-            SwiftType.swiftBlock(
+        try #expect(SwiftTypeParser.parse(from: "@convention(swift) () -> ()") == SwiftType.swiftBlock(
                 returnType: .void
-            )
-        )
+            ))
 
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "@autoclosure () -> ()"),
-            SwiftType.block(
+        try #expect(SwiftTypeParser.parse(from: "@autoclosure () -> ()") == SwiftType.block(
                 returnType: .void,
                 attributes: [.autoclosure]
-            )
-        )
+            ))
 
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "@escaping () -> ()"),
-            SwiftType.block(
+        try #expect(SwiftTypeParser.parse(from: "@escaping () -> ()") == SwiftType.block(
                 returnType: .void,
                 attributes: [.escaping]
-            )
-        )
+            ))
     }
 
-    func testParseBlockTypeWithParameterAnnotation() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(@escaping () -> ()) -> ()"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockTypeWithParameterAnnotation() throws {
+        try #expect(SwiftTypeParser.parse(from: "(@escaping () -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [
                     .block(
@@ -184,12 +136,9 @@ class SwiftTypeParserTests: XCTestCase {
                         attributes: [.escaping]
                     )
                 ]
-            )
-        )
+            ))
 
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(@convention(c) () -> ()) -> ()"),
-            SwiftType.swiftBlock(
+        try #expect(SwiftTypeParser.parse(from: "(@convention(c) () -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [
                     .block(
@@ -197,12 +146,9 @@ class SwiftTypeParserTests: XCTestCase {
                         attributes: [.convention(.c)]
                     )
                 ]
-            )
-        )
+            ))
 
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(@autoclosure () -> ()) -> ()"),
-            SwiftType.swiftBlock(
+        try #expect(SwiftTypeParser.parse(from: "(@autoclosure () -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [
                     .block(
@@ -210,12 +156,9 @@ class SwiftTypeParserTests: XCTestCase {
                         attributes: [.autoclosure]
                     )
                 ]
-            )
-        )
+            ))
 
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(@escaping () -> (), @autoclosure () -> Void) -> ()"),
-            SwiftType.swiftBlock(
+        try #expect(SwiftTypeParser.parse(from: "(@escaping () -> (), @autoclosure () -> Void) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [
                     .block(
@@ -227,14 +170,12 @@ class SwiftTypeParserTests: XCTestCase {
                         attributes: [.autoclosure]
                     ),
                 ]
-            )
-        )
+            ))
     }
 
-    func testParseBlockTypeWithParameterAnnotationAfterParameterName() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(name: @escaping (Int) -> ()) -> ()"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockTypeWithParameterAnnotationAfterParameterName() throws {
+        try #expect(SwiftTypeParser.parse(from: "(name: @escaping (Int) -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [
                     .block(
@@ -243,14 +184,12 @@ class SwiftTypeParserTests: XCTestCase {
                         attributes: [.escaping]
                     )
                 ]
-            )
-        )
+            ))
     }
 
-    func testParseBlockTypeWithParameterAnnotationAfterParameterLabel() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(_ label: @escaping (Int) -> ()) -> ()"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockTypeWithParameterAnnotationAfterParameterLabel() throws {
+        try #expect(SwiftTypeParser.parse(from: "(_ label: @escaping (Int) -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [
                     .block(
@@ -259,14 +198,12 @@ class SwiftTypeParserTests: XCTestCase {
                         attributes: [.escaping]
                     )
                 ]
-            )
-        )
+            ))
     }
 
-    func testParseBlockTypeWithParameterAnnotationAfterInout() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(inout @escaping (Int) -> ()) -> ()"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockTypeWithParameterAnnotationAfterInout() throws {
+        try #expect(SwiftTypeParser.parse(from: "(inout @escaping (Int) -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [
                     .block(
@@ -275,24 +212,20 @@ class SwiftTypeParserTests: XCTestCase {
                         attributes: [.escaping]
                     )
                 ]
-            )
-        )
+            ))
     }
 
-    func testParseBlockTypeWithParameterAnnotationWithParenthesis() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(@escaping(abc) (Int) -> ()) -> ()"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockTypeWithParameterAnnotationWithParenthesis() throws {
+        try #expect(SwiftTypeParser.parse(from: "(@escaping(abc) (Int) -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [.swiftBlock(returnType: .void, parameters: [.int])]
-            )
-        )
+            ))
     }
 
-    func testParseBlockTypeWithMultipleParameterAnnotations() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(@autoclosure @escaping (Int) -> ()) -> ()"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockTypeWithMultipleParameterAnnotations() throws {
+        try #expect(SwiftTypeParser.parse(from: "(@autoclosure @escaping (Int) -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [
                     .block(
@@ -301,319 +234,282 @@ class SwiftTypeParserTests: XCTestCase {
                         attributes: [.autoclosure, .escaping]
                     )
                 ]
-            )
-        )
+            ))
     }
 
     /// Variadic parameters are converted into array-types.
-    func testParseBlockTypeWithVariadicParameterEllipsis() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(Int...) -> ()"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockTypeWithVariadicParameterEllipsis() throws {
+        try #expect(SwiftTypeParser.parse(from: "(Int...) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [.array(.int)]
-            )
-        )
+            ))
     }
 
-    func testParseBlockTypeTakingBlockType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(() -> ()) -> ()"),
-            SwiftType.swiftBlock(
+    @Test
+    func parseBlockTypeTakingBlockType() throws {
+        try #expect(SwiftTypeParser.parse(from: "(() -> ()) -> ()") == SwiftType.swiftBlock(
                 returnType: .void,
                 parameters: [.swiftBlock(returnType: .void)]
-            )
-        )
+            ))
     }
 
-    func testParseArray() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "[Type1]"),
-            SwiftType.array(.typeName("Type1"))
-        )
+    @Test
+    func parseArray() throws {
+        try #expect(SwiftTypeParser.parse(from: "[Type1]") == SwiftType.array(.typeName("Type1")))
     }
 
-    func testParseDirectory() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "[Type1: Type2]"),
-            SwiftType.dictionary(
+    @Test
+    func parseDirectory() throws {
+        try #expect(SwiftTypeParser.parse(from: "[Type1: Type2]") == SwiftType.dictionary(
                 key: .typeName("Type1"),
                 value: .typeName("Type2")
-            )
-        )
+            ))
     }
 
-    func testParseGenericType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type<A>"),
-            SwiftType.generic("Type", parameters: [.type(.typeName("A"))])
-        )
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type<10>"),
-            SwiftType.generic("Type", parameters: [.literal(10)])
-        )
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type<-10>"),
-            SwiftType.generic("Type", parameters: [.literal(-10)])
-        )
+    @Test
+    func parseGenericType() throws {
+        try #expect(SwiftTypeParser.parse(from: "Type<A>") == SwiftType.generic("Type", parameters: [.type(.typeName("A"))]))
+        try #expect(SwiftTypeParser.parse(from: "Type<10>") == SwiftType.generic("Type", parameters: [.literal(10)]))
+        try #expect(SwiftTypeParser.parse(from: "Type<-10>") == SwiftType.generic("Type", parameters: [.literal(-10)]))
     }
 
-    func testParseGenericTypeWithinGenericType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type<A<B, 11>>"),
-            SwiftType.generic("Type", parameters: [.type(.generic("A", parameters: [.type(.typeName("B")), .literal(11)]))])
-        )
+    @Test
+    func parseGenericTypeWithinGenericType() throws {
+        try #expect(SwiftTypeParser.parse(from: "Type<A<B, 11>>") == SwiftType.generic("Type", parameters: [.type(.generic("A", parameters: [.type(.typeName("B")), .literal(11)]))]))
     }
 
-    func testParseGenericTypeWithTupleType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Type<(A, B)>"),
-            SwiftType.generic(
+    @Test
+    func parseGenericTypeWithTupleType() throws {
+        try #expect(SwiftTypeParser.parse(from: "Type<(A, B)>") == SwiftType.generic(
                 "Type",
                 parameters: [.type(.tuple([.typeName("A"), .typeName("B")]))]
-            )
-        )
+            ))
     }
 
-    func testMetatypeOfIdentifier() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "TypeA.Type"),
-            SwiftType.metatype(for: .typeName("TypeA"))
-        )
+    @Test
+    func metatypeOfIdentifier() throws {
+        try #expect(SwiftTypeParser.parse(from: "TypeA.Type") == SwiftType.metatype(for: .typeName("TypeA")))
     }
 
-    func testProtocolMetatypeOfIdentifier() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "TypeA.Protocol"),
-            SwiftType.metatype(for: .typeName("TypeA"))
-        )
+    @Test
+    func protocolMetatypeOfIdentifier() throws {
+        try #expect(SwiftTypeParser.parse(from: "TypeA.Protocol") == SwiftType.metatype(for: .typeName("TypeA")))
     }
 
-    func testMetatypeOfNestedIdentifier() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "TypeA.TypeB.Type"),
-            SwiftType.metatype(for: SwiftType.typeName("TypeA").nested(.typeName("TypeB")))
-        )
+    @Test
+    func metatypeOfNestedIdentifier() throws {
+        try #expect(SwiftTypeParser.parse(from: "TypeA.TypeB.Type") == SwiftType.metatype(for: SwiftType.typeName("TypeA").nested(.typeName("TypeB"))))
     }
 
-    func testMetatypeOfOptionalType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "TypeA?.Type"),
-            SwiftType.metatype(for: .optional(.typeName("TypeA")))
-        )
+    @Test
+    func metatypeOfOptionalType() throws {
+        try #expect(SwiftTypeParser.parse(from: "TypeA?.Type") == SwiftType.metatype(for: .optional(.typeName("TypeA"))))
     }
 
-    func testMetatypeOfOptionalTypeWithinTupleType() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(TypeA?).Type"),
-            SwiftType.metatype(for: .optional(.typeName("TypeA")))
-        )
+    @Test
+    func metatypeOfOptionalTypeWithinTupleType() throws {
+        try #expect(SwiftTypeParser.parse(from: "(TypeA?).Type") == SwiftType.metatype(for: .optional(.typeName("TypeA"))))
     }
 
-    func testParseProtocolComposition() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "TypeA & TypeB"),
-            SwiftType.protocolComposition([
+    @Test
+    func parseProtocolComposition() throws {
+        try #expect(SwiftTypeParser.parse(from: "TypeA & TypeB") == SwiftType.protocolComposition([
                 .typeName("TypeA"),
                 .typeName("TypeB"),
-            ])
-        )
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "TypeA & TypeB & TypeC"),
-            SwiftType.protocolComposition([
+            ]))
+        try #expect(SwiftTypeParser.parse(from: "TypeA & TypeB & TypeC") == SwiftType.protocolComposition([
                 .typeName("TypeA"),
                 .typeName("TypeB"),
                 .typeName("TypeC"),
-            ])
-        )
+            ]))
     }
 
-    func testProtocolCompositionWithParenthesizedTypenames() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "TypeA & (TypeB)"),
-            SwiftType.protocolComposition([
+    @Test
+    func protocolCompositionWithParenthesizedTypenames() throws {
+        try #expect(SwiftTypeParser.parse(from: "TypeA & (TypeB)") == SwiftType.protocolComposition([
                 .typeName("TypeA"),
                 .typeName("TypeB"),
-            ])
-        )
+            ]))
     }
 
-    func testProtocolCompositionWithParenthesizedProtocolComposition() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "TypeA & (TypeB & TypeC)"),
-            SwiftType.protocolComposition([
+    @Test
+    func protocolCompositionWithParenthesizedProtocolComposition() throws {
+        try #expect(SwiftTypeParser.parse(from: "TypeA & (TypeB & TypeC)") == SwiftType.protocolComposition([
                 .typeName("TypeA"),
                 .typeName("TypeB"),
                 .typeName("TypeC"),
-            ])
-        )
+            ]))
     }
 
-    func testProtocolCompositionStartingWithNestedTypeInTuple() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(TypeA.TypeB) & TypeC"),
-            SwiftType.protocolComposition([
+    @Test
+    func protocolCompositionStartingWithNestedTypeInTuple() throws {
+        try #expect(SwiftTypeParser.parse(from: "(TypeA.TypeB) & TypeC") == SwiftType.protocolComposition([
                 .nested(.init(base: .typeName("TypeA"), nested: .typeName("TypeB"))),
                 .typeName("TypeC"),
-            ])
-        )
+            ]))
     }
 
-    func testProtocolCompositionStartingWithNestedTypeInTupleWithNestedTypeAfter() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(TypeA.TypeB) & TypeC.TypeD"),
-            SwiftType.protocolComposition([
+    @Test
+    func protocolCompositionStartingWithNestedTypeInTupleWithNestedTypeAfter() throws {
+        try #expect(SwiftTypeParser.parse(from: "(TypeA.TypeB) & TypeC.TypeD") == SwiftType.protocolComposition([
                 .nested(.init(base: .typeName("TypeA"), nested: .typeName("TypeB"))),
                 .nested(.init(base: .typeName("TypeC"), nested: .typeName("TypeD"))),
-            ])
-        )
+            ]))
     }
 
-    func testProtocolCompositionStartingWithNestedTypeInTupleWithTupledTypeAfter() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(TypeA.TypeB) & (TypeC)"),
-            SwiftType.protocolComposition([
+    @Test
+    func protocolCompositionStartingWithNestedTypeInTupleWithTupledTypeAfter() throws {
+        try #expect(SwiftTypeParser.parse(from: "(TypeA.TypeB) & (TypeC)") == SwiftType.protocolComposition([
                 .nested(.init(base: .typeName("TypeA"), nested: .typeName("TypeB"))),
                 .typeName("TypeC"),
-            ])
-        )
+            ]))
     }
 
-    func testProtocolCompositionStartingWithNestedTypeInTupleWithTupledNestedTypeAfter() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(TypeA.TypeB) & (TypeC.TypeD)"),
-            SwiftType.protocolComposition([
+    @Test
+    func protocolCompositionStartingWithNestedTypeInTupleWithTupledNestedTypeAfter() throws {
+        try #expect(SwiftTypeParser.parse(from: "(TypeA.TypeB) & (TypeC.TypeD)") == SwiftType.protocolComposition([
                 .nested(.init(base: .typeName("TypeA"), nested: .typeName("TypeB"))),
                 .nested(.init(base: .typeName("TypeC"), nested: .typeName("TypeD"))),
-            ])
-        )
+            ]))
     }
 
-    func testProtocolCompositionWithNominalTypeInTuple() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(TypeA) & TypeB"),
-            SwiftType.protocolComposition([
+    @Test
+    func protocolCompositionWithNominalTypeInTuple() throws {
+        try #expect(SwiftTypeParser.parse(from: "(TypeA) & TypeB") == SwiftType.protocolComposition([
                 .typeName("TypeA"),
                 .typeName("TypeB"),
-            ])
-        )
+            ]))
     }
 
-    func testProtocolCompositionWithProtocolCompositionInTuple() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "(TypeA & TypeB) & TypeC"),
-            SwiftType.protocolComposition([
+    @Test
+    func protocolCompositionWithProtocolCompositionInTuple() throws {
+        try #expect(SwiftTypeParser.parse(from: "(TypeA & TypeB) & TypeC") == SwiftType.protocolComposition([
                 .typeName("TypeA"),
                 .typeName("TypeB"),
                 .typeName("TypeC"),
-            ])
-        )
+            ]))
     }
 
-    func testVoidParsesAsTypeAliasOfEmptyTuple() throws {
-        try XCTAssertEqual(
-            SwiftTypeParser.parse(from: "Void"),
-            SwiftType.tuple(.empty)
-        )
+    @Test
+    func voidParsesAsTypeAliasOfEmptyTuple() throws {
+        try #expect(SwiftTypeParser.parse(from: "Void") == SwiftType.tuple(.empty))
     }
 
-    func testParseOpaqueType() throws {
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "some Protocol"), .opaque(.typeName("Protocol")))
+    @Test
+    func parseOpaqueType() throws {
+        try #expect(SwiftTypeParser.parse(from: "some Protocol") == .opaque(.typeName("Protocol")))
     }
 
-    func testParseBoxedType() throws {
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "any Protocol"), .boxed(.typeName("Protocol")))
+    @Test
+    func parseBoxedType() throws {
+        try #expect(SwiftTypeParser.parse(from: "any Protocol") == .boxed(.typeName("Protocol")))
     }
 
-    func testParseParameterPack() throws {
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "repeat T"), .parameterPack(.repeat(.typeName("T"))))
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "each T"), .parameterPack(.each(.typeName("T"))))
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "repeat each T"), .parameterPack(.repeat(.parameterPack(.each(.typeName("T"))))))
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "repeat Array<each T>"), .parameterPack(.repeat(.generic("Array", parameters: [.type(.parameterPack(.each(.typeName("T"))))]))))
+    @Test
+    func parseParameterPack() throws {
+        try #expect(SwiftTypeParser.parse(from: "repeat T") == .parameterPack(.repeat(.typeName("T"))))
+        try #expect(SwiftTypeParser.parse(from: "each T") == .parameterPack(.each(.typeName("T"))))
+        try #expect(SwiftTypeParser.parse(from: "repeat each T") == .parameterPack(.repeat(.parameterPack(.each(.typeName("T"))))))
+        try #expect(SwiftTypeParser.parse(from: "repeat Array<each T>") == .parameterPack(.repeat(.generic("Array", parameters: [.type(.parameterPack(.each(.typeName("T"))))]))))
     }
 
-    func testParseParameterPackTuple() throws {
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "(repeat each T)"), .tuple(.parameterPackExpansion(.parameterPack(.each(.typeName("T"))))))
+    @Test
+    func parseParameterPackTuple() throws {
+        try #expect(SwiftTypeParser.parse(from: "(repeat each T)") == .tuple(.parameterPackExpansion(.parameterPack(.each(.typeName("T"))))))
     }
 
-    func testParseInlineArray() throws {
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "[10 of Int]"), .inlineArray(count: 10, .int))
-        try XCTAssertEqual(SwiftTypeParser.parse(from: "[-10 of Int]"), .inlineArray(count: -10, .int))
+    @Test
+    func parseInlineArray() throws {
+        try #expect(SwiftTypeParser.parse(from: "[10 of Int]") == .inlineArray(count: 10, .int))
+        try #expect(SwiftTypeParser.parse(from: "[-10 of Int]") == .inlineArray(count: -10, .int))
     }
 
     // MARK: Error cases
 
-    func testProtocolCompositionWithNominalWithBlockOnRightSideError() throws {
-        XCTAssertThrowsError(
-            try SwiftTypeParser.parse(from: "Type1.Type2 & (Type3.Type4 & Type5.Type6) -> Void")
-        )
+    @Test
+    func protocolCompositionWithNominalWithBlockOnRightSideError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "Type1.Type2 & (Type3.Type4 & Type5.Type6) -> Void") })
     }
 
-    func testProtocolCompositionWithBlockOnRightSideError() throws {
-        XCTAssertThrowsError(
-            try SwiftTypeParser.parse(
+    @Test
+    func protocolCompositionWithBlockOnRightSideError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(
                 from: "(Type1.Type2) & Type3 & (Type4.Type5 & Type6.Type7) -> Void"
-            )
-        )
+            ) })
     }
 
-    func testProtocolCompositionStartingWithNestedTypeInTupleWithBlockOnRightSideError() throws {
-        try XCTAssertThrowsError(SwiftTypeParser.parse(from: "(TypeA.TypeB) & (TypeC) -> Void"))
+    @Test
+    func protocolCompositionStartingWithNestedTypeInTupleWithBlockOnRightSideError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(TypeA.TypeB) & (TypeC) -> Void") })
     }
 
-    func testProtocolCompositionWithMetatypeOnRightSideError() throws {
-        try XCTAssertThrowsError(SwiftTypeParser.parse(from: "TypeA & TypeC.Type"))
+    @Test
+    func protocolCompositionWithMetatypeOnRightSideError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "TypeA & TypeC.Type") })
     }
 
-    func testParseExtraCharacterMessage() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "Type<(A, B))>"))
+    @Test
+    func parseExtraCharacterMessage() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "Type<(A, B))>") })
     }
 
-    func testParseMissingTypeAfterCommaInGenericSignatureError() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "Type<A, >"))
+    @Test
+    func parseMissingTypeAfterCommaInGenericSignatureError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "Type<A, >") })
     }
 
-    func testCannotUseInoutAsParameterName() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(inout: Type1) -> Type2"))
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(label inout: Type1) -> Type2"))
+    @Test
+    func cannotUseInoutAsParameterName() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(inout: Type1) -> Type2") })
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(label inout: Type1) -> Type2") })
     }
 
-    func testCannotUseInoutAsParameterLabel() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(inout name: Type1) -> Type2"))
+    @Test
+    func cannotUseInoutAsParameterLabel() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(inout name: Type1) -> Type2") })
     }
 
-    func testParseProtocolCompositionInBlockArgument() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(TypeA & TypeB) -> )"))
+    @Test
+    func parseProtocolCompositionInBlockArgument() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(TypeA & TypeB) -> )") })
     }
 
-    func testParseProtocolCompositionAfterTupleError() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(TypeA, TypeB) & TypeC"))
+    @Test
+    func parseProtocolCompositionAfterTupleError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(TypeA, TypeB) & TypeC") })
     }
 
-    func testParseProtocolCompositionAfterNonComposableTypeInTupleError() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(TypeA.Type) & TypeB"))
+    @Test
+    func parseProtocolCompositionAfterNonComposableTypeInTupleError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(TypeA.Type) & TypeB") })
     }
 
-    func testParseEllipsisInTupleError() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(TypeA...)"))
+    @Test
+    func parseEllipsisInTupleError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(TypeA...)") })
     }
 
-    func testParseInoutAfterInoutError() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(inout inout Int) -> Void"))
+    @Test
+    func parseInoutAfterInoutError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(inout inout Int) -> Void") })
     }
 
-    func testParseInvalidTokenAfterPeriodError() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "(Int).>"))
+    @Test
+    func parseInvalidTokenAfterPeriodError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "(Int).>") })
     }
 
-    func testParseMissingOfInInlineArrayError() throws {
-        XCTAssertThrowsError(try SwiftTypeParser.parse(from: "[10 Int]"))
+    @Test
+    func parseMissingOfInInlineArrayError() throws {
+        #expect(throws: Error.self, performing: { try SwiftTypeParser.parse(from: "[10 Int]") })
     }
 
     // MARK: - Procedural tests
 
     /// Tests randomized type constructs that are valid
-    func testRandomValidTypeParsing() throws {
+    @Test
+    func randomValidTypeParsing() throws {
         func encoded(_ type: SwiftType) -> String {
             let coder = JSONEncoder()
             let data = try! coder.encode(type)
@@ -629,7 +525,7 @@ class SwiftTypeParserTests: XCTestCase {
             do {
                 let parsed = try SwiftTypeParser.parse(from: typeString)
 
-                XCTAssertEqual(type, parsed, "iteration \(i)")
+                #expect(type == parsed, "iteration \(i)")
                 if type != parsed {
                     print(
                         """
@@ -646,7 +542,7 @@ class SwiftTypeParserTests: XCTestCase {
                 }
             }
             catch {
-                XCTFail(
+                Issue.record(
                     "Failed on type \(typeString): \(error)\n\nSerialized type:\n\(encoded(type))"
                 )
                 return
@@ -656,7 +552,8 @@ class SwiftTypeParserTests: XCTestCase {
 
     /// Chaos test where random sections of an input string are sliced and fed
     /// to the parser to test for possibility of crashers
-    func testRandomTypeParsingStability() {
+    @Test
+    func randomTypeParsingStability() {
         for i in 0..<100 {
             let seed = 127 * i * i
             let mt = MersenneTwister(seed: UInt32(seed % Int(UInt32.max)))

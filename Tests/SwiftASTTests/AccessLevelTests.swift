@@ -1,36 +1,37 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class AccessLevelTests: XCTestCase {
-    func testIsMoreAccessibleThan() {
-        XCTAssert(AccessLevel.open.isMoreAccessible(than: .private))
-        XCTAssert(AccessLevel.open.isMoreAccessible(than: .fileprivate))
-        XCTAssert(AccessLevel.open.isMoreAccessible(than: .internal))
-        XCTAssertFalse(AccessLevel.open.isMoreAccessible(than: .public))
-        XCTAssertFalse(AccessLevel.open.isMoreAccessible(than: .open))
+struct AccessLevelTests {
+    @Test
+    func isMoreAccessibleThan() {
+        #expect(AccessLevel.open.isMoreAccessible(than: .private))
+        #expect(AccessLevel.open.isMoreAccessible(than: .fileprivate))
+        #expect(AccessLevel.open.isMoreAccessible(than: .internal))
+        #expect(!AccessLevel.open.isMoreAccessible(than: .public))
+        #expect(!AccessLevel.open.isMoreAccessible(than: .open))
 
-        XCTAssert(AccessLevel.public.isMoreAccessible(than: .private))
-        XCTAssert(AccessLevel.public.isMoreAccessible(than: .fileprivate))
-        XCTAssert(AccessLevel.public.isMoreAccessible(than: .internal))
-        XCTAssertFalse(AccessLevel.public.isMoreAccessible(than: .public))
-        XCTAssertFalse(AccessLevel.public.isMoreAccessible(than: .open))
+        #expect(AccessLevel.public.isMoreAccessible(than: .private))
+        #expect(AccessLevel.public.isMoreAccessible(than: .fileprivate))
+        #expect(AccessLevel.public.isMoreAccessible(than: .internal))
+        #expect(!AccessLevel.public.isMoreAccessible(than: .public))
+        #expect(!AccessLevel.public.isMoreAccessible(than: .open))
 
-        XCTAssert(AccessLevel.internal.isMoreAccessible(than: .private))
-        XCTAssert(AccessLevel.internal.isMoreAccessible(than: .fileprivate))
-        XCTAssertFalse(AccessLevel.internal.isMoreAccessible(than: .internal))
-        XCTAssertFalse(AccessLevel.internal.isMoreAccessible(than: .public))
-        XCTAssertFalse(AccessLevel.internal.isMoreAccessible(than: .open))
+        #expect(AccessLevel.internal.isMoreAccessible(than: .private))
+        #expect(AccessLevel.internal.isMoreAccessible(than: .fileprivate))
+        #expect(!AccessLevel.internal.isMoreAccessible(than: .internal))
+        #expect(!AccessLevel.internal.isMoreAccessible(than: .public))
+        #expect(!AccessLevel.internal.isMoreAccessible(than: .open))
 
-        XCTAssert(AccessLevel.fileprivate.isMoreAccessible(than: .private))
-        XCTAssertFalse(AccessLevel.fileprivate.isMoreAccessible(than: .fileprivate))
-        XCTAssertFalse(AccessLevel.fileprivate.isMoreAccessible(than: .internal))
-        XCTAssertFalse(AccessLevel.fileprivate.isMoreAccessible(than: .public))
-        XCTAssertFalse(AccessLevel.fileprivate.isMoreAccessible(than: .open))
+        #expect(AccessLevel.fileprivate.isMoreAccessible(than: .private))
+        #expect(!AccessLevel.fileprivate.isMoreAccessible(than: .fileprivate))
+        #expect(!AccessLevel.fileprivate.isMoreAccessible(than: .internal))
+        #expect(!AccessLevel.fileprivate.isMoreAccessible(than: .public))
+        #expect(!AccessLevel.fileprivate.isMoreAccessible(than: .open))
 
-        XCTAssertFalse(AccessLevel.private.isMoreAccessible(than: .private))
-        XCTAssertFalse(AccessLevel.private.isMoreAccessible(than: .fileprivate))
-        XCTAssertFalse(AccessLevel.private.isMoreAccessible(than: .internal))
-        XCTAssertFalse(AccessLevel.private.isMoreAccessible(than: .public))
-        XCTAssertFalse(AccessLevel.private.isMoreAccessible(than: .open))
+        #expect(!AccessLevel.private.isMoreAccessible(than: .private))
+        #expect(!AccessLevel.private.isMoreAccessible(than: .fileprivate))
+        #expect(!AccessLevel.private.isMoreAccessible(than: .internal))
+        #expect(!AccessLevel.private.isMoreAccessible(than: .public))
+        #expect(!AccessLevel.private.isMoreAccessible(than: .open))
     }
 }

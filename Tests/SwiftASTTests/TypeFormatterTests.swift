@@ -1,8 +1,9 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class TypeFormatterTests: XCTestCase {
-    func testAsStringFunctionSignature() {
+struct TypeFormatterTests {
+    @Test
+    func asStringFunctionSignature() {
         let sig1 = FunctionSignature.init(
             name: "abc",
             parameters: [],
@@ -27,43 +28,26 @@ class TypeFormatterTests: XCTestCase {
             traits: [.static, .throwing]
         )
 
-        XCTAssertEqual("abc() -> Int", TypeFormatter.asString(signature: sig1, includeName: true))
-        XCTAssertEqual("() -> Int", TypeFormatter.asString(signature: sig1, includeName: false))
+        #expect("abc() -> Int" == TypeFormatter.asString(signature: sig1, includeName: true))
+        #expect("() -> Int" == TypeFormatter.asString(signature: sig1, includeName: false))
 
-        XCTAssertEqual(
-            "abc(a b: Float)",
-            TypeFormatter.asString(signature: sig2, includeName: true)
-        )
-        XCTAssertEqual("(a b: Float)", TypeFormatter.asString(signature: sig2, includeName: false))
+        #expect("abc(a b: Float)" == TypeFormatter.asString(signature: sig2, includeName: true))
+        #expect("(a b: Float)" == TypeFormatter.asString(signature: sig2, includeName: false))
 
-        XCTAssertEqual(
-            "static throwing abc(a b: Float, c: Int)",
-            TypeFormatter.asString(signature: sig3, includeName: true)
-        )
-        XCTAssertEqual(
-            "static abc(a b: Float, c: Int)",
-            TypeFormatter.asString(signature: sig3, includeName: true, includeTraits: false)
-        )
-        XCTAssertEqual(
-            "static throwing (a b: Float, c: Int)",
-            TypeFormatter.asString(signature: sig3, includeName: false)
-        )
-        XCTAssertEqual(
-            "throwing (a b: Float, c: Int)",
-            TypeFormatter.asString(signature: sig3, includeName: false, includeStatic: false)
-        )
-        XCTAssertEqual(
-            "(a b: Float, c: Int)",
-            TypeFormatter.asString(signature: sig3, includeName: false, includeTraits: false, includeStatic: false)
-        )
+        #expect("static throwing abc(a b: Float, c: Int)" == TypeFormatter.asString(signature: sig3, includeName: true))
+        #expect("static abc(a b: Float, c: Int)" == TypeFormatter.asString(signature: sig3, includeName: true, includeTraits: false))
+        #expect("static throwing (a b: Float, c: Int)" == TypeFormatter.asString(signature: sig3, includeName: false))
+        #expect("throwing (a b: Float, c: Int)" == TypeFormatter.asString(signature: sig3, includeName: false, includeStatic: false))
+        #expect("(a b: Float, c: Int)" == TypeFormatter.asString(signature: sig3, includeName: false, includeTraits: false, includeStatic: false))
 
         // Test default values for `includeName`
-        XCTAssertEqual("() -> Int", TypeFormatter.asString(signature: sig1))
-        XCTAssertEqual("(a b: Float)", TypeFormatter.asString(signature: sig2))
-        XCTAssertEqual("static throwing (a b: Float, c: Int)", TypeFormatter.asString(signature: sig3))
+        #expect("() -> Int" == TypeFormatter.asString(signature: sig1))
+        #expect("(a b: Float)" == TypeFormatter.asString(signature: sig2))
+        #expect("static throwing (a b: Float, c: Int)" == TypeFormatter.asString(signature: sig3))
     }
 
-    func testAsStringSubscriptSignature() {
+    @Test
+    func asStringSubscriptSignature() {
         let sig1 = SubscriptSignature.init(
             parameters: [.init(name: "i", type: .int)],
             returnType: .int
@@ -74,24 +58,22 @@ class TypeFormatterTests: XCTestCase {
             isStatic: true
         )
 
-        XCTAssertEqual("subscript(i: Int) -> Int", TypeFormatter.asString(signature: sig1, includeSubscriptKeyword: true))
-        XCTAssertEqual("(i: Int) -> Int", TypeFormatter.asString(signature: sig1, includeSubscriptKeyword: false))
+        #expect("subscript(i: Int) -> Int" == TypeFormatter.asString(signature: sig1, includeSubscriptKeyword: true))
+        #expect("(i: Int) -> Int" == TypeFormatter.asString(signature: sig1, includeSubscriptKeyword: false))
 
-        XCTAssertEqual("static subscript(i: Int) -> Int", TypeFormatter.asString(signature: sig2, includeStatic: true))
-        XCTAssertEqual("subscript(i: Int) -> Int", TypeFormatter.asString(signature: sig2, includeStatic: false))
+        #expect("static subscript(i: Int) -> Int" == TypeFormatter.asString(signature: sig2, includeStatic: true))
+        #expect("subscript(i: Int) -> Int" == TypeFormatter.asString(signature: sig2, includeStatic: false))
 
         // Test default parameters
-        XCTAssertEqual("subscript(i: Int) -> Int", TypeFormatter.asString(signature: sig1))
-        XCTAssertEqual("static subscript(i: Int) -> Int", TypeFormatter.asString(signature: sig2))
+        #expect("subscript(i: Int) -> Int" == TypeFormatter.asString(signature: sig1))
+        #expect("static subscript(i: Int) -> Int" == TypeFormatter.asString(signature: sig2))
     }
 
-    func testAsStringParameterDefaultValue() {
+    @Test
+    func asStringParameterDefaultValue() {
         let parameters = [
             ParameterSignature(label: "label", name: "name", type: .int, defaultValue: .identifier("default"))
         ]
-        XCTAssertEqual(
-            "(label name: Int = default)",
-            TypeFormatter.asString(parameters: parameters)
-        )
+        #expect("(label name: Int = default)" == TypeFormatter.asString(parameters: parameters))
     }
 }

@@ -1,9 +1,11 @@
+import Foundation
+import Testing
 import SwiftAST
-import XCTest
 
-class SwiftASTSerializerTests: XCTestCase {
+struct SwiftASTSerializerTests {
 
-    func testEncodeDecodeRoundtrip() throws {
+    @Test
+    func encodeDecodeRoundtrip() throws {
         let stmt: CompoundStatement = [
             .expression(
                 .identifier("self")
@@ -129,7 +131,7 @@ class SwiftASTSerializerTests: XCTestCase {
 
         let decoded = try SwiftASTSerializer.decodeStatement(decoder: decoder, data: data)
 
-        XCTAssertEqual(stmt, decoded)
+        #expect(stmt == decoded)
 
         /* TODO: Re-enable pretty-printing of statements
         let expBuffer = SwiftProducer.generateStatement(stmt)
@@ -151,7 +153,8 @@ class SwiftASTSerializerTests: XCTestCase {
         */
     }
 
-    public func testEncodeExpressionType() throws {
+    @Test
+    func encodeExpressionType() throws {
         let exp = Expression.identifier("a").typed(.int)
 
         let encoded =
@@ -184,11 +187,12 @@ class SwiftASTSerializerTests: XCTestCase {
                 data: encodedWithType
             )
 
-        XCTAssertNil(decoded.resolvedType)
-        XCTAssertEqual(decodedWithType.resolvedType, exp.resolvedType)
+        #expect(decoded.resolvedType == nil)
+        #expect(decodedWithType.resolvedType == exp.resolvedType)
     }
 
-    public func testEncodeExpressionTypeOnEncodeStatements() throws {
+    @Test
+    func encodeExpressionTypeOnEncodeStatements() throws {
         let stmt = Statement.expression(.identifier("a").typed(.int))
 
         let encoded =
@@ -221,10 +225,7 @@ class SwiftASTSerializerTests: XCTestCase {
                 data: encodedWithType
             )
 
-        XCTAssertNil(decoded.asExpressions!.expressions[0].resolvedType)
-        XCTAssertEqual(
-            decodedWithType.asExpressions!.expressions[0].resolvedType,
-            stmt.asExpressions!.expressions[0].resolvedType
-        )
+        #expect(decoded.asExpressions!.expressions[0].resolvedType == nil)
+        #expect(decodedWithType.asExpressions!.expressions[0].resolvedType == stmt.asExpressions!.expressions[0].resolvedType)
     }
 }

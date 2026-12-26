@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftASTMacros
 
-class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
+struct SwiftASTExpressionMacro_ExpressionTests {
     let testMacros: [String: Macro.Type] = [
         "ast_expandExpression": SwiftASTExpressionMacro.self,
     ]
 
-    func testMacro_binaryExpressionIntoAssignment() {
+    @Test
+    func macro_binaryExpressionIntoAssignment() {
         assertMacroExpansion("""
             #ast_expandExpression(a = 1 + 1)
             """,
@@ -31,7 +32,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_arrayLiteral() {
+    @Test
+    func macro_expression_arrayLiteral() {
         assertMacroExpansion("""
             #ast_expandExpression([0, 1, 2])
             """,
@@ -47,7 +49,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_assignment() {
+    @Test
+    func macro_expression_assignment() {
         assertMacroExpansion("""
             #ast_expandExpression(a = b)
             """,
@@ -61,7 +64,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_binary() {
+    @Test
+    func macro_expression_binary() {
         assertMacroExpansion("""
             #ast_expandExpression(a + b)
             """,
@@ -75,7 +79,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_blockLiteral() {
+    @Test
+    func macro_expression_blockLiteral() {
         assertMacroExpansion("""
             #ast_expandExpression(a = { b })
             """,
@@ -95,7 +100,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_cast() {
+    @Test
+    func macro_expression_cast() {
         assertMacroExpansion("""
             #ast_expandExpression(a as? B)
             #ast_expandExpression(a as B)
@@ -115,7 +121,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_constant() {
+    @Test
+    func macro_expression_constant() {
         assertMacroExpansion(#"""
             #ast_expandExpression(123.456)
             #ast_expandExpression(true)
@@ -145,7 +152,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_dictionaryLiteral() {
+    @Test
+    func macro_expression_dictionaryLiteral() {
         assertMacroExpansion(#"""
             #ast_expandExpression([:])
             #ast_expandExpression(["a": b])
@@ -159,7 +167,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_identifier() {
+    @Test
+    func macro_expression_identifier() {
         assertMacroExpansion(#"""
             #ast_expandExpression(a)
             """#,
@@ -169,7 +178,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_parens() {
+    @Test
+    func macro_expression_parens() {
         assertMacroExpansion(#"""
             #ast_expandExpression((a))
             """#,
@@ -181,7 +191,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_postfix() {
+    @Test
+    func macro_expression_postfix() {
         assertMacroExpansion(#"""
             #ast_expandExpression(a.b()?[c: c]?.d)
             """#,
@@ -216,7 +227,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_postfix_member_argumentNames() {
+    @Test
+    func macro_expression_postfix_member_argumentNames() {
         assertMacroExpansion("""
             #ast_expandExpression(a.b(c:_:))
             """,
@@ -232,7 +244,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_prefix() {
+    @Test
+    func macro_expression_prefix() {
         assertMacroExpansion(#"""
             #ast_expandExpression(-a)
             """#,
@@ -245,7 +258,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_ternary() {
+    @Test
+    func macro_expression_ternary() {
         assertMacroExpansion(#"""
             #ast_expandExpression(a ? b : c)
             """#,
@@ -259,7 +273,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_tuple() {
+    @Test
+    func macro_expression_tuple() {
         assertMacroExpansion(#"""
             #ast_expandExpression(())
             #ast_expandExpression((a, b, _: c))
@@ -275,7 +290,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_typeCheck() {
+    @Test
+    func macro_expression_typeCheck() {
         assertMacroExpansion(#"""
             #ast_expandExpression(a is B)
             """#,
@@ -288,7 +304,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_tryExpression() {
+    @Test
+    func macro_expression_tryExpression() {
         assertMacroExpansion(#"""
             #ast_expandExpression(try? a(try! b, try c))
             """#,
@@ -318,7 +335,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_expression_ifExpression() {
+    @Test
+    func macro_expression_ifExpression() {
         assertMacroExpansion("""
             #ast_expandExpression(if true { 0 } else { 0 })
             """,
@@ -346,7 +364,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_switch() {
+    @Test
+    func macro_switch() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 switch a {
@@ -388,7 +407,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_if() {
+    @Test
+    func macro_if() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 if a {
@@ -418,7 +438,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_ifElse() {
+    @Test
+    func macro_ifElse() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 if a {
@@ -452,7 +473,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_ifElseIf() {
+    @Test
+    func macro_ifElseIf() {
         assertMacroExpansion("""
             #ast_expandExpression({
                 if a {
@@ -494,7 +516,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_firstExpressionIn() {
+    @Test
+    func macro_firstExpressionIn() {
         assertMacroExpansion(#"""
             #ast_expandExpression(firstExpressionIn: { (a: String, b: Int) in
                 a.count + b
@@ -518,7 +541,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
 
     // MARK: - Diagnostics tests
 
-    func testMacro_diagnostic_blockLiteral_signature_noReturnType() {
+    @Test
+    func macro_diagnostic_blockLiteral_signature_noReturnType() {
         assertDiagnostics("""
             #ast_expandExpression(a = { (b: Int) in b })
             """,
@@ -533,7 +557,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_blockLiteral_signature_simpleInput() {
+    @Test
+    func macro_diagnostic_blockLiteral_signature_simpleInput() {
         assertDiagnostics("""
             #ast_expandExpression(a = { _ -> Void in b })
             """,
@@ -548,7 +573,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_blockLiteral_signature_secondName() {
+    @Test
+    func macro_diagnostic_blockLiteral_signature_secondName() {
         assertDiagnostics("""
             #ast_expandExpression(a = { (_ b: Int) -> Void in b })
             """,
@@ -563,7 +589,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_blockLiteral_signature_noExplicitType() {
+    @Test
+    func macro_diagnostic_blockLiteral_signature_noExplicitType() {
         assertDiagnostics("""
             #ast_expandExpression(a = { (b: Int, c) -> Void in b })
             """,
@@ -578,7 +605,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_cast_forceCast() {
+    @Test
+    func macro_diagnostic_cast_forceCast() {
         assertDiagnostics("""
             #ast_expandExpression(a as! B)
             """,
@@ -593,7 +621,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_identifier_argumentNames() {
+    @Test
+    func macro_diagnostic_identifier_argumentNames() {
         assertDiagnostics("""
             #ast_expandExpression(a(b:_:))
             """,
@@ -608,7 +637,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_postfix_member_implicitBase() {
+    @Test
+    func macro_diagnostic_postfix_member_implicitBase() {
         assertDiagnostics("""
             #ast_expandExpression(.a)
             """,
@@ -623,7 +653,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_postfix_function_trailingClosure() {
+    @Test
+    func macro_diagnostic_postfix_function_trailingClosure() {
         assertDiagnostics("""
             #ast_expandExpression(a.b(c){ d })
             """,
@@ -638,7 +669,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_postfix_subscript_trailingClosure() {
+    @Test
+    func macro_diagnostic_postfix_subscript_trailingClosure() {
         assertDiagnostics("""
             #ast_expandExpression(a.b[c]{ d })
             """,
@@ -653,7 +685,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_postfix_multipleNestedOptionals() {
+    @Test
+    func macro_diagnostic_postfix_multipleNestedOptionals() {
         assertDiagnostics("""
             #ast_expandExpression(a?!?.b)
             """,
@@ -668,7 +701,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_tuple_labels() {
+    @Test
+    func macro_diagnostic_tuple_labels() {
         assertDiagnostics("""
             #ast_expandExpression((a, b: b))
             """,
@@ -683,7 +717,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_unrecognizedOperator() {
+    @Test
+    func macro_diagnostic_unrecognizedOperator() {
         assertDiagnostics("""
             #ast_expandExpression(a +-+ b)
             """,
@@ -698,7 +733,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_firstExpressionIn_nonBlockArgument() {
+    @Test
+    func macro_diagnostic_firstExpressionIn_nonBlockArgument() {
         assertDiagnostics("""
             #ast_expandExpression(firstExpressionIn: true)
             """,
@@ -713,7 +749,8 @@ class SwiftASTExpressionMacro_ExpressionTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostic_firstExpressionIn_nonExpressionFirstArgument() {
+    @Test
+    func macro_diagnostic_firstExpressionIn_nonExpressionFirstArgument() {
         assertDiagnostics("""
             #ast_expandExpression(firstExpressionIn: { })
             #ast_expandExpression(firstExpressionIn: { return })

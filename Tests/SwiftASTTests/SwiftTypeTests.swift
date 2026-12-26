@@ -1,30 +1,22 @@
+import Foundation
+import Testing
 import SwiftAST
-import XCTest
 
-class SwiftTypeTests: XCTestCase {
-    func testDescriptionTypeName() {
-        XCTAssertEqual(
-            SwiftType.typeName("A").description,
-            "A"
-        )
+struct SwiftTypeTests {
+    @Test
+    func descriptionTypeName() {
+        #expect(SwiftType.typeName("A").description == "A")
     }
 
-    func testDescriptionGeneric() {
-        XCTAssertEqual(
-            SwiftType.generic("A", parameters: [.type(.typeName("B"))]).description,
-            "A<B>"
-        )
-        XCTAssertEqual(
-            SwiftType.generic("A", parameters: [.type(.typeName("B")), .type(.typeName("C"))]).description,
-            "A<B, C>"
-        )
-        XCTAssertEqual(
-            SwiftType.generic("A", parameters: [.literal(-1), .literal(1)]).description,
-            "A<-1, 1>"
-        )
+    @Test
+    func descriptionGeneric() {
+        #expect(SwiftType.generic("A", parameters: [.type(.typeName("B"))]).description == "A<B>")
+        #expect(SwiftType.generic("A", parameters: [.type(.typeName("B")), .type(.typeName("C"))]).description == "A<B, C>")
+        #expect(SwiftType.generic("A", parameters: [.literal(-1), .literal(1)]).description == "A<-1, 1>")
     }
 
-    func testDescriptionProtocolComposition() {
+    @Test
+    func descriptionProtocolComposition() {
         // These are not valid and will crash, since protocol compositions require
         // two or more nominal types.
         //
@@ -33,53 +25,27 @@ class SwiftTypeTests: XCTestCase {
         //
         // XCTAssertEqual(SwiftType.protocolComposition([.typeName("A")]).description,
         //                "A")
-        XCTAssertEqual(
-            SwiftType.protocolComposition([.typeName("A"), .typeName("B")]).description,
-            "A & B"
-        )
-        XCTAssertEqual(
-            SwiftType.protocolComposition([.typeName("A"), .typeName("B"), .typeName("C")])
-                .description,
-            "A & B & C"
-        )
+        #expect(SwiftType.protocolComposition([.typeName("A"), .typeName("B")]).description == "A & B")
+        #expect(SwiftType.protocolComposition([.typeName("A"), .typeName("B"), .typeName("C")]).description == "A & B & C")
     }
 
-    func testDescriptionNestedType() {
-        XCTAssertEqual(
-            SwiftType.typeName("A").nested(.typeName("B")).description,
-            "A.B"
-        )
-        XCTAssertEqual(
-            SwiftType.generic("A", parameters: [.type(.typeName("B"))]).nested(.typeName("C"))
-                .description,
-            "A<B>.C"
-        )
-        XCTAssertEqual(
-            SwiftType.typeName("A").nested(.typeName("B")).nested(.typeName("C")).description,
-            "A.B.C"
-        )
+    @Test
+    func descriptionNestedType() {
+        #expect(SwiftType.typeName("A").nested(.typeName("B")).description == "A.B")
+        #expect(SwiftType.generic("A", parameters: [.type(.typeName("B"))]).nested(.typeName("C")).description == "A<B>.C")
+        #expect(SwiftType.typeName("A").nested(.typeName("B")).nested(.typeName("C")).description == "A.B.C")
     }
 
-    func testDescriptionMetadata() {
-        XCTAssertEqual(
-            SwiftType.metatype(for: .typeName("A")).description,
-            "A.Type"
-        )
-        XCTAssertEqual(
-            SwiftType.metatype(for: .metatype(for: .typeName("A"))).description,
-            "A.Type.Type"
-        )
+    @Test
+    func descriptionMetadata() {
+        #expect(SwiftType.metatype(for: .typeName("A")).description == "A.Type")
+        #expect(SwiftType.metatype(for: .metatype(for: .typeName("A"))).description == "A.Type.Type")
     }
 
-    func testDescriptionTupleType() {
-        XCTAssertEqual(
-            SwiftType.tuple(.empty).description,
-            "Void"
-        )
-        XCTAssertEqual(
-            SwiftType.tuple(.parameterPackExpansion(.parameterPack(.each(.typeName("T"))))).description,
-            "(repeat each T)"
-        )
+    @Test
+    func descriptionTupleType() {
+        #expect(SwiftType.tuple(.empty).description == "Void")
+        #expect(SwiftType.tuple(.parameterPackExpansion(.parameterPack(.each(.typeName("T"))))).description == "(repeat each T)")
 
         // This is not valid and will crash, since tuples require either 0, or
         // two or more types
@@ -87,228 +53,189 @@ class SwiftTypeTests: XCTestCase {
         // XCTAssertEqual(SwiftType.tuple([.typeName("A")]).description,
         //                "(A)")
 
-        XCTAssertEqual(
-            SwiftType.tuple([.typeName("A"), .typeName("B")]).description,
-            "(A, B)"
-        )
-        XCTAssertEqual(
-            SwiftType.tuple([.typeName("A"), .typeName("B"), .typeName("C")]).description,
-            "(A, B, C)"
-        )
+        #expect(SwiftType.tuple([.typeName("A"), .typeName("B")]).description == "(A, B)")
+        #expect(SwiftType.tuple([.typeName("A"), .typeName("B"), .typeName("C")]).description == "(A, B, C)")
     }
 
-    func testDescriptionBlockType() {
-        XCTAssertEqual(
-            SwiftType.swiftBlock(returnType: .void).description,
-            "() -> Void"
-        )
+    @Test
+    func descriptionBlockType() {
+        #expect(SwiftType.swiftBlock(returnType: .void).description == "() -> Void")
     }
 
-    func testDescriptionBlockTypeWithReturnType() {
-        XCTAssertEqual(
-            SwiftType.swiftBlock(returnType: .typeName("A")).description,
-            "() -> A"
-        )
+    @Test
+    func descriptionBlockTypeWithReturnType() {
+        #expect(SwiftType.swiftBlock(returnType: .typeName("A")).description == "() -> A")
     }
 
-    func testDescriptionBlockTypeWithParameters() {
-        XCTAssertEqual(
-            SwiftType.swiftBlock(returnType: .void, parameters: [.typeName("A")]).description,
-            "(A) -> Void"
-        )
-        XCTAssertEqual(
-            SwiftType.swiftBlock(returnType: .void, parameters: [.typeName("A"), .typeName("B")])
-                .description,
-            "(A, B) -> Void"
-        )
+    @Test
+    func descriptionBlockTypeWithParameters() {
+        #expect(SwiftType.swiftBlock(returnType: .void, parameters: [.typeName("A")]).description == "(A) -> Void")
+        #expect(SwiftType.swiftBlock(returnType: .void, parameters: [.typeName("A"), .typeName("B")]).description == "(A, B) -> Void")
     }
 
-    func testDescriptionBlockFull() {
-        XCTAssertEqual(
+    @Test
+    func descriptionBlockFull() {
+        #expect(
             SwiftType.block(
                 returnType: .typeName("A"),
                 parameters: [.typeName("B"), .typeName("C")],
                 attributes: [.escaping, .autoclosure, .convention(.c)]
-            ).description,
-            "@autoclosure @convention(c) @escaping (B, C) -> A"
+            ).description == "@autoclosure @convention(c) @escaping (B, C) -> A"
         )
     }
 
-    func testDescriptionOptionalWithTypeName() {
-        XCTAssertEqual(
-            SwiftType.optional(.typeName("A")).description,
-            "A?"
-        )
+    @Test
+    func descriptionOptionalWithTypeName() {
+        #expect(SwiftType.optional(.typeName("A")).description == "A?")
     }
 
-    func testDescriptionOptionalWithProtocolCompositionType() {
-        XCTAssertEqual(
-            SwiftType.optional(.protocolComposition([.typeName("A"), .typeName("B")])).description,
-            "(A & B)?"
-        )
+    @Test
+    func descriptionOptionalWithProtocolCompositionType() {
+        #expect(SwiftType.optional(.protocolComposition([.typeName("A"), .typeName("B")])).description == "(A & B)?")
     }
 
-    func testDescriptionOptionalWithTupleType() {
-        XCTAssertEqual(
-            SwiftType.optional(.tuple([.typeName("A"), .typeName("B")])).description,
-            "(A, B)?"
-        )
+    @Test
+    func descriptionOptionalWithTupleType() {
+        #expect(SwiftType.optional(.tuple([.typeName("A"), .typeName("B")])).description == "(A, B)?")
     }
 
-    func testDescriptionOptionalWithBlockTupleType() {
-        XCTAssertEqual(
+    @Test
+    func descriptionOptionalWithBlockTupleType() {
+        #expect(
             SwiftType.optional(
                 .swiftBlock(returnType: .void, parameters: [.typeName("A"), .typeName("B")])
-            ).description,
-            "((A, B) -> Void)?"
+            ).description == "((A, B) -> Void)?"
         )
     }
 
-    func testDescriptionOptionalWithGenericType() {
-        XCTAssertEqual(
+    @Test
+    func descriptionOptionalWithGenericType() {
+        #expect(
             SwiftType.optional(
                 .generic("A", parameters: .fromCollection([.type(.typeName("B")), .type(.typeName("C"))]))
-            ).description,
-            "A<B, C>?"
+            ).description == "A<B, C>?"
         )
     }
 
-    func testDescriptionOptionalWithNestedType() {
-        XCTAssertEqual(
-            SwiftType.optional(.typeName("A").nested(.typeName("B"))).description,
-            "A.B?"
-        )
+    @Test
+    func descriptionOptionalWithNestedType() {
+        #expect(SwiftType.optional(.typeName("A").nested(.typeName("B"))).description == "A.B?")
     }
 
-    func testDescriptionOptionalWithProtocolComposition() {
-        XCTAssertEqual(
-            SwiftType.optional(.protocolComposition([.typeName("A"), .typeName("B")])).description,
-            "(A & B)?"
-        )
+    @Test
+    func descriptionOptionalWithProtocolComposition() {
+        #expect(SwiftType.optional(.protocolComposition([.typeName("A"), .typeName("B")])).description == "(A & B)?")
     }
 
-    func testDescriptionOptionalWithOptionalType() {
-        XCTAssertEqual(
-            SwiftType.optional(.optional(.typeName("A"))).description,
-            "A??"
-        )
+    @Test
+    func descriptionOptionalWithOptionalType() {
+        #expect(SwiftType.optional(.optional(.typeName("A"))).description == "A??")
     }
 
-    func testDescriptionImplicitOptionalWithOptionalType() {
-        XCTAssertEqual(
-            SwiftType.implicitUnwrappedOptional(.optional(.typeName("A"))).description,
-            "A?!"
-        )
+    @Test
+    func descriptionImplicitOptionalWithOptionalType() {
+        #expect(SwiftType.implicitUnwrappedOptional(.optional(.typeName("A"))).description == "A?!")
     }
 
-    func testDescriptionImplicitOptionalWithTypeName() {
-        XCTAssertEqual(
-            SwiftType.implicitUnwrappedOptional(.typeName("A")).description,
-            "A!"
-        )
+    @Test
+    func descriptionImplicitOptionalWithTypeName() {
+        #expect(SwiftType.implicitUnwrappedOptional(.typeName("A")).description == "A!")
     }
 
-    func testDescriptionArrayType() {
-        XCTAssertEqual(
-            SwiftType.array(.typeName("A")).description,
-            "[A]"
-        )
+    @Test
+    func descriptionArrayType() {
+        #expect(SwiftType.array(.typeName("A")).description == "[A]")
     }
 
-    func testDescriptionDictionaryType() {
-        XCTAssertEqual(
-            SwiftType.dictionary(key: .typeName("A"), value: .typeName("B")).description,
-            "[A: B]"
-        )
+    @Test
+    func descriptionDictionaryType() {
+        #expect(SwiftType.dictionary(key: .typeName("A"), value: .typeName("B")).description == "[A: B]")
     }
 
-    func testDescriptionOpaqueType() {
-        XCTAssertEqual(SwiftType.opaque(.typeName("Protocol")).description, "some Protocol")
+    @Test
+    func descriptionOpaqueType() {
+        #expect(SwiftType.opaque(.typeName("Protocol")).description == "some Protocol")
     }
 
-    func testDescriptionBoxedType() {
-        XCTAssertEqual(SwiftType.boxed(.typeName("Protocol")).description, "any Protocol")
+    @Test
+    func descriptionBoxedType() {
+        #expect(SwiftType.boxed(.typeName("Protocol")).description == "any Protocol")
     }
 
-    func testWithSameOptionalityAs() {
-        XCTAssertEqual(
-            SwiftType.int.withSameOptionalityAs(.any),
-            .int
-        )
-        XCTAssertEqual(
-            SwiftType.int.withSameOptionalityAs(.optional(.any)),
-            .optional(.int)
-        )
-        XCTAssertEqual(
-            SwiftType.int.withSameOptionalityAs(.optional(.implicitUnwrappedOptional(.any))),
-            .optional(.implicitUnwrappedOptional(.int))
-        )
-        XCTAssertEqual(
-            SwiftType.optional(.int).withSameOptionalityAs(.any),
-            .int
-        )
-        XCTAssertEqual(
+    @Test
+    func withSameOptionalityAs() {
+        #expect(SwiftType.int.withSameOptionalityAs(.any) == .int)
+        #expect(SwiftType.int.withSameOptionalityAs(.optional(.any)) == .optional(.int))
+        #expect(SwiftType.int.withSameOptionalityAs(.optional(.implicitUnwrappedOptional(.any))) == .optional(.implicitUnwrappedOptional(.int)))
+        #expect(SwiftType.optional(.int).withSameOptionalityAs(.any) == .int)
+        #expect(
             SwiftType.optional(.int).withSameOptionalityAs(
                 .optional(.implicitUnwrappedOptional(.any))
-            ),
-            .optional(.implicitUnwrappedOptional(.int))
+            ) == .optional(.implicitUnwrappedOptional(.int))
         )
     }
 
-    func testOptionalityDepth() {
-        XCTAssertEqual(SwiftType.int.optionalityDepth, 0)
-        XCTAssertEqual(SwiftType.optional(.int).optionalityDepth, 1)
-        XCTAssertEqual(SwiftType.implicitUnwrappedOptional(.int).optionalityDepth, 1)
-        XCTAssertEqual(SwiftType.nullabilityUnspecified(.int).optionalityDepth, 1)
-        XCTAssertEqual(SwiftType.optional(.optional(.int)).optionalityDepth, 2)
+    @Test
+    func optionalityDepth() {
+        #expect(SwiftType.int.optionalityDepth == 0)
+        #expect(SwiftType.optional(.int).optionalityDepth == 1)
+        #expect(SwiftType.implicitUnwrappedOptional(.int).optionalityDepth == 1)
+        #expect(SwiftType.nullabilityUnspecified(.int).optionalityDepth == 1)
+        #expect(SwiftType.optional(.optional(.int)).optionalityDepth == 2)
     }
 
-    func testEncode() throws {
+    @Test
+    func encode() throws {
         let type = SwiftType.swiftBlock(returnType: .void, parameters: [.array(.string)])
 
         let encoded = try JSONEncoder().encode(type)
         let decoded = try JSONDecoder().decode(SwiftType.self, from: encoded)
 
-        XCTAssertEqual(type, decoded)
+        #expect(type == decoded)
     }
 
-    func testEncodeEmptyTuple() throws {
+    @Test
+    func encodeEmptyTuple() throws {
         let type = SwiftType.tuple(.empty)
 
         let encoded = try JSONEncoder().encode(type)
         let decoded = try JSONDecoder().decode(SwiftType.self, from: encoded)
 
-        XCTAssertEqual(type, decoded)
+        #expect(type == decoded)
     }
 
-    func testEncodeSingleTypeTuple() throws {
+    @Test
+    func encodeSingleTypeTuple() throws {
         let type = SwiftType.tuple([.int, .string])
 
         let encoded = try JSONEncoder().encode(type)
         let decoded = try JSONDecoder().decode(SwiftType.self, from: encoded)
 
-        XCTAssertEqual(type, decoded)
+        #expect(type == decoded)
     }
 
-    func testEncodeTwoTypedTuple() throws {
+    @Test
+    func encodeTwoTypedTuple() throws {
         let type = SwiftType.tuple([.int, .string])
 
         let encoded = try JSONEncoder().encode(type)
         let decoded = try JSONDecoder().decode(SwiftType.self, from: encoded)
 
-        XCTAssertEqual(type, decoded)
+        #expect(type == decoded)
     }
 
-    func testEncodeNAryTypedTuple() throws {
+    @Test
+    func encodeNAryTypedTuple() throws {
         let type = SwiftType.tuple([.int, .string, .float, .double, .any])
 
         let encoded = try JSONEncoder().encode(type)
         let decoded = try JSONDecoder().decode(SwiftType.self, from: encoded)
 
-        XCTAssertEqual(type, decoded)
+        #expect(type == decoded)
     }
 
-    func testEncodeAsNested() throws {
+    @Test
+    func encodeAsNested() throws {
         struct Test: Codable {
             var type: SwiftType
         }
@@ -340,170 +267,191 @@ class SwiftTypeTests: XCTestCase {
         let encoded = try JSONEncoder().encode(test)
         let decoded = try JSONDecoder().decode(Test.self, from: encoded)
 
-        XCTAssertEqual(test.type, decoded.type)
+        #expect(test.type == decoded.type)
     }
 
-    func testOneOrMoreInitializing() {
+    @Test
+    func oneOrMoreInitializing() {
         let sut = OneOrMore.fromCollection([1, 2, 3])
 
-        XCTAssertEqual(sut, OneOrMore(first: 1, remaining: [2, 3]))
+        #expect(sut == OneOrMore(first: 1, remaining: [2, 3]))
     }
 
-    func testTwoOrMoreInitializing() {
+    @Test
+    func twoOrMoreInitializing() {
         let sut = TwoOrMore.fromCollection([1, 2, 3])
 
-        XCTAssertEqual(sut, TwoOrMore(first: 1, second: 2, remaining: [3]))
+        #expect(sut == TwoOrMore(first: 1, second: 2, remaining: [3]))
     }
 
-    func testIterateOneOrMoreOneItem() {
+    @Test
+    func iterateOneOrMoreOneItem() {
         let sut: OneOrMore<Int> = .one(1)
 
         let result = Array(sut)
 
-        XCTAssertEqual(result, [1])
+        #expect(result == [1])
     }
 
-    func testIterateOneOrMore() {
+    @Test
+    func iterateOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2, 3]
 
         let result = Array(sut)
 
-        XCTAssertEqual(result, [1, 2, 3])
+        #expect(result == [1, 2, 3])
     }
 
-    func testIterateTwoOrMore() {
+    @Test
+    func iterateTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = Array(sut)
 
-        XCTAssertEqual(result, [1, 2, 3])
+        #expect(result == [1, 2, 3])
     }
 
-    func testPrependArrayOneOrMore() {
+    @Test
+    func prependArrayOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2]
 
         let result = [3, 4] + sut
 
-        XCTAssertEqual(result, [3, 4, 1, 2])
+        #expect(result == [3, 4, 1, 2])
     }
 
-    func testPrependOneOrMore() {
+    @Test
+    func prependOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2]
 
         let result = [3, 4] as OneOrMore<Int> + sut
 
-        XCTAssertEqual(result, [3, 4, 1, 2])
+        #expect(result == [3, 4, 1, 2])
     }
 
-    func testPrependArraySingleElementOneOrMore() {
+    @Test
+    func prependArraySingleElementOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2]
 
         let result = [3] + sut
 
-        XCTAssertEqual(result, [3, 1, 2])
+        #expect(result == [3, 1, 2])
     }
 
-    func testPrependArrayEmptyOneOrMore() {
+    @Test
+    func prependArrayEmptyOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2]
 
         let result = [] + sut
 
-        XCTAssertEqual(result, [1, 2])
+        #expect(result == [1, 2])
     }
 
-    func testAppendArrayOneOrMore() {
+    @Test
+    func appendArrayOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2]
 
         let result = sut + [3, 4]
 
-        XCTAssertEqual(result, [1, 2, 3, 4])
+        #expect(result == [1, 2, 3, 4])
     }
 
-    func testAppendOneOrMore() {
+    @Test
+    func appendOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2]
 
         let result = sut + [3, 4] as OneOrMore<Int>
 
-        XCTAssertEqual(result, [1, 2, 3, 4])
+        #expect(result == [1, 2, 3, 4])
     }
 
-    func testAppendArraySingleElementOneOrMore() {
+    @Test
+    func appendArraySingleElementOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2]
 
         let result = sut + [3]
 
-        XCTAssertEqual(result, [1, 2, 3])
+        #expect(result == [1, 2, 3])
     }
 
-    func testAppendArrayEmptyOneOrMore() {
+    @Test
+    func appendArrayEmptyOneOrMore() {
         let sut: OneOrMore<Int> = [1, 2]
 
         let result = sut + []
 
-        XCTAssertEqual(result, [1, 2])
+        #expect(result == [1, 2])
     }
 
-    func testPrependArrayTwoOrMore() {
+    @Test
+    func prependArrayTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = [4, 5] + sut
 
-        XCTAssertEqual(result, [4, 5, 1, 2, 3])
+        #expect(result == [4, 5, 1, 2, 3])
     }
 
-    func testPrependTwoOrMore() {
+    @Test
+    func prependTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = [4, 5] as TwoOrMore<Int> + sut
 
-        XCTAssertEqual(result, [4, 5, 1, 2, 3])
+        #expect(result == [4, 5, 1, 2, 3])
     }
 
-    func testPrependArraySingleElementTwoOrMore() {
+    @Test
+    func prependArraySingleElementTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = [4] + sut
 
-        XCTAssertEqual(result, [4, 1, 2, 3])
+        #expect(result == [4, 1, 2, 3])
     }
 
-    func testPrependArrayEmptyTwoOrMore() {
+    @Test
+    func prependArrayEmptyTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = [] + sut
 
-        XCTAssertEqual(result, [1, 2, 3])
+        #expect(result == [1, 2, 3])
     }
 
-    func testAppendArrayTwoOrMore() {
+    @Test
+    func appendArrayTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = sut + [4, 5]
 
-        XCTAssertEqual(result, [1, 2, 3, 4, 5])
+        #expect(result == [1, 2, 3, 4, 5])
     }
 
-    func testAppendTwoOrMore() {
+    @Test
+    func appendTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = sut + [4, 5] as TwoOrMore<Int>
 
-        XCTAssertEqual(result, [1, 2, 3, 4, 5])
+        #expect(result == [1, 2, 3, 4, 5])
     }
 
-    func testAppendArraySingleElementTwoOrMore() {
+    @Test
+    func appendArraySingleElementTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = sut + [4]
 
-        XCTAssertEqual(result, [1, 2, 3, 4])
+        #expect(result == [1, 2, 3, 4])
     }
 
-    func testAppendArrayEmptyTwoOrMore() {
+    @Test
+    func appendArrayEmptyTwoOrMore() {
         let sut: TwoOrMore<Int> = [1, 2, 3]
 
         let result = sut + []
 
-        XCTAssertEqual(result, [1, 2, 3])
+        #expect(result == [1, 2, 3])
     }
 }

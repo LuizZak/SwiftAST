@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import SwiftAST
 
-class SyntaxNodeTests: XCTestCase {
-    func testIsDescendent() {
+struct SyntaxNodeTests {
+    @Test
+    func isDescendent() {
         let root = TestSyntaxNode()
         let child = TestSyntaxNode()
         let unrelatedChild = TestSyntaxNode()
@@ -12,14 +13,15 @@ class SyntaxNodeTests: XCTestCase {
         child.addChild(grandchild)
         root.addChild(unrelatedChild)
 
-        XCTAssert(root.isDescendent(of: root))
-        XCTAssert(grandchild.isDescendent(of: root))
-        XCTAssert(grandchild.isDescendent(of: child))
-        XCTAssert(unrelatedChild.isDescendent(of: root))
-        XCTAssertFalse(grandchild.isDescendent(of: unrelatedChild))
+        #expect(root.isDescendent(of: root))
+        #expect(grandchild.isDescendent(of: root))
+        #expect(grandchild.isDescendent(of: child))
+        #expect(unrelatedChild.isDescendent(of: root))
+        #expect(!grandchild.isDescendent(of: unrelatedChild))
     }
 
-    func testFirstAncestor() {
+    @Test
+    func firstAncestor() {
         let root = TestSyntaxNode()
         let child = OtherTestSyntaxNode()
         let grandChild = TestSyntaxNode()
@@ -28,11 +30,11 @@ class SyntaxNodeTests: XCTestCase {
         child.addChild(grandChild)
         grandChild.addChild(grandGrandChild)
 
-        XCTAssert(grandGrandChild.firstAncestor(ofType: SyntaxNode.self) === grandChild)
-        XCTAssert(grandGrandChild.firstAncestor(ofType: OtherTestSyntaxNode.self) === child)
-        XCTAssert(grandGrandChild.firstAncestor(ofType: TestSyntaxNode.self) === grandChild)
-        XCTAssertNil(root.firstAncestor(ofType: OtherTestSyntaxNode.self))
-        XCTAssertNil(root.firstAncestor(ofType: SyntaxNode.self))
+        #expect(grandGrandChild.firstAncestor(ofType: SyntaxNode.self) === grandChild)
+        #expect(grandGrandChild.firstAncestor(ofType: OtherTestSyntaxNode.self) === child)
+        #expect(grandGrandChild.firstAncestor(ofType: TestSyntaxNode.self) === grandChild)
+        #expect(root.firstAncestor(ofType: OtherTestSyntaxNode.self) == nil)
+        #expect(root.firstAncestor(ofType: SyntaxNode.self) == nil)
     }
 }
 

@@ -1,83 +1,61 @@
-import XCTest
+import Foundation
+import Testing
 
 @testable import SwiftAST
 
-class PatternTests: XCTestCase {
-    func testValueBindingPattern_defaultConstantValue() {
+struct PatternTests {
+    @Test
+    func valueBindingPattern_defaultConstantValue() {
         let sut = Pattern.valueBindingPattern(.identifier("a"))
 
-        XCTAssertEqual(sut, .valueBindingPattern(constant: true, .identifier("a")))
+        #expect(sut == .valueBindingPattern(constant: true, .identifier("a")))
     }
 
-    func testSubExpressions() {
-        XCTAssertEqual(Pattern.identifier("a").subExpressions, [])
-        XCTAssertEqual(Pattern.wildcard().subExpressions, [])
-        XCTAssertEqual(
-            Pattern.expression(.identifier("a")).subExpressions,
-            [
+    @Test
+    func subExpressions() {
+        #expect(Pattern.identifier("a").subExpressions == [])
+        #expect(Pattern.wildcard().subExpressions == [])
+        #expect(Pattern.expression(.identifier("a")).subExpressions == [
                 .identifier("a"),
-            ]
-        )
-        XCTAssertEqual(
-            Pattern.tuple([Pattern.expression(.identifier("a")), Pattern.expression(.identifier("b"))]).subExpressions,
-            [
+            ])
+        #expect(Pattern.tuple([Pattern.expression(.identifier("a")), Pattern.expression(.identifier("b"))]).subExpressions == [
                 .identifier("a"),
                 .identifier("b"),
-            ]
-        )
-        XCTAssertEqual(
-            Pattern.asType(Pattern.expression(.identifier("a")), .void).subExpressions,
-            [
+            ])
+        #expect(Pattern.asType(Pattern.expression(.identifier("a")), .void).subExpressions == [
                 .identifier("a"),
-            ]
-        )
+            ])
     }
 
-    func testSubPatternAt() {
+    @Test
+    func subPatternAt() {
         let pattern = SwiftAST.Pattern.tuple([
             .identifier("a"),
             .tuple([.identifier("b"), .identifier("c")]),
             .asType(.identifier("a"), .any),
         ])
 
-        XCTAssertEqual(pattern.subPattern(at: .self), pattern)
-        XCTAssertEqual(
-            pattern.subPattern(at: .tuple(index: 0, pattern: .self)),
-            .identifier("a")
-        )
-        XCTAssertEqual(
-            pattern.subPattern(at: .tuple(index: 1, pattern: .tuple(index: 0, pattern: .self))),
-            .identifier("b")
-        )
-        XCTAssertEqual(
-            pattern.subPattern(at: .tuple(index: 1, pattern: .tuple(index: 1, pattern: .self))),
-            .identifier("c")
-        )
-        XCTAssertEqual(
-            pattern.subPattern(at: .tuple(index: 2, pattern: .self)),
-            .asType(.identifier("a"), .any)
-        )
-        XCTAssertEqual(
-            pattern.subPattern(at: .tuple(index: 2, pattern: .asType(pattern: .self))),
-            .identifier("a")
-        )
+        #expect(pattern.subPattern(at: .self) == pattern)
+        #expect(pattern.subPattern(at: .tuple(index: 0, pattern: .self)) == .identifier("a"))
+        #expect(pattern.subPattern(at: .tuple(index: 1, pattern: .tuple(index: 0, pattern: .self))) == .identifier("b"))
+        #expect(pattern.subPattern(at: .tuple(index: 1, pattern: .tuple(index: 1, pattern: .self))) == .identifier("c"))
+        #expect(pattern.subPattern(at: .tuple(index: 2, pattern: .self)) == .asType(.identifier("a"), .any))
+        #expect(pattern.subPattern(at: .tuple(index: 2, pattern: .asType(pattern: .self))) == .identifier("a"))
     }
 
-    func testFailedSubPatternAt() {
+    @Test
+    func failedSubPatternAt() {
         let pattern = SwiftAST.Pattern.tuple([
             .identifier("a"),
             .tuple([.identifier("b"), .identifier("c")]),
         ])
 
-        XCTAssertNil(
-            pattern.subPattern(at: .tuple(index: 0, pattern: .tuple(index: 0, pattern: .self)))
-        )
-        XCTAssertNil(
-            pattern.subPattern(at: .tuple(index: 1, pattern: .tuple(index: 3, pattern: .self)))
-        )
+        #expect(pattern.subPattern(at: .tuple(index: 0, pattern: .tuple(index: 0, pattern: .self))) == nil)
+        #expect(pattern.subPattern(at: .tuple(index: 1, pattern: .tuple(index: 3, pattern: .self))) == nil)
     }
 
-    func testSerialize() throws {
+    @Test
+    func serialize() throws {
         assertSerializeRoundabout(.identifier("a"))
         assertSerializeRoundabout(.tuple([.identifier("a")]))
         assertSerializeRoundabout(.expression(.constant(true)))
@@ -91,10 +69,8 @@ class PatternTests: XCTestCase {
 
 private func assertSerializeRoundabout(
     _ sut: SwiftAST.Pattern,
-    file: StaticString = #file,
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     do {
         let encoder = JSONEncoder()
         let decoder = JSONDecoder()
@@ -102,8 +78,8 @@ private func assertSerializeRoundabout(
         let data = try encoder.encode(sut)
         let decodedSut = try decoder.decode(Pattern.self, from: data)
 
-        XCTAssertEqual(sut, decodedSut, file: file, line: line)
+        #expect(sut == decodedSut, sourceLocation: sourceLocation)
     } catch {
-        XCTFail("Unexpected error: \(error)", file: file, line: line)
+        Issue.record("Unexpected error: \(error)", sourceLocation: sourceLocation)
     }
 }

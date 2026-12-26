@@ -1,30 +1,11 @@
 import SwiftAST
-import XCTest
+import Testing
 
 @testable import SwiftCFG
 
-class ControlFlowGraph_CreationTests: XCTestCase {
-    override func setUp() {
-        // recordMode = true
-    }
-
-    override class func tearDown() {
-        super.tearDown()
-
-        do {
-            try updateAllRecordedGraphviz()
-        } catch {
-            print("Error updating test list: \(error)")
-        }
-    }
-
-    override func tearDownWithError() throws {
-        try throwErrorIfInGraphvizRecordMode()
-
-        try super.tearDownWithError()
-    }
-
-    func testCreateEmpty() {
+struct ControlFlowGraph_CreationTests {
+    @Test
+    func createEmpty() {
         let stmt: CompoundStatement = []
 
         let graph = ControlFlowGraph.forCompoundStatement(stmt)
@@ -44,17 +25,15 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
-        XCTAssertEqual(
-            graph.depthFirstList().compactMap { $0.node as? Statement },
-            [stmt, stmt, stmt]
-        )
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
+        #expect(graph.depthFirstList().compactMap { $0.node as? Statement } == [stmt, stmt, stmt])
     }
 
-    func testGenerateEndScopes_true() {
+    @Test
+    func generateEndScopes_true() {
         let stmt: CompoundStatement = [
             .compound([
                 .expression(.identifier("a")),
@@ -96,13 +75,14 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testGenerateEndScopes_true_defers() {
+    @Test
+    func generateEndScopes_true_defers() {
         let stmt: CompoundStatement = [
             .compound([
                 .defer([
@@ -170,13 +150,14 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testGenerateEndScopes_true_errorFlow() {
+    @Test
+    func generateEndScopes_true_errorFlow() {
         let stmt: CompoundStatement = [
             .do([
                 .expression(.identifier("a")),
@@ -251,13 +232,14 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testGenerateEndScopes_true_ifExpression() {
+    @Test
+    func generateEndScopes_true_ifExpression() {
         let stmt: CompoundStatement = [
             .variableDeclaration(identifier: "preIf", type: .int, initialization: .constant(0)),
             .if(.constant(true), body: [
@@ -317,13 +299,14 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testGenerateEndScopes_true_forStatement() {
+    @Test
+    func generateEndScopes_true_forStatement() {
         let stmt: CompoundStatement = [
             .variableDeclaration(identifier: "a", type: .int, initialization: .constant(0)),
             .for(.identifier("a"), .identifier("b"), body: [
@@ -379,13 +362,14 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testPruneUnreachable_true() {
+    @Test
+    func pruneUnreachable_true() {
         let stmt: CompoundStatement = [
             .expression(.identifier("a")),
             .return(nil),
@@ -418,11 +402,12 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testPruneUnreachable_false() {
+    @Test
+    func pruneUnreachable_false() {
         let stmt: CompoundStatement = [
             .expression(.identifier("a")),
             .return(nil),
@@ -459,11 +444,12 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testGenerateEndScopes_true_pruneUnreachable_true_errorFlow_unconditionalError_dontLeaveDanglingBranches() {
+    @Test
+    func generateEndScopes_true_pruneUnreachable_true_errorFlow_unconditionalError_dontLeaveDanglingBranches() {
         let stmt: CompoundStatement = [
             .do([
                 .throw(.identifier("Error")),
@@ -524,13 +510,14 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testMergeExpressions_true() {
+    @Test
+    func mergeExpressions_true() {
         let stmt: CompoundStatement = [
             .do([
                 .if(
@@ -594,9 +581,9 @@ class ControlFlowGraph_CreationTests: XCTestCase {
                 """,
             syntaxNode: stmt
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 }

@@ -1,13 +1,12 @@
 import SwiftAST
-import XCTest
+import Testing
 
 public func assertStatementsEqual(
     actual: Statement?,
     expected: Statement?,
     messageHeader: String = "Failed: Expected statement",
     printTypes: Bool = false,
-    file: StaticString = #file,
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
     guard expected != actual else {
         return
@@ -48,7 +47,7 @@ public func assertStatementsEqual(
         dump(actual, to: &resString)
     }
 
-    XCTFail(
+    Issue.record(
         """
         \(messageHeader)
 
@@ -58,8 +57,7 @@ public func assertStatementsEqual(
 
         \(resString)
         """,
-        file: file,
-        line: line
+        sourceLocation: sourceLocation
     )
 }
 
@@ -68,8 +66,7 @@ public func assertExpressionsEqual(
     expected: SwiftAST.Expression?,
     messageHeader: String = "Failed: Expected statement",
     printTypes: Bool = false,
-    file: StaticString = #file,
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
     guard expected != actual else {
         return
@@ -111,7 +108,7 @@ public func assertExpressionsEqual(
         dump(actual, to: &resString)
     }
 
-    XCTFail(
+    Issue.record(
         """
         \(messageHeader)
 
@@ -121,7 +118,6 @@ public func assertExpressionsEqual(
 
         \(resString)
         """,
-        file: file,
-        line: line
+        sourceLocation: sourceLocation
     )
 }

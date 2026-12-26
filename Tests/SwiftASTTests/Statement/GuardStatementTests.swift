@@ -1,20 +1,21 @@
-import XCTest
+import Testing
 
 @testable import SwiftAST
 
-class GuardStatementTests: XCTestCase {
-    func testGuardLet() {
+struct GuardStatementTests {
+    @Test
+    func guardLet() {
         let sut = GuardStatement.guardLet(.identifier("a"), .identifier("b"), else: [
             .expression(.identifier("c")),
         ])
 
-        XCTAssertEqual(sut.conditionalClauses.clauses, [
+        #expect(sut.conditionalClauses.clauses == [
             .init(
                 pattern: .valueBindingPattern(constant: true, .identifier("a")),
                 expression: .identifier("b")
             ),
         ])
-        XCTAssertEqual(sut.elseBody, [
+        #expect(sut.elseBody == [
             .expression(.identifier("c"))
         ])
     }

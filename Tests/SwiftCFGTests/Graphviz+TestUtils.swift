@@ -1,4 +1,5 @@
-import XCTest
+import Foundation
+import Testing
 import SwiftSyntax
 import SwiftParser
 import SwiftAST
@@ -17,8 +18,7 @@ internal func assertGraphviz(
     graph: ControlFlowGraph,
     matches expected: String,
     syntaxNode: SwiftAST.SyntaxNode? = nil,
-    file: StaticString = #filePath,
-    line: UInt = #line
+    sourceLocation: Testing.SourceLocation = #_sourceLocation
 ) {
     let text =
         graph
@@ -34,8 +34,7 @@ internal func assertGraphviz(
     if isRecordModeOn() {
         recordedGraphs.append(
             .init(
-                file: "\(file)",
-                line: Int(line),
+                sourceLocation: sourceLocation,
                 newGraphviz: text
             )
         )
@@ -56,7 +55,7 @@ internal func assertGraphviz(
         syntaxString = nil
     }
 
-    XCTFail(
+    Issue.record(
         """
         \(syntaxString.map{ "\($0)\n\n" } ?? "")Expected produced graph to be
 
@@ -70,8 +69,7 @@ internal func assertGraphviz(
 
         \(text.makeDifferenceMarkString(against: expected))
         """,
-        file: file,
-        line: line
+        sourceLocation: sourceLocation
     )
 }
 
@@ -112,11 +110,11 @@ func throwErrorIfInGraphvizRecordMode(file: StaticString = #file) throws {
 }
 
 func updateGraphvizCode(entry: GraphvizUpdateEntry) throws {
-    let path = URL(fileURLWithPath: entry.file)
+    let path = URL(fileURLWithPath: entry.filePath)
 
     let syntax = try Parser.parse(source: String(contentsOf: path, encoding: .utf8))
 
-    let converter = SourceLocationConverter(fileName: entry.file, tree: syntax)
+    let converter = SourceLocationConverter(fileName: entry.filePath, tree: syntax)
     let rewriter = GraphvizUpdateRewriter(entry: entry, locationConverter: converter)
 
     let newSyntax = rewriter.visit(syntax)
@@ -135,14 +133,13 @@ private class GraphvizUpdateRewriter: SyntaxRewriter {
     let locationConverter: SourceLocationConverter
 
     convenience init(
-        file: String,
-        line: Int,
+        sourceLocation: Testing.SourceLocation = #_sourceLocation,
         newGraphviz: String,
         locationConverter: SourceLocationConverter
     ) {
 
         self.init(
-            entry: .init(file: file, line: line, newGraphviz: newGraphviz),
+            entry: .init(sourceLocation: sourceLocation, newGraphviz: newGraphviz),
             locationConverter: locationConverter
         )
     }
@@ -216,13 +213,18 @@ private class GraphvizUpdateRewriter: SyntaxRewriter {
         return loc.line == entry.line
     }
 
-    private func location(of syntax: SyntaxProtocol) -> SourceLocation {
+    private func location(of syntax: SyntaxProtocol) -> SwiftSyntax.SourceLocation {
         syntax.sourceRange(converter: locationConverter).start
     }
 }
 
 internal struct GraphvizUpdateEntry {
-    var file: String
-    var line: Int
+    var sourceLocation: Testing.SourceLocation
+    var filePath: String {
+        sourceLocation.filePath
+    }
+    var line: Int {
+        sourceLocation.line
+    }
     var newGraphviz: String
 }

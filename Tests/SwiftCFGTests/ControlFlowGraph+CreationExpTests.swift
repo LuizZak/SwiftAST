@@ -1,31 +1,12 @@
 import SwiftAST
-import XCTest
+import Testing
 
 @testable import SwiftAST
 @testable import SwiftCFG
 
-class ControlFlowGraph_CreationExpTests: XCTestCase {
-    override func setUp() {
-        // recordMode = true
-    }
-
-    override class func tearDown() {
-        super.tearDown()
-
-        do {
-            try updateAllRecordedGraphviz()
-        } catch {
-            print("Error updating test list: \(error)")
-        }
-    }
-
-    override func tearDownWithError() throws {
-        try throwErrorIfInGraphvizRecordMode()
-
-        try super.tearDownWithError()
-    }
-
-    func testExpression_arrayLiteral() {
+struct ControlFlowGraph_CreationExpTests {
+    @Test
+    func expression_arrayLiteral() {
         let exp: SwiftAST.Expression = .arrayLiteral([
                 .identifier("a"),
                 .identifier("b"),
@@ -54,13 +35,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_assignment() {
+    @Test
+    func expression_assignment() {
         let exp: SwiftAST.Expression =
             .identifier("a").assignment(op: .assign, rhs: .identifier("b"))
 
@@ -84,13 +66,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_assignment_optionalShortCircuiting() {
+    @Test
+    func expression_assignment_optionalShortCircuiting() {
         let exp: SwiftAST.Expression =
             .identifier("a").optional().dot("b").assignment(op: .assign, rhs: .identifier("c"))
 
@@ -117,13 +100,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_assignment_optionalShortCircuiting_rightSide() {
+    @Test
+    func expression_assignment_optionalShortCircuiting_rightSide() {
         let exp: SwiftAST.Expression =
             .identifier("a").optional().dot("b").assignment(op: .assign, rhs: .identifier("c").optional().dot("d").optional().dot("e"))
 
@@ -155,13 +139,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_blockLiteral() {
+    @Test
+    func expression_blockLiteral() {
         let exp: SwiftAST.Expression =
             .block(body: [])
 
@@ -181,13 +166,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_cast() {
+    @Test
+    func expression_cast() {
         let exp: SwiftAST.Expression =
             .cast(.identifier("a"), type: .int)
 
@@ -209,13 +195,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_cast_shortCircuit() {
+    @Test
+    func expression_cast_shortCircuit() {
         let exp: SwiftAST.Expression =
             .cast(.identifier("a").binary(op: .nullCoalesce, rhs: .identifier("b")), type: .int)
 
@@ -242,13 +229,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_constant() {
+    @Test
+    func expression_constant() {
         let exp: SwiftAST.Expression =
             .constant(0)
 
@@ -268,13 +256,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_dictionaryLiteral() {
+    @Test
+    func expression_dictionaryLiteral() {
         let exp: SwiftAST.Expression =
             .dictionaryLiteral([
                 .identifier("a"): .identifier("b"),
@@ -310,13 +299,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_identifier() {
+    @Test
+    func expression_identifier() {
         let exp: SwiftAST.Expression =
             .identifier("a")
 
@@ -336,13 +326,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_parens() {
+    @Test
+    func expression_parens() {
         let exp: SwiftAST.Expression =
             .parens(.identifier("a").call())
 
@@ -366,13 +357,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_parens_shortCircuit() {
+    @Test
+    func expression_parens_shortCircuit() {
         let exp: SwiftAST.Expression =
             .parens(.identifier("a").optional().call().optional().dot("b"))
 
@@ -399,13 +391,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_postfix_member() {
+    @Test
+    func expression_postfix_member() {
         let exp: SwiftAST.Expression =
             .identifier("a").dot("b")
 
@@ -427,13 +420,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_postfix_member_argumentNames() {
+    @Test
+    func expression_postfix_member_argumentNames() {
         let exp: SwiftAST.Expression =
             .identifier("a").dot("b", argumentNames: ["c", "_"])
 
@@ -455,13 +449,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_postfix_call_noArguments() {
+    @Test
+    func expression_postfix_call_noArguments() {
         let exp: SwiftAST.Expression =
             .identifier("a").call()
 
@@ -483,13 +478,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_postfix_call_withArguments() {
+    @Test
+    func expression_postfix_call_withArguments() {
         let exp: SwiftAST.Expression =
             .identifier("a").call([.identifier("b"), .identifier("c")])
 
@@ -515,13 +511,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_postfix_call_withArguments_shortCircuit() {
+    @Test
+    func expression_postfix_call_withArguments_shortCircuit() {
         let exp: SwiftAST.Expression =
             .identifier("a").call([.identifier("b"), .identifier("c").binary(op: .nullCoalesce, rhs: .constant(0)), .identifier("d")])
 
@@ -554,13 +551,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_postfix_subscript() {
+    @Test
+    func expression_postfix_subscript() {
         let exp: SwiftAST.Expression =
             .identifier("a").sub(.constant(0))
 
@@ -584,13 +582,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_postfix_subscript_shortCircuit() {
+    @Test
+    func expression_postfix_subscript_shortCircuit() {
         let exp: SwiftAST.Expression =
             .identifier("a").sub(.identifier("b").binary(op: .nullCoalesce, rhs: .constant(0)))
 
@@ -619,13 +618,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_postfix_optional() {
+    @Test
+    func expression_postfix_optional() {
         let exp: SwiftAST.Expression =
             .identifier("a").optional().dot("b").optional().sub(.constant(0)).optional().call()
 
@@ -655,13 +655,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 
-    func testExpression_prefix() {
+    @Test
+    func expression_prefix() {
         let exp: SwiftAST.Expression =
             .prefix(op: .subtract, .identifier("a"))
 
@@ -683,13 +684,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_prefix_shortCircuit() {
+    @Test
+    func expression_prefix_shortCircuit() {
         let exp: SwiftAST.Expression =
             .prefix(op: .subtract, .identifier("a").binary(op: .nullCoalesce, rhs: .identifier("b")))
 
@@ -716,13 +718,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_selector() {
+    @Test
+    func expression_selector() {
         let exp: SwiftAST.Expression =
             .selector(getter: "a")
 
@@ -742,13 +745,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_sizeOf_expression() {
+    @Test
+    func expression_sizeOf_expression() {
         let exp: SwiftAST.Expression =
             .sizeof(.identifier("a"))
 
@@ -770,13 +774,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_sizeOf_expression_shortCircuit() {
+    @Test
+    func expression_sizeOf_expression_shortCircuit() {
         let exp: SwiftAST.Expression =
             .identifier("print").call([.sizeof(.identifier("a").binary(op: .nullCoalesce, rhs: .constant(0)))])
 
@@ -807,13 +812,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_sizeOf_type() {
+    @Test
+    func expression_sizeOf_type() {
         let exp: SwiftAST.Expression =
             .sizeof(type: "A")
 
@@ -833,13 +839,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_ternaryExpression() {
+    @Test
+    func expression_ternaryExpression() {
         let exp: SwiftAST.Expression =
             .ternary(
                 .identifier("a"),
@@ -870,13 +877,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_ternaryExpression_shortCircuit() {
+    @Test
+    func expression_ternaryExpression_shortCircuit() {
         let exp: SwiftAST.Expression =
             .ternary(
                 .identifier("a"),
@@ -912,13 +920,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_try() {
+    @Test
+    func expression_try() {
         let exp: SwiftAST.Expression =
             .try(.identifier("a"))
 
@@ -944,13 +953,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_try_optional() {
+    @Test
+    func expression_try_optional() {
         let exp: SwiftAST.Expression =
             .try(.identifier("a"), mode: .optional)
 
@@ -976,13 +986,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_try_forced() {
+    @Test
+    func expression_try_forced() {
         let exp: SwiftAST.Expression =
             .try(.identifier("a"), mode: .forced)
 
@@ -1008,13 +1019,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_await() {
+    @Test
+    func expression_await() {
         let exp: SwiftAST.Expression =
             .await(.identifier("a"))
 
@@ -1040,13 +1052,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_repeat() {
+    @Test
+    func expression_repeat() {
         let exp: SwiftAST.Expression =
             .repeat(.identifier("a"))
 
@@ -1072,13 +1085,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_each() {
+    @Test
+    func expression_each() {
         let exp: SwiftAST.Expression =
             .each(.identifier("a"))
 
@@ -1104,13 +1118,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_try_errorFlow() {
+    @Test
+    func expression_try_errorFlow() {
         let stmt: CompoundStatement = [
             .do([
                 .expression(
@@ -1161,13 +1176,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_try_optional_noErrorFlow() {
+    @Test
+    func expression_try_optional_noErrorFlow() {
         let stmt: CompoundStatement = [
             .do([
                 .expression(
@@ -1217,13 +1233,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_try_shortCircuit() {
+    @Test
+    func expression_try_shortCircuit() {
         let exp: SwiftAST.Expression =
             .identifier("a").call([
                 .try(.identifier("b").binary(op: .nullCoalesce, rhs: .identifier("c")))
@@ -1257,13 +1274,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_tuple() {
+    @Test
+    func expression_tuple() {
         let exp: SwiftAST.Expression =
             .tuple([
                 .identifier("a"),
@@ -1293,13 +1311,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_tuple_shortCircuit() {
+    @Test
+    func expression_tuple_shortCircuit() {
         let exp: SwiftAST.Expression =
             .tuple([
                 .identifier("a").binary(op: .nullCoalesce, rhs: .identifier("b")),
@@ -1339,13 +1358,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_typeCheck() {
+    @Test
+    func expression_typeCheck() {
         let exp: SwiftAST.Expression =
             .typeCheck(.identifier("a"), type: .int)
 
@@ -1367,13 +1387,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_typeCheck_shortCircuit() {
+    @Test
+    func expression_typeCheck_shortCircuit() {
         let exp: SwiftAST.Expression =
             .typeCheck(.identifier("a").binary(op: .nullCoalesce, rhs: .identifier("b")), type: .int)
 
@@ -1400,13 +1421,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_unary() {
+    @Test
+    func expression_unary() {
         let exp: SwiftAST.Expression =
             .unary(op: .subtract, .identifier("a"))
 
@@ -1428,13 +1450,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_unary_shortCircuit() {
+    @Test
+    func expression_unary_shortCircuit() {
         let exp: SwiftAST.Expression =
             .unary(op: .subtract, .identifier("a").binary(op: .nullCoalesce, rhs: .identifier("b")))
 
@@ -1461,13 +1484,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_if() {
+    @Test
+    func expression_if() {
         let stmt: CompoundStatement = [
             Statement.if(
                 .identifier("predicate"),
@@ -1508,13 +1532,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_if_withElse() {
+    @Test
+    func expression_if_withElse() {
         let stmt: CompoundStatement = [
             Statement.if(
                 .identifier("predicate"),
@@ -1564,13 +1589,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_if_withElseIf() {
+    @Test
+    func expression_if_withElseIf() {
         let stmt: CompoundStatement = [
             .if(
                 .identifier("predicate"),
@@ -1639,13 +1665,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 
-    func testExpression_if_labeledBreak() {
+    @Test
+    func expression_if_labeledBreak() {
         let stmt: CompoundStatement = [
             .while(.identifier("whilePredicate"), body: [
                 .if(
@@ -1713,13 +1740,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_if_multiClause() {
+    @Test
+    func expression_if_multiClause() {
         let stmt: CompoundStatement = [
             Statement.if(
                 clauses: [
@@ -1773,13 +1801,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 
-    func testExpression_if_multiClause_throwingExpression() {
+    @Test
+    func expression_if_multiClause_throwingExpression() {
         let stmt: CompoundStatement = [
             Statement.do([
                 Statement.if(
@@ -1852,13 +1881,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 4)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 4)
     }
 
-    func testExpression_if_multiClause_throwingPattern() {
+    @Test
+    func expression_if_multiClause_throwingPattern() {
         let stmt: CompoundStatement = [
             Statement.do([
                 Statement.if(
@@ -1931,13 +1961,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === stmt)
-        XCTAssert(graph.exit.node === stmt)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 4)
+        #expect(graph.entry.node === stmt)
+        #expect(graph.exit.node === stmt)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 4)
     }
 
-    func testExpression_if_asExpression_assignment() throws {
+    @Test
+    func expression_if_asExpression_assignment() throws {
         let exp = #ast_expandExpression(firstExpressionIn: { (a: inout Int) in
             a = if (a == 1) { 1 } else { 2 }
         })
@@ -1985,13 +2016,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_switch() {
+    @Test
+    func expression_switch() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -2055,11 +2087,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_switch_withDefaultCase() {
+    @Test
+    func expression_switch_withDefaultCase() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -2160,11 +2193,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 5)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 5)
     }
 
-    func testExpression_switch_emptyCases() {
+    @Test
+    func expression_switch_emptyCases() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("a"),
@@ -2217,11 +2251,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 4)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 4)
     }
 
-    func testExpression_switch_emptyCasesWithFallthrough() {
+    @Test
+    func expression_switch_emptyCasesWithFallthrough() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("a"),
@@ -2281,11 +2316,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 
-    func testExpression_switch_casesWithExpressionPatterns() {
+    @Test
+    func expression_switch_casesWithExpressionPatterns() {
         let stmt: CompoundStatement = #ast_expandStatements({ (a: Int, b: Int) in
             switch a {
             case b:
@@ -2346,11 +2382,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 
-    func testExpression_switch_casesWithWherePattern() {
+    @Test
+    func expression_switch_casesWithWherePattern() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -2420,11 +2457,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_switch_casesWithMultiplePatterns_withWherePattern() {
+    @Test
+    func expression_switch_casesWithMultiplePatterns_withWherePattern() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -2514,11 +2552,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_switch_casesWithMultiplePatterns_withWherePattern_withThrowingExpressionPattern() {
+    @Test
+    func expression_switch_casesWithMultiplePatterns_withWherePattern_withThrowingExpressionPattern() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -2611,11 +2650,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 
-    func testExpression_switch_fallthrough() {
+    @Test
+    func expression_switch_fallthrough() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -2693,11 +2733,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_switch_fallthrough_emptyCases() {
+    @Test
+    func expression_switch_fallthrough_emptyCases() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -2769,11 +2810,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_switch_breakDefer() {
+    @Test
+    func expression_switch_breakDefer() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -2874,11 +2916,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 
-    func testExpression_switch_fallthroughWithDefer() {
+    @Test
+    func expression_switch_fallthroughWithDefer() {
         /*
         switch switchExp {
         case b:
@@ -3037,11 +3080,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 3)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 3)
     }
 
-    func testExpression_switch_fallthroughWithDeferInterwovenWithReturn() {
+    @Test
+    func expression_switch_fallthroughWithDeferInterwovenWithReturn() {
         let stmt: CompoundStatement = [
             Statement.switch(
                 .identifier("switchExp"),
@@ -3218,11 +3262,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 4)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 4)
     }
 
-    func testExpression_switch_asExpression_assignment() {
+    @Test
+    func expression_switch_asExpression_assignment() {
         let exp = #ast_expandExpression(firstExpressionIn: { (a: inout Int) in
             a = switch a {
                 case 0: 0
@@ -3282,11 +3327,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_keyPath_noSubExpressions() {
+    @Test
+    func expression_keyPath_noSubExpressions() {
         let exp = KeyPathExpression(keyPathComponents: .base(.identifier("self")))
         let graph = ControlFlowGraph.forExpression(exp)
 
@@ -3304,11 +3350,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_keyPath_subExpressions() {
+    @Test
+    func expression_keyPath_subExpressions() {
         let exp = KeyPathExpression(keyPathComponents: .base(.postfixes(.base(.subscript([.unlabeled(.constant(0)), .unlabeled(.constant(1))])).appendingPostfix(.subscript([.unlabeled(.constant(2))])))))
         let graph = ControlFlowGraph.forExpression(exp)
 
@@ -3332,11 +3379,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testExpression_keyPath_throws() {
+    @Test
+    func expression_keyPath_throws() {
         let exp = KeyPathExpression(keyPathComponents: .base(.postfixes(.base(.subscript([.unlabeled(.constant(0)), .unlabeled(.try(.constant(1)))])).appendingPostfix(.subscript([.unlabeled(.constant(2))])))))
         let graph = ControlFlowGraph.forExpression(exp)
 
@@ -3363,11 +3411,12 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 2)
     }
 
-    func testExpression_unknown() {
+    @Test
+    func expression_unknown() {
         let exp: SwiftAST.Expression =
             .unknown(.init(context: "a"))
 
@@ -3387,10 +3436,10 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
     func tesShortCircuit_andOperand() {
@@ -3419,13 +3468,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testShortCircuit_orOperand() {
+    @Test
+    func shortCircuit_orOperand() {
         let exp: SwiftAST.Expression =
             .identifier("a").binary(op: .or, rhs: .identifier("b"))
 
@@ -3450,13 +3500,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testShortCircuit_nullCoalesceOperand() {
+    @Test
+    func shortCircuit_nullCoalesceOperand() {
         let exp: SwiftAST.Expression =
             .identifier("a").binary(op: .nullCoalesce, rhs: .identifier("b"))
 
@@ -3481,13 +3532,14 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
-    func testShortCircuit_nestedExpression() {
+    @Test
+    func shortCircuit_nestedExpression() {
         let exp: SwiftAST.Expression =
             .arrayLiteral([
                 .identifier("a").binary(op: .and, rhs: .identifier("b")),
@@ -3519,15 +3571,16 @@ class ControlFlowGraph_CreationExpTests: XCTestCase {
                 }
                 """
         )
-        XCTAssert(graph.entry.node === exp)
-        XCTAssert(graph.exit.node === exp)
-        XCTAssertEqual(graph.nodesConnected(from: graph.entry).count, 1)
-        XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
+        #expect(graph.entry.node === exp)
+        #expect(graph.exit.node === exp)
+        #expect(graph.nodesConnected(from: graph.entry).count == 1)
+        #expect(graph.nodesConnected(towards: graph.exit).count == 1)
     }
 
     #if false // For testing behavior of Swift expression control flow
 
-    func testThing() {
+    @Test
+    func thing() {
         func returnsState(line: UInt = #line, column: UInt = #column) -> State {
             print(#function, line, column)
             return State()

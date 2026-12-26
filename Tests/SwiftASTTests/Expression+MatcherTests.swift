@@ -1,13 +1,14 @@
 import SwiftAST
-import XCTest
+import Testing
 
-class Expression_MatcherTests: XCTestCase {
-    func testMatchIfHasElse() {
+struct Expression_MatcherTests {
+    @Test
+    func matchIfHasElse() {
         let sut = hasElse()
 
-        XCTAssertFalse(sut.matches(Expression.if(.identifier("a"), body: [])))
-        XCTAssertTrue(sut.matches(Expression.if(.identifier("a"), body: [], else: [])))
-        XCTAssertTrue(sut.matches(
+        #expect(!sut.matches(Expression.if(.identifier("a"), body: [])))
+        #expect(sut.matches(Expression.if(.identifier("a"), body: [], else: [])))
+        #expect(sut.matches(
             Expression.if(
                 .identifier("a"),
                 body: [],
@@ -16,15 +17,17 @@ class Expression_MatcherTests: XCTestCase {
         ))
     }
 
-    func testMatchCall() {
+    @Test
+    func matchCall() {
         let matchTypeNew = Expression.matcher(ident("Type").call("new"))
 
-        XCTAssert(matchTypeNew.matches(Expression.identifier("Type").dot("new").call()))
-        XCTAssertFalse(matchTypeNew.matches(Expression.identifier("Type").dot("new")))
-        XCTAssertFalse(matchTypeNew.matches(Expression.identifier("Type").call()))
+        #expect(matchTypeNew.matches(Expression.identifier("Type").dot("new").call()))
+        #expect(!matchTypeNew.matches(Expression.identifier("Type").dot("new")))
+        #expect(!matchTypeNew.matches(Expression.identifier("Type").call()))
     }
 
-    func testMatchInvertedPostfix() {
+    @Test
+    func matchInvertedPostfix() {
         let sut = Expression.matcher(
             ValueMatcher<PostfixExpression>()
                 .inverted { inverted in
@@ -37,13 +40,14 @@ class Expression_MatcherTests: XCTestCase {
                 }
         ).anyExpression()
 
-        XCTAssert(sut.matches(Expression.identifier("test").dot("abc").dot("thin")))
-        XCTAssertFalse(sut.matches(Expression.constant(0)))
-        XCTAssertFalse(sut.matches(Expression.identifier("test")))
-        XCTAssertFalse(sut.matches(Expression.identifier("test").dot("abc").dot("thing")))
+        #expect(sut.matches(Expression.identifier("test").dot("abc").dot("thin")))
+        #expect(!sut.matches(Expression.constant(0)))
+        #expect(!sut.matches(Expression.identifier("test")))
+        #expect(!sut.matches(Expression.identifier("test").dot("abc").dot("thing")))
     }
 
-    func testMatchInvertedPostfixPostfixAccess() {
+    @Test
+    func matchInvertedPostfixPostfixAccess() {
         let sut = Expression.matcher(
             ValueMatcher<PostfixExpression>()
                 .inverted { inverted in
@@ -55,127 +59,133 @@ class Expression_MatcherTests: XCTestCase {
         ).anyExpression()
 
         // a.b[0]()
-        XCTAssert(
+        #expect(
             sut.matches(
                 Expression.identifier("a").dot("b").sub(.constant(0)).call()
             )
         )
         // a.b
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").dot("b")
             )
         )
         // a[b][0]()
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").sub(.identifier("b")).sub(.constant(0)).call()
             )
         )
         // a.b[0].c
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").sub(.identifier("b")).sub(.constant(0)).dot("c")
             )
         )
     }
 
-    func testMatchPostfixMember() {
+    @Test
+    func matchPostfixMember() {
         let sut = Expression.matcher(
             ValueMatcher<IdentifierExpression>()
                 .dot("b")
         ).anyExpression()
 
         // a.b
-        XCTAssertTrue(
+        #expect(
             sut.matches(
                 Expression.identifier("a").dot("b")
             )
         )
         // a.b(c:_:)
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").dot("b", argumentNames: ["c", "_"])
             )
         )
         // a.b(c:_:d:)
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").dot("b", argumentNames: ["c", "_", "d"])
             )
         )
         // a.c(c:_:)
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").dot("c", argumentNames: ["c", "_"])
             )
         )
     }
 
-    func testMatchPostfixMemberArgumentNames() {
+    @Test
+    func matchPostfixMemberArgumentNames() {
         let sut = Expression.matcher(
             ValueMatcher<IdentifierExpression>()
                 .dot("b", argumentNames: ValueMatcher.equals(to: [.init(identifier: "c"), .init(identifier: "_")]))
         ).anyExpression()
 
         // a.b(c:_:)
-        XCTAssert(
+        #expect(
             sut.matches(
                 Expression.identifier("a").dot("b", argumentNames: ["c", "_"])
             )
         )
         // a.b(c:_:d:)
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").dot("b", argumentNames: ["c", "_", "d"])
             )
         )
         // a.b
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").dot("b")
             )
         )
         // a.c(c:_:)
-        XCTAssertFalse(
-            sut.matches(
+        #expect(
+            !sut.matches(
                 Expression.identifier("a").dot("c", argumentNames: ["c", "_"])
             )
         )
     }
 
-    func testMatchFunctionArgumentIsLabeled() {
+    @Test
+    func matchFunctionArgumentIsLabeled() {
         let sut = ValueMatcher<FunctionCallArgument>.isLabeled(as: "label")
 
-        XCTAssert(sut.matches(FunctionCallArgument(label: "label", expression: .identifier("a"))))
-        XCTAssertFalse(sut.matches(FunctionCallArgument(label: nil, expression: .identifier("a"))))
+        #expect(sut.matches(FunctionCallArgument(label: "label", expression: .identifier("a"))))
+        #expect(!sut.matches(FunctionCallArgument(label: nil, expression: .identifier("a"))))
     }
 
-    func testMatchFunctionArgumentIsNotLabeled() {
+    @Test
+    func matchFunctionArgumentIsNotLabeled() {
         let sut = ValueMatcher<FunctionCallArgument>.isNotLabeled
 
-        XCTAssertFalse(sut.matches(FunctionCallArgument(label: "", expression: .identifier("a"))))
-        XCTAssertFalse(sut.matches(FunctionCallArgument(label: "label", expression: .identifier("a"))))
-        XCTAssert(sut.matches(FunctionCallArgument(label: nil, expression: .identifier("a"))))
+        #expect(!sut.matches(FunctionCallArgument(label: "", expression: .identifier("a"))))
+        #expect(!sut.matches(FunctionCallArgument(label: "label", expression: .identifier("a"))))
+        #expect(sut.matches(FunctionCallArgument(label: nil, expression: .identifier("a"))))
     }
 
-    func testMatchNilCheck() {
+    @Test
+    func matchNilCheck() {
         let exp = Expression.identifier("ident")
         let sut = ValueMatcher<SwiftAST.Expression>.nilCheck(against: exp)
 
-        XCTAssert(sut.matches(exp.binary(op: .unequals, rhs: .constant(.nil))))
-        XCTAssert(sut.matches(Expression.constant(.nil).binary(op: .unequals, rhs: exp)))
-        XCTAssert(sut.matches(exp))
-        XCTAssertFalse(sut.matches(exp.binary(op: .equals, rhs: .constant(.nil))))
+        #expect(sut.matches(exp.binary(op: .unequals, rhs: .constant(.nil))))
+        #expect(sut.matches(Expression.constant(.nil).binary(op: .unequals, rhs: exp)))
+        #expect(sut.matches(exp))
+        #expect(!sut.matches(exp.binary(op: .equals, rhs: .constant(.nil))))
     }
 
-    func testMatchNilCompare() {
+    @Test
+    func matchNilCompare() {
         let exp = Expression.identifier("ident")
         let sut = ValueMatcher<SwiftAST.Expression>.nilCompare(against: exp)
 
-        XCTAssert(sut.matches(exp.binary(op: .equals, rhs: .constant(.nil))))
-        XCTAssert(sut.matches(Expression.constant(.nil).binary(op: .equals, rhs: exp)))
-        XCTAssert(sut.matches(Expression.unary(op: .negate, exp)))
-        XCTAssertFalse(sut.matches(exp.binary(op: .unequals, rhs: .constant(.nil))))
+        #expect(sut.matches(exp.binary(op: .equals, rhs: .constant(.nil))))
+        #expect(sut.matches(Expression.constant(.nil).binary(op: .equals, rhs: exp)))
+        #expect(sut.matches(Expression.unary(op: .negate, exp)))
+        #expect(!sut.matches(exp.binary(op: .unequals, rhs: .constant(.nil))))
     }
 }

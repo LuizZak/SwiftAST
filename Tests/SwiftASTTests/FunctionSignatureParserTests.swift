@@ -1,30 +1,34 @@
 import MiniLexer
 import SwiftAST
-import XCTest
+import Testing
 
-class FunctionSignatureParserTests: XCTestCase {
-    func testParseEmptyParameters() {
+struct FunctionSignatureParserTests {
+    @Test
+    func parseEmptyParameters() {
         assert(
             string: "()",
             parseInto: []
         )
     }
 
-    func testParseSingleParameter() {
+    @Test
+    func parseSingleParameter() {
         assert(
             string: "(arg0: Int)",
             parseInto: [ParameterSignature(name: "arg0", type: .int)]
         )
     }
 
-    func testParseSingleParameterWithLabel() {
+    @Test
+    func parseSingleParameterWithLabel() {
         assert(
             string: "(_ arg0: Int)",
             parseInto: [ParameterSignature(label: nil, name: "arg0", type: .int)]
         )
     }
 
-    func testParseTwoParameters() {
+    @Test
+    func parseTwoParameters() {
         assert(
             string: "(_ arg0: Int, arg1: String)",
             parseInto: [
@@ -34,7 +38,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseParameterInout() {
+    @Test
+    func parseParameterInout() {
         assert(
             string: "(_ arg0: inout Int)",
             parseInto: [
@@ -43,7 +48,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseParameterAttributes() {
+    @Test
+    func parseParameterAttributes() {
         assert(
             string: "(_ arg0: @escaping () -> Void)",
             parseInto: [
@@ -87,7 +93,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseParameterAttributesBlockCallingConvention() {
+    @Test
+    func parseParameterAttributesBlockCallingConvention() {
         assert(
             string: "(_ arg0: @convention(c) () -> Void)",
             parseInto: [
@@ -128,7 +135,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseParameterAttributesAndInout() {
+    @Test
+    func parseParameterAttributesAndInout() {
         assert(
             string: "(_ arg0: @escaping inout () -> Void)",
             parseInto: [
@@ -144,7 +152,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseEmptyFunctionSignature() {
+    @Test
+    func parseEmptyFunctionSignature() {
         assert(
             string: "function()",
             parseInto: FunctionSignature(
@@ -156,7 +165,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testFunctionSignatureWithReturn() {
+    @Test
+    func functionSignatureWithReturn() {
         assert(
             string: "function() -> Int",
             parseInto: FunctionSignature(
@@ -168,7 +178,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testFunctionSignatureWithParameters() {
+    @Test
+    func functionSignatureWithParameters() {
         assert(
             string: "function(_ int: Int)",
             parseInto: FunctionSignature(
@@ -193,7 +204,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testFunctionSignatureWithThrows() {
+    @Test
+    func functionSignatureWithThrows() {
         assert(
             string: "function() throws",
             parseInto: FunctionSignature(
@@ -214,7 +226,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testFunctionSignatureWithRethrows() {
+    @Test
+    func functionSignatureWithRethrows() {
         assert(
             string: "function() rethrows",
             parseInto: FunctionSignature(
@@ -235,7 +248,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testMutatingFunction() {
+    @Test
+    func mutatingFunction() {
         assert(
             string: "mutating function()",
             parseInto: FunctionSignature(
@@ -248,7 +262,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseDefaultValueDefault() {
+    @Test
+    func parseDefaultValueDefault() {
         assert(
             string: "function(a: Int = default)",
             parseInto: FunctionSignature(
@@ -262,7 +277,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseDefaultValueSquareBrackets() {
+    @Test
+    func parseDefaultValueSquareBrackets() {
         assert(
             string: "function(a: Options = [])",
             parseInto: FunctionSignature(
@@ -276,7 +292,8 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseFullSignature() {
+    @Test
+    func parseFullSignature() {
         assert(
             string:
                 "dateByAddingUnit(_ component: Calendar.Component, value: Int, toDate date: Date, options: NSCalendarOptions) -> Date?",
@@ -299,77 +316,77 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testExtraneousInputError() {
+    @Test
+    func extraneousInputError() {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "())")
-            XCTFail("Expected to throw error")
+            Issue.record("Expected to throw error")
         }
         catch {
-            XCTAssertEqual("\(error)", "Error: Extraneous input ')'")
+            #expect("\(error)" == "Error: Extraneous input ')'")
         }
 
         do {
             _ = try FunctionSignatureParser.parseSignature(from: "func())")
-            XCTFail("Expected to throw error")
+            Issue.record("Expected to throw error")
         }
         catch {
-            XCTAssertEqual("\(error)", "Error: Extraneous input ')'")
+            #expect("\(error)" == "Error: Extraneous input ')'")
         }
     }
 
-    func testExpectedArgumentNameError() {
+    @Test
+    func expectedArgumentNameError() {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "(_: Int)")
-            XCTFail("Expected to throw error")
+            Issue.record("Expected to throw error")
         }
         catch {
-            XCTAssertEqual("\(error)", "Error: Expected argument name after '_'")
+            #expect("\(error)" == "Error: Expected argument name after '_'")
         }
     }
 
-    func testExpectedArgumentAfterComma() {
+    @Test
+    func expectedArgumentAfterComma() {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "(arg0: Int, )")
-            XCTFail("Expected to throw error")
+            Issue.record("Expected to throw error")
         }
         catch {
-            XCTAssertEqual("\(error)", "Error: Expected argument after ','")
+            #expect("\(error)" == "Error: Expected argument after ','")
         }
     }
 
-    func testUnexpectedCharacterInArgumentList() {
+    @Test
+    func unexpectedCharacterInArgumentList() {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "(=)")
-            XCTFail("Expected to throw error")
+            Issue.record("Expected to throw error")
         }
         catch let lexError as LexerError {
-            XCTAssertEqual(
-                lexError.description(withOffsetsIn: "(=)"),
-                "Error at line 1 column 2: Expected token ')' but found '='"
-            )
+            #expect(lexError.description(withOffsetsIn: "(=)") == "Error at line 1 column 2: Expected token ')' but found '='")
         }
         catch {
-            XCTFail("Wrong error type \(type(of: error))")
+            Issue.record("Wrong error type \(type(of: error))")
         }
     }
 
-    func testInvalidDefaultArgument() {
+    @Test
+    func invalidDefaultArgument() {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "(a: Int = a)")
-            XCTFail("Expected to throw error")
+            Issue.record("Expected to throw error")
         }
         catch let lexError as LexerError {
-            XCTAssertEqual(
-                lexError.description(withOffsetsIn: "(a: Int = a)"),
-                "Error at line 1 column 10: Default values for arguments must either be 'default' or '[]', found 'a'"
-            )
+            #expect(lexError.description(withOffsetsIn: "(a: Int = a)") == "Error at line 1 column 10: Default values for arguments must either be 'default' or '[]', found 'a'")
         }
         catch {
-            XCTFail("Wrong error type \(type(of: error))")
+            Issue.record("Wrong error type \(type(of: error))")
         }
     }
 
-    func testSubscriptSignature() {
+    @Test
+    func subscriptSignature() {
         assert(
             string: "subscript(_ int: Int) -> Double",
             parseInto: SubscriptSignature(
@@ -384,77 +401,71 @@ class FunctionSignatureParserTests: XCTestCase {
 }
 
 extension FunctionSignatureParserTests {
-    func assert(string: String, parseInto expected: [ParameterSignature], line: UInt = #line) {
+    func assert(string: String, parseInto expected: [ParameterSignature], sourceLocation: SourceLocation = #_sourceLocation) {
         do {
             let parsed = try FunctionSignatureParser.parseParameters(from: string)
 
             if parsed != expected {
-                XCTFail(
+                Issue.record(
                     """
                     Expected to parse '\(string)' into parameter signature \
                     \(TypeFormatter.asString(parameters: expected)) but received \
                     \(TypeFormatter.asString(parameters: parsed))
                     """,
-                    file: #filePath,
-                    line: line
+                    sourceLocation: sourceLocation
                 )
             }
         }
         catch {
-            XCTFail(
+            Issue.record(
                 "Error parsing signature: \(error)",
-                file: #filePath,
-                line: line
+                sourceLocation: sourceLocation
             )
         }
     }
 
-    func assert(string: String, parseInto expected: FunctionSignature, line: UInt = #line) {
+    func assert(string: String, parseInto expected: FunctionSignature, sourceLocation: SourceLocation = #_sourceLocation) {
         do {
             let parsed = try FunctionSignatureParser.parseSignature(from: string)
 
             if parsed != expected {
-                XCTFail(
+                Issue.record(
                     """
                     Expected to parse '\(string)' into function signature \
                     \(TypeFormatter.asString(signature: expected)) but received \
                     \(TypeFormatter.asString(signature: parsed))
                     """,
-                    file: #filePath,
-                    line: line
+                    sourceLocation: sourceLocation
                 )
             }
         }
         catch {
-            XCTFail(
+            Issue.record(
                 "Error parsing signature: \(error)",
-                file: #filePath,
-                line: line
+                sourceLocation: sourceLocation
             )
         }
     }
 
-    func assert(string: String, parseInto expected: SubscriptSignature, line: UInt = #line) {
+    func assert(string: String, parseInto expected: SubscriptSignature, sourceLocation: SourceLocation = #_sourceLocation) {
         do {
             let parsed = try FunctionSignatureParser.parseSubscriptSignature(from: string)
 
             if parsed != expected {
-                XCTFail(
+                Issue.record(
                     """
                     Expected to parse '\(string)' into function signature \
                     \(TypeFormatter.asString(signature: expected)) but received \
                     \(TypeFormatter.asString(signature: parsed))
                     """,
-                    file: #filePath,
-                    line: line
+                    sourceLocation: sourceLocation
                 )
             }
         }
         catch {
-            XCTFail(
+            Issue.record(
                 "Error parsing signature: \(error)",
-                file: #filePath,
-                line: line
+                sourceLocation: sourceLocation
             )
         }
     }

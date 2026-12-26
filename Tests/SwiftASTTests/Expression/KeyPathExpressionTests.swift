@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import SwiftAST
 
-class KeyPathExpressionTests: XCTestCase {
-    func testDescription() {
+struct KeyPathExpressionTests {
+    @Test
+    func description() {
         assertDescription(
             "\\Int.self",
             .init(baseType: SwiftType.int, keyPathComponents: .base(.identifier("self", nil)))
@@ -31,7 +32,7 @@ class KeyPathExpressionTests: XCTestCase {
     }
 
     // MARK: - Test utils
-    func assertDescription(_ expected: String, _ exp: KeyPathExpression, line: UInt = #line) {
-        XCTAssertEqual(expected, exp.description, line: line)
+    func assertDescription(_ expected: String, _ exp: KeyPathExpression, sourceLocation: SourceLocation = #_sourceLocation) {
+        #expect(expected == exp.description, sourceLocation: sourceLocation)
     }
 }
