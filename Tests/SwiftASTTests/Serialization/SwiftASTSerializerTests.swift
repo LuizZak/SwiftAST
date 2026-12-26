@@ -1,9 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class SwiftASTSerializerTests: XCTestCase {
-
-    func testEncodeDecodeRoundtrip() throws {
+    func testEncodeDecodeRoundtrip() async throws {
         let stmt: CompoundStatement = [
             .expression(
                 .identifier("self")
@@ -151,7 +151,7 @@ class SwiftASTSerializerTests: XCTestCase {
         */
     }
 
-    public func testEncodeExpressionType() throws {
+    public func testEncodeExpressionType() async throws {
         let exp = Expression.identifier("a").typed(.int)
 
         let encoded =
@@ -188,7 +188,7 @@ class SwiftASTSerializerTests: XCTestCase {
         XCTAssertEqual(decodedWithType.resolvedType, exp.resolvedType)
     }
 
-    public func testEncodeExpressionTypeOnEncodeStatements() throws {
+    public func testEncodeExpressionTypeOnEncodeStatements() async throws {
         let stmt = Statement.expression(.identifier("a").typed(.int))
 
         let encoded =

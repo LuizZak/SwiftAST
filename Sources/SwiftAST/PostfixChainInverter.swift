@@ -1,5 +1,6 @@
 /// Acts as a facilitator when analyzing a postfix expression in a left-to-right
 /// fashion.
+@SyntaxNodeActor
 public final class PostfixChainInverter {
     private var expression: PostfixExpression
 
@@ -50,7 +51,8 @@ public final class PostfixChainInverter {
         return inverter.invert()
     }
 
-    public enum Postfix: Equatable {
+    @SyntaxNodeActor
+    public enum Postfix: @SyntaxNodeActor Equatable {
         case root(Expression)
         case member(String, original: MemberPostfix, PostfixExpression)
         case `subscript`([FunctionCallArgument], original: SubscriptPostfix, PostfixExpression)

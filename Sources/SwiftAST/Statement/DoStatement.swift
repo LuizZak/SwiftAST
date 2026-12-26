@@ -136,7 +136,7 @@ public extension Statement {
 // TODO: Support multiple patterns
 
 /// A catch block for a `DoStatement`
-public class CatchBlock: SyntaxNode, Codable, Equatable, Hashable {
+public class CatchBlock: SyntaxNode, @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
     /// An optional pattern to match against caught errors.
     public var pattern: Pattern?
 

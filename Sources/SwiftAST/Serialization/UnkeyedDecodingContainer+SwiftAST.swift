@@ -1,5 +1,5 @@
+@SyntaxNodeActor
 public extension UnkeyedDecodingContainer {
-
     mutating func decodeStatement<S: Statement>(_ type: S.Type = S.self) throws -> S {
         let container = try self.decode(SwiftASTSerializer.StatementContainer.self)
 
@@ -23,8 +23,8 @@ public extension UnkeyedDecodingContainer {
     }
 }
 
+@SyntaxNodeActor
 public extension UnkeyedDecodingContainer {
-
     mutating func decodeExpression<E: Expression>(_ type: E.Type = E.self) throws -> E {
         let container = try self.decode(SwiftASTSerializer.ExpressionContainer.self)
 

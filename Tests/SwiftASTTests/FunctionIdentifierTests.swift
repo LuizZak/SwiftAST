@@ -1,9 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class FunctionIdentifierTests: XCTestCase {
-
-    func testIdentifierDescription() {
+    func testIdentifierDescription() async {
         XCTAssertEqual(
             FunctionIdentifier(name: "function", argumentLabels: []).description,
             "function()"
@@ -21,5 +21,4 @@ class FunctionIdentifierTests: XCTestCase {
             "function(a:_:b:)"
         )
     }
-
 }

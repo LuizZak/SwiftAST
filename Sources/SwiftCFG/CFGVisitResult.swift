@@ -25,6 +25,7 @@ public struct CFGVisitResult {
     }
 
     /// Initializes an empty CFG visit result.
+    @SyntaxNodeActor
     init(debugLabel: String? = nil) {
         graph = ControlFlowGraph(
             entry: ControlFlowGraphEntryNode(node: MarkerSyntaxNode()),
@@ -37,11 +38,13 @@ public struct CFGVisitResult {
     }
 
     /// Initializes a graph from a syntax node, `entry -> syntaxNode -> exit`.
+    @SyntaxNodeActor
     init(forSyntaxNode syntaxNode: SyntaxNode, id: Int) {
         self.init(forNode: ControlFlowGraphNode(node: syntaxNode, id: id))
     }
 
     /// Initializes a graph from a graph node, `entry -> node -> exit`.
+    @SyntaxNodeActor
     init(forNode node: ControlFlowGraphNode) {
         self.init()
 
@@ -52,6 +55,7 @@ public struct CFGVisitResult {
     /// which branches off from the main exit, which remains unconnected.
     ///
     /// `entry -> syntaxNode -> jump X-> exit`.
+    @SyntaxNodeActor
     init(
         forUnresolvedJumpSyntaxNode syntaxNode: SyntaxNode,
         kind: UnresolvedJump.Kind,
@@ -85,6 +89,7 @@ public struct CFGVisitResult {
     /// connection to the exit.
     ///
     /// `entry -> jump X-> exit`.
+    @SyntaxNodeActor
     init(
         forUnresolvedJump kind: UnresolvedJump.Kind,
         id: Int,
@@ -116,6 +121,7 @@ public struct CFGVisitResult {
     /// entry -> syntaxNode --> exit
     ///                     \-> jump
     /// ```
+    @SyntaxNodeActor
     init(
         withBranchingSyntaxNode syntaxNode: SyntaxNode,
         toUnresolvedJump kind: UnresolvedJump.Kind,
@@ -151,6 +157,7 @@ public struct CFGVisitResult {
     /// entry --> exit
     ///       \-> jump
     /// ```
+    @SyntaxNodeActor
     init(
         branchingToUnresolvedJump kind: UnresolvedJump.Kind,
         id: Int,
@@ -226,6 +233,7 @@ public struct CFGVisitResult {
     ///
     /// If `conditional` is `true`, a branch between this graph's current exit
     /// node and the exit node of the resulting graph is left.
+    @SyntaxNodeActor
     func thenLoop(
         backTo node: ControlFlowGraphNode,
         conditionally conditional: Bool,
@@ -328,6 +336,7 @@ public struct CFGVisitResult {
     ///
     /// The subgraphs are provided on-demand by a closure which gets executed
     /// for each jump node that requires an independent defer structure.
+    @SyntaxNodeActor
     func appendingLazyDefersToJumps(_ closure: () -> [CFGVisitResult]) -> Self {
         var copy = self.copy()
 
@@ -694,6 +703,7 @@ private func _expandAndRemove(node: ControlFlowGraphNode, in graph: ControlFlowG
 }
 
 internal extension CFGVisitResult {
+    @SyntaxNodeActor
     func debugPrint() {
         let viz = self.graph.asGraphviz()
         print(viz.generateFile())

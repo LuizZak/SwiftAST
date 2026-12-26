@@ -2,36 +2,35 @@ import SwiftAST
 import XCTest
 
 class ValueMatcher_MatchersTests: XCTestCase {
-
-    func testNot() {
+    func testNot() async {
         let rule = not(equals(1))
 
         XCTAssert(rule.evaluate(0))
         XCTAssertFalse(rule.evaluate(1))
     }
 
-    func testNotOnMatcher() {
+    func testNotOnMatcher() async {
         let rule = not(ValueMatcher().match(equals(1)))
 
         XCTAssert(rule.matches(0))
         XCTAssertFalse(rule.matches(1))
     }
 
-    func testNotOperator() {
+    func testNotOperator() async {
         let rule = !ValueMatcher().match(equals(1))
 
         XCTAssert(rule.matches(0))
         XCTAssertFalse(rule.matches(1))
     }
 
-    func testNotOperatorOnMatchRule() {
+    func testNotOperatorOnMatchRule() async {
         let rule = !MatchRule<Int>.equals(1)
 
         XCTAssert(rule.evaluate(0))
         XCTAssertFalse(rule.evaluate(1))
     }
 
-    func testEquals() {
+    func testEquals() async {
         switch equals(1) {
         case .equals(1):
             // Success!
@@ -41,27 +40,27 @@ class ValueMatcher_MatchersTests: XCTestCase {
         }
     }
 
-    func testEqualsExecute() {
+    func testEqualsExecute() async {
         let sut = ValueMatcher().match(equals(1))
 
         XCTAssert(sut.matches(1))
         XCTAssertFalse(sut.matches(2))
     }
 
-    func testEqualsWithNonNilOptional() {
+    func testEqualsWithNonNilOptional() async {
         let sut = ValueMatcher<Int>().match(equals(1 as Int?))
 
         XCTAssert(sut.matches(1))
         XCTAssertFalse(sut.matches(2))
     }
 
-    func testEqualsNil() {
+    func testEqualsNil() async {
         let sut = ValueMatcher<Int>().match(equals(nil))
 
         XCTAssertFalse(sut.matches(0))
     }
 
-    func testLazyEquals() {
+    func testLazyEquals() async {
         switch lazyEquals(1) {
         case .lazyEquals:
             // Success!
@@ -71,27 +70,27 @@ class ValueMatcher_MatchersTests: XCTestCase {
         }
     }
 
-    func testLazyEqualsExecute() {
+    func testLazyEqualsExecute() async {
         let sut = ValueMatcher().match(lazyEquals(1))
 
         XCTAssert(sut.matches(1))
         XCTAssertFalse(sut.matches(2))
     }
 
-    func testLazyEqualsWithNonNilOptional() {
+    func testLazyEqualsWithNonNilOptional() async {
         let sut = ValueMatcher<Int>().match(lazyEquals(1 as Int?))
 
         XCTAssert(sut.matches(1))
         XCTAssertFalse(sut.matches(2))
     }
 
-    func testLazyEqualsNil() {
+    func testLazyEqualsNil() async {
         let sut = ValueMatcher<Int>().match(lazyEquals(nil))
 
         XCTAssertFalse(sut.matches(0))
     }
 
-    func testLazyEqualsOnlyExecutesWhenMatching() {
+    func testLazyEqualsOnlyExecutesWhenMatching() async {
         var didGet = false
         var value: Int {
             didGet = true
@@ -105,7 +104,7 @@ class ValueMatcher_MatchersTests: XCTestCase {
         XCTAssert(didGet)
     }
 
-    func testLazyEqualsDoesNotExecuteWhenPreviousMatchingFails() {
+    func testLazyEqualsDoesNotExecuteWhenPreviousMatchingFails() async {
         var didGet = false
         var value: Int {
             didGet = true
@@ -119,14 +118,14 @@ class ValueMatcher_MatchersTests: XCTestCase {
         XCTAssertFalse(didGet)
     }
 
-    func testIsNil() {
+    func testIsNil() async {
         let sut = ValueMatcher<Int?>().match(if: isNil())
 
         XCTAssert(sut.matches(nil))
         XCTAssertFalse(sut.matches(0))
     }
 
-    func testHasCount() {
+    func testHasCount() async {
         let sut = ValueMatcher<[Int]>().match(if: hasCount(2))
 
         XCTAssert(sut.matches([1, 2]))
@@ -135,21 +134,21 @@ class ValueMatcher_MatchersTests: XCTestCase {
         XCTAssertFalse(sut.matches([1, 2, 3]))
     }
 
-    func testEquateValueMatcherToBooleanTrue() {
+    func testEquateValueMatcherToBooleanTrue() async {
         let sut = ValueMatcher<Int>().match(1) == true
 
         XCTAssert(sut.matches(1))
         XCTAssertFalse(sut.matches(2))
     }
 
-    func testEquateValueMatcherToBooleanFalse() {
+    func testEquateValueMatcherToBooleanFalse() async {
         let sut = ValueMatcher<Int>().match(1) == false
 
         XCTAssertFalse(sut.matches(1))
         XCTAssert(sut.matches(2))
     }
 
-    func testCollectionHasCount() {
+    func testCollectionHasCount() async {
         let sut = ValueMatcher<[Int]>().hasCount(2)
 
         XCTAssertFalse(sut.matches([1]))
@@ -157,7 +156,7 @@ class ValueMatcher_MatchersTests: XCTestCase {
         XCTAssertFalse(sut.matches([1, 2, 3]))
     }
 
-    func testCollectionAtIndexRule() {
+    func testCollectionAtIndexRule() async {
         let sut =
             ValueMatcher<[Int]>()
             .atIndex(1, rule: .differentThan(1))
@@ -167,7 +166,7 @@ class ValueMatcher_MatchersTests: XCTestCase {
         XCTAssertFalse(sut.matches([0]))
     }
 
-    func testCollectionAtIndexEquals() {
+    func testCollectionAtIndexEquals() async {
         let sut =
             ValueMatcher<[Int]>()
             .atIndex(1, equals: 1)
@@ -177,7 +176,7 @@ class ValueMatcher_MatchersTests: XCTestCase {
         XCTAssertFalse(sut.matches([0, 2]))
     }
 
-    func testCollectionAtIndexMatcher() {
+    func testCollectionAtIndexMatcher() async {
         let sut =
             ValueMatcher<[Int]>()
             .atIndex(1, matcher: ValueMatcher<Int>().match(if: .equals(1)))

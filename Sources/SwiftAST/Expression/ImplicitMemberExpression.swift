@@ -1,5 +1,5 @@
 /// `.<identifier>`
-public class ImplicitMemberExpression: Expression, ExpressibleByStringLiteral, ExpressionKindType {
+public class ImplicitMemberExpression: Expression, @SyntaxNodeActor ExpressibleByStringLiteral, ExpressionKindType {
     public var expressionKind: ExpressionKind {
         .implicitMember(self)
     }

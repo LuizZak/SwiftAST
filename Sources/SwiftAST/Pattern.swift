@@ -1,5 +1,5 @@
 /// A pattern for pattern-matching
-public enum Pattern: Codable, Equatable, Hashable, ExpressionComponent {
+public enum Pattern: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor ExpressionComponent {
     /// An identifier pattern
     case identifier(String, TypeAnnotation? = nil)
 
@@ -298,7 +298,7 @@ public enum Pattern: Codable, Equatable, Hashable, ExpressionComponent {
     }
 }
 
-extension Pattern: CustomStringConvertible {
+extension Pattern: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         switch self.simplified {
         case .tuple(let tups, let type):

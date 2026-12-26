@@ -1,5 +1,5 @@
+@SyntaxNodeActor
 public extension UnkeyedEncodingContainer {
-
     mutating func encodeStatement(_ stmt: Statement) throws {
         let container = try SwiftASTSerializer.StatementContainer(statement: stmt)
 
@@ -17,8 +17,8 @@ public extension UnkeyedEncodingContainer {
     }
 }
 
+@SyntaxNodeActor
 public extension UnkeyedEncodingContainer {
-
     mutating func encodeExpression(_ exp: Expression) throws {
         let container = try SwiftASTSerializer.ExpressionContainer(expression: exp)
 

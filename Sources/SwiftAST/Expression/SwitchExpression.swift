@@ -233,7 +233,7 @@ public extension Statement {
     }
 }
 
-public class SwitchCase: SyntaxNode, Codable, Equatable, Hashable {
+public class SwitchCase: SyntaxNode, @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
     /// Case patterns for this switch case.
     public var casePatterns: [CasePattern] {
         didSet {
@@ -318,7 +318,8 @@ public class SwitchCase: SyntaxNode, Codable, Equatable, Hashable {
     }
 
     /// A switch-case's pattern entry.
-    public struct CasePattern: Codable, Equatable, Hashable {
+    @SyntaxNodeActor
+    public struct CasePattern: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
         /// The pattern for the case.
         public let pattern: Pattern
 
@@ -382,7 +383,7 @@ public class SwitchCase: SyntaxNode, Codable, Equatable, Hashable {
     }
 }
 
-public class SwitchDefaultCase: SyntaxNode, Codable, Equatable, Hashable {
+public class SwitchDefaultCase: SyntaxNode, @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
     /// Statements for the switch case
     public var statements: [Statement] {
         body.statements
@@ -439,7 +440,7 @@ public class SwitchDefaultCase: SyntaxNode, Codable, Equatable, Hashable {
     }
 }
 
-extension SwitchCase.CasePattern: CustomStringConvertible {
+extension SwitchCase.CasePattern: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         if let whereClause {
             return "\(pattern) where \(whereClause)"

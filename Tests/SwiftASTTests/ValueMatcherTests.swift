@@ -1,9 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class ValueMatcherTests: XCTestCase {
-
-    func testMatchKeypath() {
+    func testMatchKeypath() async {
         let sut =
             ValueMatcher<TestNodeWithField>()
             .keyPath(\.field, equals: 0)
@@ -13,7 +13,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssert(testNode.didGetField)
     }
 
-    func testMatchKeypathFalse() {
+    func testMatchKeypathFalse() async {
         let sut =
             ValueMatcher<TestNodeWithField>()
             .keyPath(\.field, equals: 0)
@@ -22,7 +22,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssertFalse(sut.matches(testNode))
     }
 
-    func testMatchKeypathInvokesGetter() {
+    func testMatchKeypathInvokesGetter() async {
         let sut =
             ValueMatcher<TestNodeWithField>()
             .keyPath(\.field, equals: 0)
@@ -32,7 +32,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssert(testNode.didGetField)
     }
 
-    func testMatchWithMatcher() {
+    func testMatchWithMatcher() async {
         let sut =
             ValueMatcher<TestNodeWithField>()
             .keyPath(\.field, ValueMatcher<Int>().match(.equals(1)))
@@ -41,7 +41,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssertFalse(sut.matches(TestNodeWithField(field: 0)))
     }
 
-    func testMatcherWithTwoKeypaths() {
+    func testMatcherWithTwoKeypaths() async {
         let sut = ValueMatcher<TestNode>()
             .keyPath(\.intField, equals: 1)
             .keyPath(\.stringField, equals: "abc")
@@ -52,7 +52,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssertFalse(sut.matches(TestNode(intField: 0, stringField: "abc")))
     }
 
-    func testMatchAST() {
+    func testMatchAST() async {
         let sut = ValueMatcher<SwiftAST.Expression>()
             .keyPath(\.asBinary?.lhs.asConstant?.constant, equals: .int(0, .decimal))
 
@@ -60,29 +60,29 @@ class ValueMatcherTests: XCTestCase {
         XCTAssertFalse(sut.matches(Expression.constant(1).binary(op: .add, rhs: .constant(0))))
     }
 
-    func testMatchSelf() {
+    func testMatchSelf() async {
         let sut = ValueMatcher<Int>().match(.equals(0))
 
         XCTAssert(sut.matches(0))
         XCTAssertFalse(sut.matches(1))
     }
 
-    func testMatchRuleEquals() {
+    func testMatchRuleEquals() async {
         XCTAssert(MatchRule<Int>.equals(1).evaluate(1))
         XCTAssertFalse(MatchRule<Int>.equals(1).evaluate(2))
     }
 
-    func testMatchRuleDifferentThan() {
+    func testMatchRuleDifferentThan() async {
         XCTAssertFalse(MatchRule<Int>.differentThan(1).evaluate(1))
         XCTAssert(MatchRule<Int>.differentThan(1).evaluate(2))
     }
 
-    func testMatchRuleClosure() {
+    func testMatchRuleClosure() async {
         XCTAssert(MatchRule<Int>.closure({ _ in true }).evaluate(1))
         XCTAssertFalse(MatchRule<Int>.closure({ _ in false }).evaluate(1))
     }
 
-    func testMatchRuleType() {
+    func testMatchRuleType() async {
         XCTAssert(
             MatchRule<SwiftAST.Expression>.isType(ConstantExpression.self).evaluate(
                 ConstantExpression(integerLiteral: 0)
@@ -95,27 +95,27 @@ class ValueMatcherTests: XCTestCase {
         )
     }
 
-    func testMatchRuleAny() {
+    func testMatchRuleAny() async {
         XCTAssert(MatchRule<String>.any.evaluate("a"))
         XCTAssert(MatchRule<String>.any.evaluate("b"))
     }
 
-    func testMatchRuleNone() {
+    func testMatchRuleNone() async {
         XCTAssertFalse(MatchRule<String>.none.evaluate("a"))
         XCTAssertFalse(MatchRule<String>.none.evaluate("b"))
     }
 
-    func testMatchRuleAll() {
+    func testMatchRuleAll() async {
         XCTAssert(MatchRule<String>.all(["a", .any]).evaluate("a"))
         XCTAssertFalse(MatchRule<String>.all(["a", .none]).evaluate("a"))
     }
 
-    func testMatchRuleAnyOf() {
+    func testMatchRuleAnyOf() async {
         XCTAssert(MatchRule<String>.anyOf([.none, "a"]).evaluate("a"))
         XCTAssertFalse(MatchRule<String>.anyOf([.none]).evaluate("a"))
     }
 
-    func testMatchRuleAllOperator() {
+    func testMatchRuleAllOperator() async {
         let rule: MatchRule<String> = "a" && ("b" && "c")
 
         switch rule {
@@ -134,7 +134,7 @@ class ValueMatcherTests: XCTestCase {
         XCTFail("Expected && to compose into MatchRule.all")
     }
 
-    func testMatchRuleAnyOfOperator() {
+    func testMatchRuleAnyOfOperator() async {
         let rule: MatchRule<String> = "a" || ("b" || "c")
 
         switch rule {
@@ -153,7 +153,7 @@ class ValueMatcherTests: XCTestCase {
         XCTFail("Expected && to compose into MatchRule.anyOf")
     }
 
-    func testMatchRuleExtract() {
+    func testMatchRuleExtract() async {
         let extractor = ValueMatcherExtractor("")
 
         XCTAssert(MatchRule<String>.extract(.any, extractor).evaluate("abc"))
@@ -162,7 +162,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssertEqual(extractor.value, "abc")
     }
 
-    func testMatchRuleExtractOptional() {
+    func testMatchRuleExtractOptional() async {
         let instance1 = TestEquatable()
         let instance2 = TestEquatable()
 
@@ -177,7 +177,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssert(extractor.value !== instance2)
     }
 
-    func testMatchRuleExtractOperator() {
+    func testMatchRuleExtractOperator() async {
         let result = ValueMatcherExtractor("")
 
         let rule = MatchRule<String>.any ->> result
@@ -191,7 +191,7 @@ class ValueMatcherTests: XCTestCase {
         }
     }
 
-    func testMatchRuleExtractOptionalOperator() {
+    func testMatchRuleExtractOptionalOperator() async {
         let output = ValueMatcherExtractor<String?>()
 
         let rule = MatchRule<String>.any ->> output
@@ -207,7 +207,7 @@ class ValueMatcherTests: XCTestCase {
         }
     }
 
-    func testMatchRuleExtractOptionalToNonOptionalOperator() {
+    func testMatchRuleExtractOptionalToNonOptionalOperator() async {
         let output = ValueMatcherExtractor(TestEquatable())
 
         let rule = MatchRule<TestEquatable?>.any ->> output
@@ -223,7 +223,7 @@ class ValueMatcherTests: XCTestCase {
         }
     }
 
-    func testBindKeypath() {
+    func testBindKeypath() async {
         let test = TestNode(intField: 123, stringField: "")
         var output: Int = 0
 
@@ -235,7 +235,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssertEqual(output, 123)
     }
 
-    func testBindMatch() {
+    func testBindMatch() async {
         let output = ValueMatcherExtractor(0)
 
         let rule =
@@ -246,7 +246,7 @@ class ValueMatcherTests: XCTestCase {
         XCTAssertEqual(output.value, 123)
     }
 
-    func testCreateMatcherWithKeypath() {
+    func testCreateMatcherWithKeypath() async {
         let rule =
             ValueMatcher<TestNode>()
             .stringField
@@ -258,7 +258,6 @@ class ValueMatcherTests: XCTestCase {
 }
 
 private class TestNodeWithField: SyntaxNode {
-
     var didGetField = false
 
     var _field: Int
@@ -274,7 +273,6 @@ private class TestNodeWithField: SyntaxNode {
 }
 
 private class TestNode: SyntaxNode {
-
     var intField: Int
     var stringField: String
 
@@ -282,11 +280,9 @@ private class TestNode: SyntaxNode {
         self.intField = intField
         self.stringField = stringField
     }
-
 }
 
 private final class TestEquatable: Equatable {
-
     public static func == (lhs: TestEquatable, rhs: TestEquatable) -> Bool {
         return true
     }

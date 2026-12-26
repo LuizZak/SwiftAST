@@ -1,8 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class StatementTests: XCTestCase {
-    func testCreatingCompoundStatementWithLiteralProperlySetsParents() {
+    func testCreatingCompoundStatementWithLiteralProperlySetsParents() async {
         let brk = BreakStatement()
         let stmt: CompoundStatement = [
             brk
@@ -11,7 +12,7 @@ class StatementTests: XCTestCase {
         XCTAssert(brk.parent === stmt)
     }
 
-    func testIsLabelableStatementType() {
+    func testIsLabelableStatementType() async {
         XCTAssertFalse(Statement.break().isLabelableStatementType)
         XCTAssertFalse(Statement.continue().isLabelableStatementType)
         XCTAssertFalse(Statement.compound([]).isLabelableStatementType)

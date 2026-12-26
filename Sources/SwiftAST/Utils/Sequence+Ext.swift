@@ -1,11 +1,11 @@
 extension Sequence {
-    func asyncForEach<E>(_ closure: (Element) async throws(E) -> Void) async throws(E) {
+    func asyncForEach<E>(_ closure: @Sendable (Element) async throws(E) -> Void) async throws(E) {
         for element in self {
             try await closure(element)
         }
     }
 
-    func asyncMap<E, R>(_ transformer: (Element) async throws(E) -> R) async throws(E) -> [R] {
+    func asyncMap<E, R>(_ transformer: @Sendable (Element) async throws(E) -> R) async throws(E) -> [R] {
         var result: [R] = []
 
         for element in self {

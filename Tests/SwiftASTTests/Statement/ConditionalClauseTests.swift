@@ -2,8 +2,9 @@ import XCTest
 
 @testable import SwiftAST
 
+@SyntaxNodeActor
 class ConditionalClauseTests: XCTestCase {
-    func testParent() {
+    func testParent() async {
         let pattern = Pattern.expression(.identifier("b"))
         let exp = Expression.identifier("a")
         let clause = makeElement(pattern: pattern, expression: exp)
@@ -15,7 +16,7 @@ class ConditionalClauseTests: XCTestCase {
         XCTAssertIdentical(clause, exp.parent)
     }
 
-    func testCopy_copiesMetadata() {
+    func testCopy_copiesMetadata() async {
         let patternExp = Expression.identifier("b")
         let pattern = Pattern.expression(patternExp)
         let exp = Expression.identifier("a")
@@ -37,11 +38,12 @@ class ConditionalClauseTests: XCTestCase {
 }
 
 // MARK: - Test internals
-
+@SyntaxNodeActor
 private func makeSut(_ clauses: [ConditionalClauseElement]) -> ConditionalClauses {
     .init(clauses: clauses)
 }
 
+@SyntaxNodeActor
 private func makeElement(pattern: SwiftAST.Pattern? = nil, expression: SwiftAST.Expression) -> ConditionalClauseElement {
     .init(pattern: pattern, expression: expression)
 }

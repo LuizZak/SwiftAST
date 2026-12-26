@@ -1,4 +1,5 @@
 /// Base class for syntax nodes
+@SyntaxNodeActor
 open class SyntaxNode {
     /// Custom runtime metadata that can be associated with this node
     public var metadata: [String: Any] = [:]

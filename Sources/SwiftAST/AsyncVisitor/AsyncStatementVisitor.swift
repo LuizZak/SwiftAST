@@ -2,7 +2,8 @@
 ///
 /// Visitors visit nodes while performing operations on each node along the way,
 /// returning the resulting value after done traversing.
-public protocol AsyncStatementVisitor {
+@SyntaxNodeActor
+public protocol AsyncStatementVisitor: Sendable {
     associatedtype StmtResult
     associatedtype ConditionalClausesResult = StmtResult
     associatedtype ConditionalClauseElementResult = StmtResult

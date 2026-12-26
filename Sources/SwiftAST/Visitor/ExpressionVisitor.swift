@@ -2,6 +2,7 @@
 ///
 /// Visitors visit nodes while performing operations on each node along the way,
 /// returning the resulting value after done traversing.
+@SyntaxNodeActor
 public protocol ExpressionVisitor {
     associatedtype ExprResult
     associatedtype ElseBodyResult = ExprResult

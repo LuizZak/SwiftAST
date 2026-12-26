@@ -1,5 +1,5 @@
 /// A postfix operation of a PostfixExpression
-public class Postfix: ExpressionComponent, Codable, Equatable, Hashable, CustomStringConvertible {
+public class Postfix: ExpressionComponent, @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible {
     /// Owning postfix expression for this postfix operator
     public internal(set) weak var postfixExpression: PostfixExpression?
 

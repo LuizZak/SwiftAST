@@ -1,5 +1,6 @@
 /// Represents a Swift declaration attribute.
-public struct DeclarationAttribute: Equatable, Hashable, Codable {
+@SyntaxNodeActor
+public struct DeclarationAttribute: @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable {
     /// The name of the attribute, minus the leading `@` sign.
     public var name: String
 
@@ -13,7 +14,8 @@ public struct DeclarationAttribute: Equatable, Hashable, Codable {
     }
 
     /// An argument in a declaration attribute.
-    public struct Argument: Hashable, Codable, CustomStringConvertible {
+    @SyntaxNodeActor
+    public struct Argument: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable, @SyntaxNodeActor CustomStringConvertible {
         public var label: String?
         public var value: Value
 
@@ -36,7 +38,8 @@ public struct DeclarationAttribute: Equatable, Hashable, Codable {
 
         /// A value of a declaration attribute, either as an Expression syntax
         /// node or a raw sequence of tokens.
-        public enum Value: Hashable, Codable, CustomStringConvertible {
+        @SyntaxNodeActor
+        public enum Value: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable, @SyntaxNodeActor CustomStringConvertible {
             case expression(Expression)
             case rawTokens(String)
 
@@ -90,7 +93,7 @@ public struct DeclarationAttribute: Equatable, Hashable, Codable {
     }
 }
 
-extension DeclarationAttribute: CustomStringConvertible {
+extension DeclarationAttribute: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         if let arguments = arguments {
             return "@\(name)(\(arguments.map(\.description).joined(separator: ", ")))"
@@ -100,7 +103,7 @@ extension DeclarationAttribute: CustomStringConvertible {
     }
 }
 
-extension DeclarationAttribute: ExpressibleByStringLiteral {
+extension DeclarationAttribute: @SyntaxNodeActor ExpressibleByStringLiteral {
     /// Initializes an argument-less declaration attribute with a given string literal
     /// name.
     public init(stringLiteral value: StringLiteralType) {

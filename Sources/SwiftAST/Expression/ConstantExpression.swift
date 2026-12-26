@@ -1,5 +1,5 @@
 /// Constant expression, e.g. a string literal, float, or boolean value.
-public class ConstantExpression: Expression, ExpressibleByStringLiteral, ExpressibleByIntegerLiteral, ExpressibleByFloatLiteral, ExpressionKindType {
+public class ConstantExpression: Expression, @SyntaxNodeActor ExpressibleByStringLiteral, @SyntaxNodeActor ExpressibleByIntegerLiteral, @SyntaxNodeActor ExpressibleByFloatLiteral, ExpressionKindType {
     public var expressionKind: ExpressionKind {
         .constant(self)
     }

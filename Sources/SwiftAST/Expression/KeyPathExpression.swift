@@ -90,7 +90,7 @@ public class KeyPathExpression: Expression, ExpressionKindType {
         case keyPathComponents
     }
 
-    public indirect enum KeyPathComponents: Codable, Hashable, CustomStringConvertible, ExpressionComponent {
+    public indirect enum KeyPathComponents: @SyntaxNodeActor Codable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible, ExpressionComponent {
         case base(KeyPathComponent)
         case nested(KeyPathComponents, KeyPathComponent)
 
@@ -156,7 +156,7 @@ public class KeyPathExpression: Expression, ExpressionKindType {
         }
     }
 
-    public enum KeyPathComponent: Codable, Hashable, CustomStringConvertible, ExpressionComponent {
+    public enum KeyPathComponent: @SyntaxNodeActor Codable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible, ExpressionComponent {
         case identifier(String, KeyPathPostfixes? = nil)
         case postfixes(KeyPathPostfixes)
 
@@ -239,7 +239,7 @@ public class KeyPathExpression: Expression, ExpressionKindType {
         }
     }
 
-    public indirect enum KeyPathPostfixes: Codable, Hashable, CustomStringConvertible, ExpressionComponent {
+    public indirect enum KeyPathPostfixes: @SyntaxNodeActor Codable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible, ExpressionComponent {
         case base(KeyPathPostfix)
         case nested(KeyPathPostfixes, KeyPathPostfix)
 
@@ -305,7 +305,7 @@ public class KeyPathExpression: Expression, ExpressionKindType {
         }
     }
 
-    public enum KeyPathPostfix: Codable, Hashable, CustomStringConvertible, ExpressionComponent {
+    public enum KeyPathPostfix: @SyntaxNodeActor Codable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible, ExpressionComponent {
         case forceUnwrap
         case safeUnwrap
         case `subscript`([FunctionCallArgument])

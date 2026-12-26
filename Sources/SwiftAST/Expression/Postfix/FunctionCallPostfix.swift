@@ -130,7 +130,8 @@ public extension PostfixExpression {
 }
 
 /// A function argument kind from a function call expression
-public struct FunctionCallArgument: Codable, Equatable, Hashable {
+@SyntaxNodeActor
+public struct FunctionCallArgument: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
     public var label: String?
     public var expression: Expression
 
@@ -176,7 +177,7 @@ public struct FunctionCallArgument: Codable, Equatable, Hashable {
     }
 }
 
-extension FunctionCallArgument: CustomStringConvertible {
+extension FunctionCallArgument: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         if let label = label {
             return "\(label): \(expression)"

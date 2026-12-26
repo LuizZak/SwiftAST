@@ -1,5 +1,5 @@
 /// Conditional clause of of a conditional statement.
-public final class ConditionalClauses: SyntaxNode, Equatable, Hashable, Codable {
+public final class ConditionalClauses: SyntaxNode, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable {
     /// The set of clauses for this conditional clause.
     ///
     /// A valid conditional clause always has at least one clause element, and
@@ -117,14 +117,14 @@ public final class ConditionalClauses: SyntaxNode, Equatable, Hashable, Codable 
     }
 }
 
-extension ConditionalClauses: ExpressibleByArrayLiteral {
+extension ConditionalClauses: @SyntaxNodeActor ExpressibleByArrayLiteral {
     public convenience init(arrayLiteral elements: ConditionalClauseElement...) {
         self.init(clauses: elements)
     }
 }
 
 /// Conditional clause element for a conditional clause of a conditional statement.
-public class ConditionalClauseElement: SyntaxNode, Equatable, Hashable, Codable {
+public class ConditionalClauseElement: SyntaxNode, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable {
     /// Whether this conditional clause element requires a 'case' keyword leading
     /// its pattern.
     public var isCaseClause: Bool
@@ -241,7 +241,7 @@ public class ConditionalClauseElement: SyntaxNode, Equatable, Hashable, Codable 
     }
 }
 
-extension ConditionalClauseElement: CustomStringConvertible {
+extension ConditionalClauseElement: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         if let pattern {
             let trail = "\(pattern) = \(expression)"

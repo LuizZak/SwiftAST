@@ -2,29 +2,30 @@ import MiniLexer
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class FunctionSignatureParserTests: XCTestCase {
-    func testParseEmptyParameters() {
+    func testParseEmptyParameters() async {
         assert(
             string: "()",
             parseInto: []
         )
     }
 
-    func testParseSingleParameter() {
+    func testParseSingleParameter() async {
         assert(
             string: "(arg0: Int)",
             parseInto: [ParameterSignature(name: "arg0", type: .int)]
         )
     }
 
-    func testParseSingleParameterWithLabel() {
+    func testParseSingleParameterWithLabel() async {
         assert(
             string: "(_ arg0: Int)",
             parseInto: [ParameterSignature(label: nil, name: "arg0", type: .int)]
         )
     }
 
-    func testParseTwoParameters() {
+    func testParseTwoParameters() async {
         assert(
             string: "(_ arg0: Int, arg1: String)",
             parseInto: [
@@ -34,7 +35,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseParameterInout() {
+    func testParseParameterInout() async {
         assert(
             string: "(_ arg0: inout Int)",
             parseInto: [
@@ -43,7 +44,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseParameterAttributes() {
+    func testParseParameterAttributes() async {
         assert(
             string: "(_ arg0: @escaping () -> Void)",
             parseInto: [
@@ -87,7 +88,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseParameterAttributesBlockCallingConvention() {
+    func testParseParameterAttributesBlockCallingConvention() async {
         assert(
             string: "(_ arg0: @convention(c) () -> Void)",
             parseInto: [
@@ -128,7 +129,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseParameterAttributesAndInout() {
+    func testParseParameterAttributesAndInout() async {
         assert(
             string: "(_ arg0: @escaping inout () -> Void)",
             parseInto: [
@@ -144,7 +145,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseEmptyFunctionSignature() {
+    func testParseEmptyFunctionSignature() async {
         assert(
             string: "function()",
             parseInto: FunctionSignature(
@@ -156,7 +157,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testFunctionSignatureWithReturn() {
+    func testFunctionSignatureWithReturn() async {
         assert(
             string: "function() -> Int",
             parseInto: FunctionSignature(
@@ -168,7 +169,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testFunctionSignatureWithParameters() {
+    func testFunctionSignatureWithParameters() async {
         assert(
             string: "function(_ int: Int)",
             parseInto: FunctionSignature(
@@ -193,7 +194,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testFunctionSignatureWithThrows() {
+    func testFunctionSignatureWithThrows() async {
         assert(
             string: "function() throws",
             parseInto: FunctionSignature(
@@ -214,7 +215,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testFunctionSignatureWithRethrows() {
+    func testFunctionSignatureWithRethrows() async {
         assert(
             string: "function() rethrows",
             parseInto: FunctionSignature(
@@ -235,7 +236,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testMutatingFunction() {
+    func testMutatingFunction() async {
         assert(
             string: "mutating function()",
             parseInto: FunctionSignature(
@@ -248,7 +249,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseDefaultValueDefault() {
+    func testParseDefaultValueDefault() async {
         assert(
             string: "function(a: Int = default)",
             parseInto: FunctionSignature(
@@ -262,7 +263,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseDefaultValueSquareBrackets() {
+    func testParseDefaultValueSquareBrackets() async {
         assert(
             string: "function(a: Options = [])",
             parseInto: FunctionSignature(
@@ -276,7 +277,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testParseFullSignature() {
+    func testParseFullSignature() async {
         assert(
             string:
                 "dateByAddingUnit(_ component: Calendar.Component, value: Int, toDate date: Date, options: NSCalendarOptions) -> Date?",
@@ -299,7 +300,7 @@ class FunctionSignatureParserTests: XCTestCase {
         )
     }
 
-    func testExtraneousInputError() {
+    func testExtraneousInputError() async {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "())")
             XCTFail("Expected to throw error")
@@ -317,7 +318,7 @@ class FunctionSignatureParserTests: XCTestCase {
         }
     }
 
-    func testExpectedArgumentNameError() {
+    func testExpectedArgumentNameError() async {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "(_: Int)")
             XCTFail("Expected to throw error")
@@ -327,7 +328,7 @@ class FunctionSignatureParserTests: XCTestCase {
         }
     }
 
-    func testExpectedArgumentAfterComma() {
+    func testExpectedArgumentAfterComma() async {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "(arg0: Int, )")
             XCTFail("Expected to throw error")
@@ -337,7 +338,7 @@ class FunctionSignatureParserTests: XCTestCase {
         }
     }
 
-    func testUnexpectedCharacterInArgumentList() {
+    func testUnexpectedCharacterInArgumentList() async {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "(=)")
             XCTFail("Expected to throw error")
@@ -353,7 +354,7 @@ class FunctionSignatureParserTests: XCTestCase {
         }
     }
 
-    func testInvalidDefaultArgument() {
+    func testInvalidDefaultArgument() async {
         do {
             _ = try FunctionSignatureParser.parseParameters(from: "(a: Int = a)")
             XCTFail("Expected to throw error")
@@ -369,7 +370,7 @@ class FunctionSignatureParserTests: XCTestCase {
         }
     }
 
-    func testSubscriptSignature() {
+    func testSubscriptSignature() async {
         assert(
             string: "subscript(_ int: Int) -> Double",
             parseInto: SubscriptSignature(

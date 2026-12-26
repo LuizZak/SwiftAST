@@ -2,8 +2,9 @@ import XCTest
 
 @testable import SwiftAST
 
+@SyntaxNodeActor
 class SyntaxNodeTests: XCTestCase {
-    func testIsDescendent() {
+    func testIsDescendent() async {
         let root = TestSyntaxNode()
         let child = TestSyntaxNode()
         let unrelatedChild = TestSyntaxNode()
@@ -19,7 +20,7 @@ class SyntaxNodeTests: XCTestCase {
         XCTAssertFalse(grandchild.isDescendent(of: unrelatedChild))
     }
 
-    func testFirstAncestor() {
+    func testFirstAncestor() async {
         let root = TestSyntaxNode()
         let child = OtherTestSyntaxNode()
         let grandChild = TestSyntaxNode()

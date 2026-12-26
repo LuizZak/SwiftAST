@@ -2,14 +2,15 @@ import XCTest
 
 @testable import SwiftAST
 
+@SyntaxNodeActor
 class PatternTests: XCTestCase {
-    func testValueBindingPattern_defaultConstantValue() {
+    func testValueBindingPattern_defaultConstantValue() async {
         let sut = Pattern.valueBindingPattern(.identifier("a"))
 
         XCTAssertEqual(sut, .valueBindingPattern(constant: true, .identifier("a")))
     }
 
-    func testSubExpressions() {
+    func testSubExpressions() async {
         XCTAssertEqual(Pattern.identifier("a").subExpressions, [])
         XCTAssertEqual(Pattern.wildcard().subExpressions, [])
         XCTAssertEqual(
@@ -33,7 +34,7 @@ class PatternTests: XCTestCase {
         )
     }
 
-    func testSubPatternAt() {
+    func testSubPatternAt() async {
         let pattern = SwiftAST.Pattern.tuple([
             .identifier("a"),
             .tuple([.identifier("b"), .identifier("c")]),
@@ -63,7 +64,7 @@ class PatternTests: XCTestCase {
         )
     }
 
-    func testFailedSubPatternAt() {
+    func testFailedSubPatternAt() async {
         let pattern = SwiftAST.Pattern.tuple([
             .identifier("a"),
             .tuple([.identifier("b"), .identifier("c")]),
@@ -77,7 +78,7 @@ class PatternTests: XCTestCase {
         )
     }
 
-    func testSerialize() throws {
+    func testSerialize() async throws {
         assertSerializeRoundabout(.identifier("a"))
         assertSerializeRoundabout(.tuple([.identifier("a")]))
         assertSerializeRoundabout(.expression(.constant(true)))
@@ -89,6 +90,7 @@ class PatternTests: XCTestCase {
 
 // MARK: - Test internals
 
+@SyntaxNodeActor
 private func assertSerializeRoundabout(
     _ sut: SwiftAST.Pattern,
     file: StaticString = #file,

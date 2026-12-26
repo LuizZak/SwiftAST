@@ -1,3 +1,4 @@
+@SyntaxNodeActor
 public protocol ExpressionPostfixBuildable {
     var expressionToBuild: Expression { get }
 
@@ -47,7 +48,6 @@ public extension ExpressionPostfixBuildable {
         _ unlabeledArguments: [Expression],
         callableSignature: BlockSwiftType?
     ) -> PostfixExpression {
-
         call(unlabeledArguments, type: nil, callableSignature: callableSignature)
     }
 
@@ -90,7 +90,6 @@ public extension ExpressionPostfixBuildable {
         type: SwiftType?,
         callableSignature: BlockSwiftType?
     ) -> PostfixExpression {
-
         let op = Postfix.functionCall(arguments: arguments)
         op.returnType = type
         op.callableSignature = callableSignature
@@ -104,7 +103,6 @@ public extension ExpressionPostfixBuildable {
         type: SwiftType?,
         callableSignature: BlockSwiftType?
     ) -> PostfixExpression {
-
         let op = Postfix.functionCall(arguments: unlabeledArguments.map(FunctionCallArgument.unlabeled))
         op.returnType = type
         op.callableSignature = callableSignature

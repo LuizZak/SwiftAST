@@ -1,3 +1,4 @@
+@SyntaxNodeActor
 public struct SwiftRewriterAttribute {
     public static let name = "_swiftrewriter"
 
@@ -7,6 +8,7 @@ public struct SwiftRewriterAttribute {
         self.content = content
     }
 
+    @SyntaxNodeActor
     public enum Content {
         case mapFrom(FunctionSignature)
         case mapFromIdentifier(FunctionIdentifier)
@@ -19,10 +21,12 @@ public struct SwiftRewriterAttribute {
             case .mapFrom(let signature):
                 return
                     "mapFrom: " +
-                        TypeFormatter.asString(signature: signature,
-                                               includeName: true,
-                                               includeFuncKeyword: false,
-                                               includeStatic: false)
+                        TypeFormatter.asString(
+                            signature: signature,
+                            includeName: true,
+                            includeFuncKeyword: false,
+                            includeStatic: false
+                        )
 
             case .mapFromIdentifier(let identifier):
                 return "mapFrom: \(identifier.description)"

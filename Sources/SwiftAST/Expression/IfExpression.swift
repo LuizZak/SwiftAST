@@ -389,9 +389,9 @@ public extension Statement {
 
 // MARK: - Else/ElseIf Structure
 public extension IfExpression {
-
     /// Describes the else statement of an `if` statement.
-    enum ElseBody: Codable, Equatable, Hashable {
+    @SyntaxNodeActor
+    enum ElseBody: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
         /// An else statement.
         case `else`(CompoundStatement)
 

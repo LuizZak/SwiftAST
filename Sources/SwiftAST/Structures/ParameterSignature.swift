@@ -1,4 +1,5 @@
-public struct ParameterSignature: Hashable, Codable {
+@SyntaxNodeActor
+public struct ParameterSignature: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable {
     public var label: String?
     public var name: String
     public var type: SwiftType
@@ -73,7 +74,7 @@ public struct ParameterSignature: Hashable, Codable {
     }
 }
 
-extension ParameterSignature: CustomStringConvertible {
+extension ParameterSignature: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         var result = ""
 

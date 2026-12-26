@@ -2,6 +2,7 @@
 ///
 /// Useful for clients that perform different operations across all available
 /// `Statement` subclasses.
+@SyntaxNodeActor
 public enum StatementKind: Codable {
     case `break`(BreakStatement)
     case compound(CompoundStatement)

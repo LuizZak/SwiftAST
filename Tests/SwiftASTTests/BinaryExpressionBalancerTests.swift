@@ -2,8 +2,9 @@ import XCTest
 
 @testable import SwiftAST
 
+@SyntaxNodeActor
 class BinaryExpressionBalancerTests: XCTestCase {
-    func testBalance_bitwiseShift() {
+    func testBalance_bitwiseShift() async {
         func test(_ op: SwiftOperator) {
             assert(operator: op, associatesEquallyWith: .bitwiseShiftLeft)
             assert(operator: op, precedes: .add)
@@ -18,7 +19,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.bitwiseShiftRight)
     }
 
-    func testBalance_multiplicative() {
+    func testBalance_multiplicative() async {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: op, associatesEquallyWith: .multiply)
@@ -36,7 +37,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.bitwiseAnd)
     }
 
-    func testBalance_additive() {
+    func testBalance_additive() async {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -54,7 +55,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.bitwiseOr)
     }
 
-    func testBalance_range() {
+    func testBalance_range() async {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -70,7 +71,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.closedRange)
     }
 
-    func testBalance_nullCoalesce() {
+    func testBalance_nullCoalesce() async {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -85,7 +86,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.nullCoalesce)
     }
 
-    func testBalance_comparison() {
+    func testBalance_comparison() async {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -107,7 +108,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.greaterThanOrEqual)
     }
 
-    func testBalance_logicalConjunction() {
+    func testBalance_logicalConjunction() async {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -122,7 +123,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.and)
     }
 
-    func testBalance_logicalDisjunction() {
+    func testBalance_logicalDisjunction() async {
         func test(_ op: SwiftOperator) {
             assert(operator: .bitwiseShiftLeft, precedes: op)
             assert(operator: .multiply, precedes: op)
@@ -137,7 +138,7 @@ class BinaryExpressionBalancerTests: XCTestCase {
         test(.or)
     }
 
-    func testBalance_deepNested() throws {
+    func testBalance_deepNested() async throws {
         let expected: BinaryExpression = .binary(
             lhs: .binary(
                 lhs: .identifier("a").binary(

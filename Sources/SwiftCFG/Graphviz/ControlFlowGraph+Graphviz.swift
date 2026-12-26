@@ -5,6 +5,7 @@ import MiniDigraph
 
 extension ControlFlowGraph {
     /// Generates a GraphViz representation of this call graph.
+    @SyntaxNodeActor
     public func asGraphviz() -> GraphViz {
         let viz = GraphViz(rootGraphName: "flow")
         viz.rankDir = .topToBottom
@@ -172,6 +173,7 @@ extension ControlFlowGraph {
     }
 }
 
+@SyntaxNodeActor
 fileprivate func labelForSyntaxNode(_ node: SwiftAST.SyntaxNode) -> String {
     var label: String
     switch node {
@@ -277,6 +279,7 @@ fileprivate func labelForSyntaxNode(_ node: SwiftAST.SyntaxNode) -> String {
     return label
 }
 
+@SyntaxNodeActor
 fileprivate func labelForNode(_ node: ControlFlowGraphNode, graph: ControlFlowGraph) -> String {
     if node === graph.entry {
         return "entry"

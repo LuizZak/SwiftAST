@@ -1,12 +1,13 @@
 /// An anonymous asynchronous syntax visitor that reports visits to `SyntaxNode`
 /// objects to an external listener closure, along with a state, returning a new
 /// state that is passed to nested visits.
-public final class AnonymousAsyncSyntaxNodeStatefulVisitor<State>: AsyncStatementStatefulVisitor {
+@SyntaxNodeActor
+public final class AnonymousAsyncSyntaxNodeStatefulVisitor<State: Sendable>: AsyncStatementStatefulVisitor {
     public typealias StmtResult = Void
 
-    public let listener: (SyntaxNode, State) async -> State
+    public let listener: @Sendable (SyntaxNode, State) async -> State
 
-    public init(listener: @escaping (SyntaxNode, State) async -> State) {
+    public init(listener: @Sendable @escaping (SyntaxNode, State) async -> State) {
         self.listener = listener
     }
 

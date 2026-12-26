@@ -4,7 +4,7 @@
 /// Inheriting from this class and overriding each `visit<>` call intercepts the
 /// traversal into the syntax nodes, and allows customization of said traversal.
 /// Calling `node.accept(self)` resumes crawling into a syntax node.
-open class BaseAsyncSyntaxNodeVisitor: AsyncExpressionVisitor, AsyncStatementVisitor {
+open class BaseAsyncSyntaxNodeVisitor: AsyncExpressionVisitor, AsyncStatementVisitor, Sendable {
     public typealias ExprResult = Void
     public typealias StmtResult = Void
 

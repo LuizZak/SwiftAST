@@ -1,8 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class TypeFormatterTests: XCTestCase {
-    func testAsStringFunctionSignature() {
+    func testAsStringFunctionSignature() async {
         let sig1 = FunctionSignature.init(
             name: "abc",
             parameters: [],
@@ -63,7 +64,7 @@ class TypeFormatterTests: XCTestCase {
         XCTAssertEqual("static throwing (a b: Float, c: Int)", TypeFormatter.asString(signature: sig3))
     }
 
-    func testAsStringSubscriptSignature() {
+    func testAsStringSubscriptSignature() async {
         let sig1 = SubscriptSignature.init(
             parameters: [.init(name: "i", type: .int)],
             returnType: .int
@@ -85,7 +86,7 @@ class TypeFormatterTests: XCTestCase {
         XCTAssertEqual("static subscript(i: Int) -> Int", TypeFormatter.asString(signature: sig2))
     }
 
-    func testAsStringParameterDefaultValue() {
+    func testAsStringParameterDefaultValue() async {
         let parameters = [
             ParameterSignature(label: "label", name: "name", type: .int, defaultValue: .identifier("default"))
         ]

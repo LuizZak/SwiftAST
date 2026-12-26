@@ -122,7 +122,8 @@ public class SizeOfExpression: Expression, ExpressionKindType {
     }
 
     /// Inner expression value for this SizeOfExpression
-    public enum Value: Codable, Equatable, Hashable {
+    @SyntaxNodeActor
+    public enum Value: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
         case type(SwiftType)
         case expression(Expression)
 

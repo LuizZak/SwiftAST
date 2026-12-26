@@ -2,8 +2,9 @@ import XCTest
 
 @testable import SwiftAST
 
+@SyntaxNodeActor
 class KeyPathExpressionTests: XCTestCase {
-    func testDescription() {
+    func testDescription() async {
         assertDescription(
             "\\Int.self",
             .init(baseType: SwiftType.int, keyPathComponents: .base(.identifier("self", nil)))

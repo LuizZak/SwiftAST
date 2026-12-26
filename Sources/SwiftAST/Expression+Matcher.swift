@@ -13,21 +13,25 @@ public extension ValueMatcher where T: SyntaxNode {
     }
 }
 
+@SyntaxNodeActor
 @inlinable
 public func ident(_ string: String) -> SyntaxMatcher<IdentifierExpression> {
     SyntaxMatcher().keyPath(\.identifier, equals: string)
 }
 
+@SyntaxNodeActor
 @inlinable
 public func ident(_ matcher: MatchRule<String>) -> SyntaxMatcher<IdentifierExpression> {
     SyntaxMatcher().keyPath(\.identifier, matcher)
 }
 
+@SyntaxNodeActor
 @inlinable
 public func hasElse() -> SyntaxMatcher<IfExpression> {
     SyntaxMatcher().keyPath(\.elseBody, .negated(.equals(.none)))
 }
 
+@SyntaxNodeActor
 public extension ValueMatcher where T: Expression {
     @inlinable
     func isTyped(_ type: SwiftType, ignoringNullability: Bool = false) -> ValueMatcher {
@@ -184,6 +188,7 @@ public extension ValueMatcher where T == FunctionCallArgument {
     }
 }
 
+@SyntaxNodeActor
 public extension ValueMatcher where T: PostfixExpression {
     typealias PostfixMatcher = ValueMatcher<[PostfixChainInverter.Postfix]>
 
@@ -252,6 +257,7 @@ public extension ValueMatcher where T: PostfixExpression {
     }
 }
 
+@SyntaxNodeActor
 public extension ValueMatcher where T == PostfixChainInverter.Postfix {
     /// Matches if the postfix is a function invocation.
     @inlinable
@@ -291,6 +297,7 @@ public extension ValueMatcher where T: Expression {
     }
 }
 
+@SyntaxNodeActor
 public extension ValueMatcher where T: Expression {
     /// Matches against a `ConstantExpression` of `Constant.nil`.
     @inlinable
@@ -365,8 +372,8 @@ public extension ValueMatcher where T: Expression {
     }
 }
 
+@SyntaxNodeActor
 public extension ValueMatcher where T == Expression {
-
     /// Matches against `<op> <lhs>`, with a type-erased `UnaryExpression` matcher.
     @inlinable
     static func unary<O, E>(op: O, _ exp: E) -> ValueMatcher<Expression>

@@ -2,6 +2,7 @@ import MiniLexer
 
 /// Provides capabilities of parsing function signatures and argument arrays
 /// from input strings.
+@SyntaxNodeActor
 public final class FunctionSignatureParser {
     private typealias Tokenizer = TokenizerLexer<FullToken<Token>>
 

@@ -1,6 +1,6 @@
 // TODO: Refactor to more closely resemble the structure of variable declarations in SwiftSyntax
 
-public class VariableDeclarationsStatement: Statement, StatementKindType, CustomStringConvertible {
+public class VariableDeclarationsStatement: Statement, StatementKindType, @SyntaxNodeActor CustomStringConvertible {
     public var statementKind: StatementKind {
         .variableDeclarations(self)
     }
@@ -143,7 +143,7 @@ public extension Statement {
 }
 
 /// A variable declaration statement
-public class StatementVariableDeclaration: SyntaxNode, Codable, Equatable, Hashable, CustomStringConvertible {
+public class StatementVariableDeclaration: SyntaxNode, @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible {
     public var identifier: String
     public var storage: ValueStorage
     public var initialization: Expression? {

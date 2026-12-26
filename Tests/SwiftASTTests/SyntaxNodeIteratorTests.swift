@@ -1,8 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class SyntaxNodeIteratorTests: XCTestCase {
-    func testAssignmentExpression() {
+    func testAssignmentExpression() async {
         assertExpression(
             .assignment(lhs: .identifier("a"), op: .assign, rhs: .identifier("b")),
             iteratesAs: [
@@ -13,7 +14,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testBinaryExpression() {
+    func testBinaryExpression() async {
         assertExpression(
             .binary(lhs: .identifier("a"), op: .add, rhs: .identifier("b")),
             iteratesAs: [
@@ -24,7 +25,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testUnary() {
+    func testUnary() async {
         assertExpression(
             .unary(op: .negate, .identifier("a")),
             iteratesAs: [
@@ -34,7 +35,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testSizeOf() {
+    func testSizeOf() async {
         assertExpression(
             .sizeof(.identifier("a")),
             iteratesAs: [
@@ -44,7 +45,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPrefix() {
+    func testPrefix() async {
         assertExpression(
             .prefix(op: .negate, .identifier("a")),
             iteratesAs: [
@@ -54,7 +55,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPostfix() {
+    func testPostfix() async {
         assertExpression(
             .identifier("a").dot("a"),
             iteratesAs: [
@@ -100,7 +101,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testParens() {
+    func testParens() async {
         assertExpression(
             .parens(.identifier("a")),
             iteratesAs: [
@@ -110,7 +111,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testCast() {
+    func testCast() async {
         assertExpression(
             .identifier("a").casted(to: .typeName("B")),
             iteratesAs: [
@@ -120,7 +121,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTypeCheck() {
+    func testTypeCheck() async {
         assertExpression(
             .identifier("a").typeCheck(as: .typeName("B")),
             iteratesAs: [
@@ -130,7 +131,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testArrayLiteral() {
+    func testArrayLiteral() async {
         assertExpression(
             .arrayLiteral([.identifier("a"), .identifier("b")]),
             iteratesAs: [
@@ -141,7 +142,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testDictionaryLiteral() {
+    func testDictionaryLiteral() async {
         assertExpression(
             .dictionaryLiteral([
                 .init(key: .identifier("a"), value: .identifier("b")),
@@ -160,7 +161,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTernary() {
+    func testTernary() async {
         assertExpression(
             .ternary(.identifier("a"), true: .identifier("b"), false: .identifier("c")),
             iteratesAs: [
@@ -176,7 +177,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTuple() {
+    func testTuple() async {
         assertExpression(
             .tuple([.identifier("a"), .identifier("b")]),
             iteratesAs: [
@@ -187,7 +188,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testSelector() {
+    func testSelector() async {
         assertExpression(
             .selector(FunctionIdentifier(name: "f", argumentLabels: [])),
             iteratesAs: [
@@ -196,7 +197,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTryExpression() {
+    func testTryExpression() async {
         assertExpression(
             .try(.identifier("a")),
             iteratesAs: [
@@ -206,11 +207,11 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testBlockTraversalFalse() {
+    func testBlockTraversalFalse() async {
         assertExpression(makeBlock(), iteratesAs: [makeBlock()])
     }
 
-    func testBlockTraversalTrue() {
+    func testBlockTraversalTrue() async {
         assertExpression(
             makeBlock(),
             inspectingBlocks: true,
@@ -223,7 +224,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testGuard() {
+    func testGuard() async {
         assertStatement(
             .guard(.constant(true), else: [.do([.break()])]),
             iteratesAs: [
@@ -241,7 +242,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testDo() {
+    func testDo() async {
         assertStatement(
             .do([.break(), .continue()]),
             iteratesAs: [
@@ -253,7 +254,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testDoCatchBlock() {
+    func testDoCatchBlock() async {
         assertStatement(
             .do([
                 .expression(.identifier("a")),
@@ -288,7 +289,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testWhileStatement() {
+    func testWhileStatement() async {
         assertStatement(
             .while(.constant(true), body: [.break(), .continue()]),
             iteratesAs: [
@@ -308,7 +309,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testWhileStatement_multipleClauses() {
+    func testWhileStatement_multipleClauses() async {
         let stmt: Statement =
             .while(clauses: [
                 .init(pattern: .expression(.identifier("a")), expression: .constant(true)),
@@ -351,7 +352,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
      And then recursively within each one, in breadth-first manner.
      */
 
-    func testForStatementNotInspectingBlocks() {
+    func testForStatementNotInspectingBlocks() async {
         assertStatement(
             .for(
                 .expression(makeBlock()),
@@ -383,7 +384,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testForStatementInspectingBlocks() {
+    func testForStatementInspectingBlocks() async {
         assertStatement(
             .for(
                 .expression(makeBlock("a")),
@@ -426,7 +427,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testCompound() {
+    func testCompound() async {
         assertStatement(
             .compound([
                 .expression(.identifier("a")),
@@ -445,7 +446,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testSwitchNotInspectingBlocks() throws {
+    func testSwitchNotInspectingBlocks() async throws {
         let switchExp = makeBlock("a")
         let stmt = Expression.switch(
             switchExp,
@@ -499,7 +500,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testSwitchInspectingBlocks() throws {
+    func testSwitchInspectingBlocks() async throws {
         let switchExp = makeBlock("a")
         let stmt = Expression.switch(
             switchExp,
@@ -567,7 +568,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testDefer() {
+    func testDefer() async {
         assertStatement(
             .defer([
                 .expression(.identifier("a")),
@@ -590,11 +591,11 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testReturn() {
+    func testReturn() async {
         assertStatement(.return(nil), iteratesAs: [Statement.return(nil)])
     }
 
-    func testReturnInspectingBlocks() {
+    func testReturnInspectingBlocks() async {
         assertStatement(
             .return(makeBlock("a")),
             inspectingBlocks: true,
@@ -608,19 +609,19 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testBreak() {
+    func testBreak() async {
         assertStatement(.break(), iteratesAs: [Statement.break()])
     }
 
-    func testContinue() {
+    func testContinue() async {
         assertStatement(.continue(), iteratesAs: [Statement.continue()])
     }
 
-    func testFallthourh() {
+    func testFallthourh() async {
         assertStatement(.fallthrough, iteratesAs: [Statement.fallthrough])
     }
 
-    func testVariableDeclarationsNotInspectingBlocks() {
+    func testVariableDeclarationsNotInspectingBlocks() async {
         assertStatement(
             Statement.variableDeclarations([
                 StatementVariableDeclaration(
@@ -653,7 +654,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testVariableDeclarationsInspectingBlocks() {
+    func testVariableDeclarationsInspectingBlocks() async {
         assertStatement(
             Statement.variableDeclarations([
                 StatementVariableDeclaration(
@@ -690,7 +691,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testCastExpression() {
+    func testCastExpression() async {
         assertExpression(
             .cast(makeBlock(), type: .void),
             inspectingBlocks: true,
@@ -704,7 +705,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testUnaryExpression() {
+    func testUnaryExpression() async {
         assertExpression(
             .unary(op: .negate, makeBlock("a")),
             inspectingBlocks: true,
@@ -718,7 +719,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPrefixExpression() {
+    func testPrefixExpression() async {
         assertExpression(
             .prefix(op: .negate, makeBlock("a")),
             inspectingBlocks: true,
@@ -732,7 +733,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPostfixSubscriptExpression() {
+    func testPostfixSubscriptExpression() async {
         assertExpression(
             makeBlock().sub(makeBlock("b")),
             inspectingBlocks: true,
@@ -753,7 +754,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPostfixFunctionCallExpression() {
+    func testPostfixFunctionCallExpression() async {
         assertExpression(
             makeBlock("a").call([.unlabeled(makeBlock("b"))]),
             inspectingBlocks: true,
@@ -774,7 +775,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testParensExpression() {
+    func testParensExpression() async {
         assertExpression(
             .parens(makeBlock("a")),
             inspectingBlocks: true,
@@ -788,7 +789,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testArrayLiteralExpression() {
+    func testArrayLiteralExpression() async {
         assertExpression(
             .arrayLiteral([makeBlock(), makeBlock("b")]),
             inspectingBlocks: true,
@@ -809,7 +810,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testDictionaryLiteralExpression() {
+    func testDictionaryLiteralExpression() async {
         assertExpression(
             .dictionaryLiteral([
                 ExpressionDictionaryPair(key: makeBlock("a"), value: makeBlock("b"))
@@ -849,7 +850,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testTernaryExpression() {
+    func testTernaryExpression() async {
         assertExpression(
             .ternary(
                 makeBlock("a"),
@@ -883,7 +884,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testPattern() {
+    func testPattern() async {
         let expr: IfExpression = .if(
             clauses: [
                 .init(
@@ -918,7 +919,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
     /// When visiting expressions within blocks, enqueue them such that they happen
     /// only after expressions within the depth the block where visited.
     /// This allows the search to occur in a more controller breadth-first manner.
-    func testStatementVisitOrder() {
+    func testStatementVisitOrder() async {
         assertStatement(
             .expressions([
                 .identifier("a"),
@@ -970,7 +971,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testLocalFunctionStatement_inspectBlocksFalse() {
+    func testLocalFunctionStatement_inspectBlocksFalse() async {
         assertStatement(
             .localFunction(
                 signature: FunctionSignature(name: "f"),
@@ -992,7 +993,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testLocalFunctionStatement_inspectBlocksTrue() {
+    func testLocalFunctionStatement_inspectBlocksTrue() async {
         assertStatement(
             .localFunction(
                 signature: FunctionSignature(name: "f"),
@@ -1022,7 +1023,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testThrowStatement() {
+    func testThrowStatement() async {
         assertStatement(
             .throw(.identifier("a")),
             iteratesAs: [
@@ -1032,7 +1033,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testIf() {
+    func testIf() async {
         assertStatement(
             .if(.constant(true), body: [.do([.break()])], else: [.do([.continue()])]),
             iteratesAs: [
@@ -1055,7 +1056,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testIfLet() {
+    func testIfLet() async {
         let stmt: Statement =
             .ifLet(
                 .expression(.identifier("a")), .constant(true),
@@ -1089,7 +1090,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testIf_multipleClauses() {
+    func testIf_multipleClauses() async {
         let stmt: Statement =
             .if(clauses: [
                 .init(pattern: .expression(.identifier("a")), expression: .constant(true)),
@@ -1125,7 +1126,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testKeyPath() {
+    func testKeyPath() async {
         let exp: KeyPathExpression = .keyPath(.base(.identifier("String")))
         assertExpression(
             exp,
@@ -1133,7 +1134,7 @@ class SyntaxNodeIteratorTests: XCTestCase {
         )
     }
 
-    func testKeyPath_subscriptComponents() {
+    func testKeyPath_subscriptComponents() async {
         let exp: KeyPathExpression = .keyPath(.base(.postfixes(.base(.subscript([.unlabeled(.constant(0))])))))
         assertExpression(
             exp,

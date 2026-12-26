@@ -2,8 +2,9 @@ import XCTest
 
 @testable import SwiftAST
 
+@SyntaxNodeActor
 class IdentifierExpressionTests: XCTestCase {
-    func testEquality() {
+    func testEquality() async {
         let exp1 = Expression.identifier("a")
         let exp2 = Expression.identifier("a")
         let exp3 = Expression.identifier("a", argumentNames: ["foo"])

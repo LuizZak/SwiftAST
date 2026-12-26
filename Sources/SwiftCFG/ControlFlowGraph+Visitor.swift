@@ -4,7 +4,7 @@
 import SwiftAST
 
 /// Visitor that produces control flow graphs for syntax trees.
-class CFGVisitor: ExpressionVisitor, StatementVisitor {
+final class CFGVisitor: ExpressionVisitor, StatementVisitor {
     typealias ExprResult = CFGVisitResult
     typealias StmtResult = CFGVisitResult
 
@@ -33,6 +33,7 @@ class CFGVisitor: ExpressionVisitor, StatementVisitor {
     }
 
     func visitCompound(_ stmt: CompoundStatement) -> CFGVisitResult {
+        @SyntaxNodeActor
         enum CompoundEndEntry {
             case `defer`(DeferStatement)
             case endOfScope(CodeScopeNodeType)
@@ -811,6 +812,7 @@ class CFGVisitor: ExpressionVisitor, StatementVisitor {
 
 /// Returns the given list of results, joined by a single entry and exit node,
 /// running in 'parallel'.
+@SyntaxNodeActor
 private func inParallel(_ results: CFGVisitResult...) -> CFGVisitResult {
     let entry = ControlFlowGraphEntryNode(node: MarkerSyntaxNode())
     let exit = ControlFlowGraphExitNode(node: MarkerSyntaxNode())
@@ -839,6 +841,7 @@ private func inParallel(_ results: CFGVisitResult...) -> CFGVisitResult {
     return result
 }
 
+@SyntaxNodeActor
 private extension Sequence where Element == CFGVisitResult {
     /// Returns the result of concatenating each result within this sequence to
     /// the next by connecting their exits, in a `r1.then(r2).then(r3)` fashion.

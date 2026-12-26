@@ -1,6 +1,6 @@
 /// Encapsulates a compound statement, that is, a series of statements enclosed
 /// within braces.
-public class CompoundStatement: Statement, ExpressibleByArrayLiteral, StatementKindType, CodeScopeNodeType {
+public class CompoundStatement: Statement, @SyntaxNodeActor ExpressibleByArrayLiteral, StatementKindType, CodeScopeNodeType {
     public var statementKind: StatementKind {
         .compound(self)
     }
@@ -126,7 +126,7 @@ public class CompoundStatement: Statement, ExpressibleByArrayLiteral, StatementK
     }
 }
 
-extension CompoundStatement: Sequence {
+extension CompoundStatement: @SyntaxNodeActor Sequence {
     public func makeIterator() -> IndexingIterator<[Statement]> {
         statements.makeIterator()
     }

@@ -3,9 +3,10 @@
 ///
 /// Visitors visit nodes while performing operations on each node along the way,
 /// returning the resulting value after done traversing.
+@SyntaxNodeActor
 public protocol AsyncStatementStatefulVisitor {
     /// The type for the state passed to nested visits.
-    associatedtype State
+    associatedtype State: Sendable
 
     associatedtype StmtResult
     associatedtype ConditionalClausesResult = StmtResult

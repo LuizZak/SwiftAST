@@ -1,5 +1,5 @@
+@SyntaxNodeActor
 public extension KeyedDecodingContainerProtocol {
-
     func decodeStatement<S: Statement>(_ type: S.Type = S.self, forKey key: Key) throws -> S {
         let container = try self.decode(SwiftASTSerializer.StatementContainer.self, forKey: key)
 
@@ -51,8 +51,8 @@ public extension KeyedDecodingContainerProtocol {
     }
 }
 
+@SyntaxNodeActor
 public extension KeyedDecodingContainerProtocol {
-
     func decodeExpression<E: Expression>(_ type: E.Type = E.self, forKey key: Key) throws -> E {
         let container = try self.decode(SwiftASTSerializer.ExpressionContainer.self, forKey: key)
 

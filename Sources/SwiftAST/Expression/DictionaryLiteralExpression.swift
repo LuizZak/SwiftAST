@@ -123,7 +123,8 @@ public extension Expression {
     }
 }
 
-public struct ExpressionDictionaryPair: Codable, Equatable, Hashable {
+@SyntaxNodeActor
+public struct ExpressionDictionaryPair: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
     public var key: Expression
     public var value: Expression
 
@@ -156,7 +157,7 @@ public struct ExpressionDictionaryPair: Codable, Equatable, Hashable {
     }
 }
 
-extension ExpressionDictionaryPair: CustomStringConvertible {
+extension ExpressionDictionaryPair: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         key.description + ": " + value.description
     }

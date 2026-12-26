@@ -13,6 +13,8 @@ nonisolated(unsafe)
 internal var recordMode: Bool = false
 nonisolated(unsafe)
 internal var recordedGraphs: [GraphvizUpdateEntry] = []
+
+@SyntaxNodeActor
 internal func assertGraphviz(
     graph: ControlFlowGraph,
     matches expected: String,
@@ -75,6 +77,7 @@ internal func assertGraphviz(
     )
 }
 
+@SyntaxNodeActor
 internal func printGraphviz(graph: ControlFlowGraph) {
     let string = graph.asGraphviz()
     print(string)

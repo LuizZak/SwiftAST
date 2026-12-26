@@ -1,5 +1,5 @@
 /// `<identifier>` / `<identifier>(<args>)` / `<identifier><generic-args>` / `<identifier><generic-args>(<args>)`
-public class IdentifierExpression: Expression, ExpressibleByStringLiteral, ExpressionKindType {
+public class IdentifierExpression: Expression, @SyntaxNodeActor ExpressibleByStringLiteral, ExpressionKindType {
     public var expressionKind: ExpressionKind {
         .identifier(self)
     }

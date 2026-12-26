@@ -1,5 +1,6 @@
 /// Provides context for a local function in a function's body.
-public struct LocalFunction: Codable, Equatable, Hashable {
+@SyntaxNodeActor
+public struct LocalFunction: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
     /// The signature of this local function.
     public var signature: FunctionSignature {
         get {

@@ -2,7 +2,8 @@
 ///
 /// Visitors visit nodes while performing operations on each node along the way,
 /// returning the resulting value after done traversing.
-public protocol AsyncExpressionVisitor {
+@SyntaxNodeActor
+public protocol AsyncExpressionVisitor: Sendable {
     associatedtype ExprResult
     associatedtype ElseBodyResult = ExprResult
     associatedtype SwitchCaseResult = ExprResult

@@ -46,6 +46,7 @@ public extension ControlFlowGraph {
     /// The entry and exit points for the resulting graph will be the compound
     /// statement itself, with its inner nodes being the statements contained
     /// within.
+    @SyntaxNodeActor
     static func forCompoundStatement(
         _ compoundStatement: CompoundStatement,
         options: GenerationOptions = .default
@@ -70,6 +71,7 @@ public extension ControlFlowGraph {
     ///
     /// The resulting CFG can optionally be left with unresolved top-level jumps
     /// so they can be analyzed at a later point.
+    @SyntaxNodeActor
     static func forFunctionBody(
         _ body: CompoundStatement,
         keepUnresolvedJumps: Bool,
@@ -99,6 +101,7 @@ public extension ControlFlowGraph {
     /// itself, with its inner nodes being the sub expressions contained within.
     ///
     /// Block literals are not traversed during CFG creation.
+    @SyntaxNodeActor
     static func forExpression(
         _ expression: Expression,
         options: GenerationOptions = .default

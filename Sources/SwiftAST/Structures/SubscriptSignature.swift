@@ -1,5 +1,6 @@
 /// Signature for a subscript intention
-public struct SubscriptSignature: Hashable {
+@SyntaxNodeActor
+public struct SubscriptSignature: @SyntaxNodeActor Hashable {
     private var _asIdentifier: SubscriptIdentifier = SubscriptIdentifier(argumentLabels: [])
 
     /// Whether the subscript is static, i.e. `static subscript` in Swift.
@@ -165,8 +166,7 @@ public struct SubscriptSignature: Hashable {
     }
 }
 
-extension SubscriptSignature: Codable {
-
+extension SubscriptSignature: @SyntaxNodeActor Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
@@ -190,7 +190,7 @@ extension SubscriptSignature: Codable {
     }
 }
 
-extension SubscriptSignature: CustomStringConvertible {
+extension SubscriptSignature: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         var result = ""
 

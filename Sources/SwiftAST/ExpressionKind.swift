@@ -2,6 +2,7 @@
 ///
 /// Useful for clients that perform different operations across all available
 /// `Expression` subclasses.
+@SyntaxNodeActor
 public enum ExpressionKind: Codable {
     case arrayLiteral(ArrayLiteralExpression)
     case assignment(AssignmentExpression)

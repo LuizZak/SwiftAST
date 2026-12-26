@@ -1,5 +1,6 @@
 /// Signature for a function intention
-public struct FunctionSignature: Hashable {
+@SyntaxNodeActor
+public struct FunctionSignature: @SyntaxNodeActor Hashable {
     private var _asIdentifier: FunctionIdentifier = FunctionIdentifier(name: "", argumentLabels: [])
     private var _asSelector: SelectorSignature = SelectorSignature(isStatic: false, keywords: [])
 
@@ -430,8 +431,7 @@ public struct FunctionSignature: Hashable {
     }
 }
 
-extension FunctionSignature: Codable {
-
+extension FunctionSignature: @SyntaxNodeActor Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
@@ -457,7 +457,7 @@ extension FunctionSignature: Codable {
     }
 }
 
-extension FunctionSignature: CustomStringConvertible {
+extension FunctionSignature: @SyntaxNodeActor CustomStringConvertible {
     public var description: String {
         var result = ""
 
@@ -516,6 +516,7 @@ public extension FunctionSignature {
     }
 }
 
+@SyntaxNodeActor
 public extension Array where Element == ParameterSignature {
     init(parsingParameters parametersString: String) throws {
         self = try FunctionSignatureParser.parseParameters(from: parametersString)

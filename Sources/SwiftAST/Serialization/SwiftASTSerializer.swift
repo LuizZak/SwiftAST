@@ -1,6 +1,8 @@
 import Foundation
 
+@SyntaxNodeActor
 public final class SwiftASTSerializer {
+    @SyntaxNodeActor
     internal struct StatementContainer: Codable {
         var kind: StatementKind
 
@@ -13,6 +15,7 @@ public final class SwiftASTSerializer {
         }
     }
 
+    @SyntaxNodeActor
     internal struct ExpressionContainer: Codable {
         var kind: ExpressionKind
 
@@ -34,7 +37,6 @@ public final class SwiftASTSerializer {
 }
 
 public extension SwiftASTSerializer {
-
     static func encode(
         statement: Statement,
         encoder: JSONEncoder,

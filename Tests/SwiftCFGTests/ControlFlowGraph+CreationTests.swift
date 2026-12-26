@@ -3,6 +3,7 @@ import XCTest
 
 @testable import SwiftCFG
 
+@SyntaxNodeActor
 class ControlFlowGraph_CreationTests: XCTestCase {
     override func setUp() {
         // recordMode = true
@@ -24,7 +25,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         try super.tearDownWithError()
     }
 
-    func testCreateEmpty() {
+    func testCreateEmpty() async {
         let stmt: CompoundStatement = []
 
         let graph = ControlFlowGraph.forCompoundStatement(stmt)
@@ -54,7 +55,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         )
     }
 
-    func testGenerateEndScopes_true() {
+    func testGenerateEndScopes_true() async {
         let stmt: CompoundStatement = [
             .compound([
                 .expression(.identifier("a")),
@@ -102,7 +103,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
     }
 
-    func testGenerateEndScopes_true_defers() {
+    func testGenerateEndScopes_true_defers() async {
         let stmt: CompoundStatement = [
             .compound([
                 .defer([
@@ -176,7 +177,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
     }
 
-    func testGenerateEndScopes_true_errorFlow() {
+    func testGenerateEndScopes_true_errorFlow() async {
         let stmt: CompoundStatement = [
             .do([
                 .expression(.identifier("a")),
@@ -257,7 +258,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
     }
 
-    func testGenerateEndScopes_true_ifExpression() {
+    func testGenerateEndScopes_true_ifExpression() async {
         let stmt: CompoundStatement = [
             .variableDeclaration(identifier: "preIf", type: .int, initialization: .constant(0)),
             .if(.constant(true), body: [
@@ -323,7 +324,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
     }
 
-    func testGenerateEndScopes_true_forStatement() {
+    func testGenerateEndScopes_true_forStatement() async {
         let stmt: CompoundStatement = [
             .variableDeclaration(identifier: "a", type: .int, initialization: .constant(0)),
             .for(.identifier("a"), .identifier("b"), body: [
@@ -385,7 +386,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
     }
 
-    func testPruneUnreachable_true() {
+    func testPruneUnreachable_true() async {
         let stmt: CompoundStatement = [
             .expression(.identifier("a")),
             .return(nil),
@@ -422,7 +423,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
     }
 
-    func testPruneUnreachable_false() {
+    func testPruneUnreachable_false() async {
         let stmt: CompoundStatement = [
             .expression(.identifier("a")),
             .return(nil),
@@ -463,7 +464,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 2)
     }
 
-    func testGenerateEndScopes_true_pruneUnreachable_true_errorFlow_unconditionalError_dontLeaveDanglingBranches() {
+    func testGenerateEndScopes_true_pruneUnreachable_true_errorFlow_unconditionalError_dontLeaveDanglingBranches() async {
         let stmt: CompoundStatement = [
             .do([
                 .throw(.identifier("Error")),
@@ -530,7 +531,7 @@ class ControlFlowGraph_CreationTests: XCTestCase {
         XCTAssertEqual(graph.nodesConnected(towards: graph.exit).count, 1)
     }
 
-    func testMergeExpressions_true() {
+    func testMergeExpressions_true() async {
         let stmt: CompoundStatement = [
             .do([
                 .if(

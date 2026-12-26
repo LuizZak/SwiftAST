@@ -1,8 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class FunctionSignatureTests: XCTestCase {
-    func testPossibleSelectorSignatures() throws {
+    func testPossibleSelectorSignatures() async throws {
         let signature1 =
             try FunctionSignature(signatureString: "foo(bar: Int)")
         let signature2 =
@@ -43,7 +44,7 @@ class FunctionSignatureTests: XCTestCase {
         )
     }
 
-    func testPossibleIdentifierSignatures() throws {
+    func testPossibleIdentifierSignatures() async throws {
         let signature1 =
             try FunctionSignature(signatureString: "foo(bar: Int)")
         let signature2 =
@@ -84,7 +85,7 @@ class FunctionSignatureTests: XCTestCase {
         )
     }
 
-    func testAsSelector() {
+    func testAsSelector() async {
         XCTAssertEqual(
             FunctionSignature(name: "test", parameters: []).asSelector,
             SelectorSignature(isStatic: false, keywords: ["test"])

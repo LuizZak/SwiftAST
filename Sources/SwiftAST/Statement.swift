@@ -1,4 +1,4 @@
-public class Statement: SyntaxNode, Codable, Equatable, Hashable {
+public class Statement: SyntaxNode, @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
     /// Returns `true` if this statement resolve to an unconditional jump out
     /// of the current context.
     ///

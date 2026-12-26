@@ -1,6 +1,7 @@
 /// A class for iterating over Statement and Expression trees in first-in-first-out
 /// order (i.e. depth-first).
-public final class SyntaxNodeIterator: IteratorProtocol {
+@SyntaxNodeActor
+public final class SyntaxNodeIterator: @SyntaxNodeActor IteratorProtocol {
     private var queue: [SyntaxNode] = []
 
     /// If `true`, iteration inspects statements within block expressions
@@ -55,7 +56,8 @@ public final class SyntaxNodeIterator: IteratorProtocol {
     }
 }
 
-public final class SyntaxNodeSequence: Sequence {
+@SyntaxNodeActor
+public final class SyntaxNodeSequence: @SyntaxNodeActor Sequence {
     private var node: SyntaxNode
     private var inspectBlocks: Bool
 

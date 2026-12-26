@@ -164,7 +164,7 @@ open class AsyncSyntaxNodeRewriter: AsyncExpressionVisitor, AsyncStatementVisito
     /// - Parameter exp: A `DictionaryLiteralExpression` to visit
     /// - Returns: Result of visiting the dictionary literal node
     open func visitDictionary(_ exp: DictionaryLiteralExpression) async -> Expression {
-        exp.pairs = await exp.pairs.asyncMap { pair in
+        exp.pairs = await exp.pairs.asyncMap { @SyntaxNodeActor pair in
             ExpressionDictionaryPair(
                 key: await visitExpression(pair.key),
                 value: await visitExpression(pair.value)

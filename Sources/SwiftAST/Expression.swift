@@ -5,6 +5,8 @@
 /// `Expression`-subtypes are always expression components themselves, and constructs
 /// such as postfix operators, which themselves can contain expressions, should
 /// be marked as expression components as well.
+///
+@SyntaxNodeActor
 public protocol ExpressionComponent {
     /// Returns an array of sub-expressions contained within this expression fragment,
     /// in case it is an expression formed of other expressions.
@@ -22,8 +24,8 @@ extension ExpressionComponent {
     }
 }
 
-public class Expression: SyntaxNode, Codable, ExpressionComponent, Equatable, Hashable,
-                         CustomStringConvertible {
+public class Expression: SyntaxNode, @SyntaxNodeActor Codable, ExpressionComponent, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable,
+                         @SyntaxNodeActor CustomStringConvertible {
 
     /// `true` if this expression sub-tree contains only literal-based sub-expressions.
     /// Literal based sub-expressions include: `.constant`, as well as `.binary`,

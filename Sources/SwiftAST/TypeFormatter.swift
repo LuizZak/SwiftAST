@@ -3,6 +3,7 @@
 public enum TypeFormatter {
     /// Generates a string representation of a given function signature.
     /// The signature's name can be optionally include during conversion.
+    @SyntaxNodeActor
     public static func asString(
         signature: FunctionSignature,
         includeName: Bool = false,
@@ -10,7 +11,6 @@ public enum TypeFormatter {
         includeFuncKeyword: Bool = false,
         includeStatic: Bool = true
     ) -> String {
-
         var result = ""
 
         if signature.isStatic && includeStatic {
@@ -43,6 +43,7 @@ public enum TypeFormatter {
     }
 
     /// Generates a string representation of a given subscript signature.
+    @SyntaxNodeActor
     public static func asString(
         signature: SubscriptSignature,
         includeSubscriptKeyword: Bool = true,
@@ -72,6 +73,7 @@ public enum TypeFormatter {
     /// with parenthesis enclosing the types.
     ///
     /// Returns an empty set of parenthesis if the parameters are empty.
+    @SyntaxNodeActor
     public static func asString(parameters: [ParameterSignature]) -> String {
         var result = "("
 

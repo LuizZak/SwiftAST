@@ -1,8 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class SelectorExpressionTests: XCTestCase {
-    func testDescription() {
+    func testDescription() async {
         XCTAssertEqual(
             SelectorExpression(
                 functionIdentifier: FunctionIdentifier(name: "f", argumentLabels: [nil, "b"])
@@ -34,7 +35,7 @@ class SelectorExpressionTests: XCTestCase {
         )
     }
 
-    func testEquality() {
+    func testEquality() async {
         let identifier1 = FunctionIdentifier(name: "f1", argumentLabels: [nil, "b"])
         let identifier2 = FunctionIdentifier(name: "f2", argumentLabels: ["a", "c"])
         let exp1 = SelectorExpression(functionIdentifier: identifier1)
@@ -46,7 +47,7 @@ class SelectorExpressionTests: XCTestCase {
         XCTAssertNotEqual(exp2, exp3)
     }
 
-    func testInequalityDifferentKinds() {
+    func testInequalityDifferentKinds() async {
         let exp1 = SelectorExpression(
             functionIdentifier: FunctionIdentifier(name: "", argumentLabels: [])
         )

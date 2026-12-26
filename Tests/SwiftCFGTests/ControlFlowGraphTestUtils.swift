@@ -13,7 +13,6 @@ internal func sanitize(
     file: StaticString = #filePath,
     line: UInt = #line
 ) {
-
     if !graph.nodes.contains(where: { $0 === graph.entry }) {
         XCTFail(
             """

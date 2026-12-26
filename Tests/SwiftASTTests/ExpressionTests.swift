@@ -1,23 +1,23 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class ExpressionTests: XCTestCase {
-
-    func testAssignParentFunctionCall() {
+    func testAssignParentFunctionCall() async {
         let expB = Expression.identifier("b")
         let exp = Expression.identifier("a").call([expB])
 
         XCTAssert(expB.parent === exp)
     }
 
-    func testAssignParentSubscription() {
+    func testAssignParentSubscription() async {
         let expB = Expression.identifier("b")
         let exp = Expression.identifier("a").sub(expB)
 
         XCTAssert(expB.parent === exp)
     }
 
-    func testAssignBlock() {
+    func testAssignBlock() async {
         let stmt = Statement.break()
         let exp = Expression.block(parameters: [], return: .void, body: [stmt])
 
@@ -25,7 +25,7 @@ class ExpressionTests: XCTestCase {
         XCTAssert(exp.body.parent === exp)
     }
 
-    func testAssignPostfixOperator() {
+    func testAssignPostfixOperator() async {
         let expB = Expression.identifier("b")
         let exp = Expression.identifier("a").call([expB])
 
@@ -34,7 +34,7 @@ class ExpressionTests: XCTestCase {
         XCTAssert(expB.parent === exp)
     }
 
-    func testDescriptionExpressions() {
+    func testDescriptionExpressions() async {
 
         XCTAssertEqual(
             Expression.identifier("abc").sub(.constant(1)).description,
@@ -52,7 +52,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testDescriptionCasts() {
+    func testDescriptionCasts() async {
         XCTAssertEqual(
             Expression.identifier("abc").casted(to: .string).description,
             "abc as? String"
@@ -63,7 +63,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testDescriptionOptionalAccess() {
+    func testDescriptionOptionalAccess() async {
         XCTAssertEqual(
             Expression.identifier("abc").casted(to: .string).optional().dot("count").description,
             "(abc as? String)?.count"
@@ -74,7 +74,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testDescriptionBinaryOps() {
+    func testDescriptionBinaryOps() async {
         XCTAssertEqual(
             (Expression.constant(10) + Expression.constant(11)).description,
             "10 + 11"
@@ -93,7 +93,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testDescriptionNullCoalesce() {
+    func testDescriptionNullCoalesce() async {
         XCTAssertEqual(
             Expression.binary(lhs: .identifier("abc"), op: .nullCoalesce, rhs: .identifier("def"))
                 .description,
@@ -101,7 +101,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testRangeExpressions() {
+    func testRangeExpressions() async {
         XCTAssertEqual(
             Expression.binary(lhs: .constant(10), op: .closedRange, rhs: .constant(11)).description,
             "10...11"
@@ -113,7 +113,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testDescriptionConstants() {
+    func testDescriptionConstants() async {
         XCTAssertEqual(Expression.constant(.int(1, .decimal)).description, "1")
         XCTAssertEqual(Expression.constant(.float(132.4)).description, "132.4")
         XCTAssertEqual(Expression.constant(.hexadecimal(0xfefe)).description, "0xfefe")
@@ -126,17 +126,17 @@ class ExpressionTests: XCTestCase {
         XCTAssertEqual(Expression.constant(.boolean(false)).description, "false")
     }
 
-    func testConstantEquality() {
+    func testConstantEquality() async {
         XCTAssertEqual(Expression.constant(1), Expression.constant(1))
         XCTAssertNotEqual(Expression.constant(1), Expression.constant(2))
     }
 
-    func testIdentifierEquality() {
+    func testIdentifierEquality() async {
         XCTAssertEqual(Expression.identifier("a"), Expression.identifier("a"))
         XCTAssertNotEqual(Expression.identifier("a"), Expression.identifier("<DIFFER>"))
     }
 
-    func testBlockEquality() {
+    func testBlockEquality() async {
         XCTAssertEqual(
             Expression.block(
                 parameters: [],
@@ -164,7 +164,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testParensEquality() {
+    func testParensEquality() async {
         XCTAssertEqual(
             Expression.parens(anExpression()),
             Expression.parens(anExpression())
@@ -176,7 +176,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testCastEquality() {
+    func testCastEquality() async {
         XCTAssertEqual(
             Expression.cast(anExpression(), type: .void),
             Expression.cast(anExpression(), type: .void)
@@ -188,7 +188,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testTypeCheckEquality() {
+    func testTypeCheckEquality() async {
         XCTAssertEqual(
             Expression.typeCheck(anExpression(), type: .void),
             Expression.typeCheck(anExpression(), type: .void)
@@ -200,7 +200,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testArrayLiteralEquality() {
+    func testArrayLiteralEquality() async {
         XCTAssertEqual(
             Expression.arrayLiteral([]),
             Expression.arrayLiteral([])
@@ -222,7 +222,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testDictionaryLiteralEquality() {
+    func testDictionaryLiteralEquality() async {
         XCTAssertEqual(
             Expression.dictionaryLiteral([]),
             Expression.dictionaryLiteral([])
@@ -299,7 +299,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testBinaryEquality() {
+    func testBinaryEquality() async {
         XCTAssertEqual(
             Expression.binary(
                 lhs: anExpression(),
@@ -356,7 +356,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testTernaryEquality() {
+    func testTernaryEquality() async {
         XCTAssertEqual(
             Expression.ternary(
                 anExpression(),
@@ -413,7 +413,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testPostfixEquality() {
+    func testPostfixEquality() async {
         // Member
         XCTAssertEqual(
             Expression.postfix(
@@ -547,14 +547,14 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testUnknownEquality() {
+    func testUnknownEquality() async {
         XCTAssertEqual(
             Expression.unknown(UnknownASTContext(context: "")),
             Expression.unknown(UnknownASTContext(context: "1"))
         )
     }
 
-    func testUnwrappingParens() {
+    func testUnwrappingParens() async {
         XCTAssertEqual(
             Expression.constant(1).unwrappingParens,
             Expression.constant(1)
@@ -571,7 +571,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testLiteralExpressionKind() {
+    func testLiteralExpressionKind() async {
         XCTAssertEqual(Expression.constant(1).literalExpressionKind, .integer)
         XCTAssertEqual(Expression.constant(1.0).literalExpressionKind, .float)
         XCTAssertEqual(Expression.constant("abc").literalExpressionKind, .string)
@@ -580,7 +580,7 @@ class ExpressionTests: XCTestCase {
         XCTAssertEqual(Expression.constant(.rawConstant("123")).literalExpressionKind, nil)
     }
 
-    func testLiteralExpressionKindIsNilForAllNonLiteralExpressions() {
+    func testLiteralExpressionKindIsNilForAllNonLiteralExpressions() async {
         XCTAssertNil(Expression.arrayLiteral([]).literalExpressionKind)
         XCTAssertNil(Expression.dictionaryLiteral([]).literalExpressionKind)
         XCTAssertNil(
@@ -596,7 +596,7 @@ class ExpressionTests: XCTestCase {
         XCTAssertNil(Expression.identifier("abc").literalExpressionKind)
     }
 
-    func testLiteralExpressionKindOnParensExpressionTransmitsLiteralKindOfInnerExpression() {
+    func testLiteralExpressionKindOnParensExpressionTransmitsLiteralKindOfInnerExpression() async {
         XCTAssertEqual(
             Expression.parens(.constant(1)).literalExpressionKind,
             .integer
@@ -623,7 +623,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testLiteralExpressionKindOnUnaryExpressionTransmitsLiteralKindOfInnerExpression() {
+    func testLiteralExpressionKindOnUnaryExpressionTransmitsLiteralKindOfInnerExpression() async {
         XCTAssertEqual(
             Expression.unary(op: .add, .constant(1)).literalExpressionKind,
             .integer
@@ -650,7 +650,7 @@ class ExpressionTests: XCTestCase {
         )
     }
 
-    func testLiteralExpressionKindOnPrefixExpressionTransmitsLiteralKindOfInnerExpression() {
+    func testLiteralExpressionKindOnPrefixExpressionTransmitsLiteralKindOfInnerExpression() async {
         XCTAssertEqual(
             Expression.prefix(op: .add, .constant(1)).literalExpressionKind,
             .integer

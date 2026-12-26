@@ -1,8 +1,9 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class Expression_MatcherTests: XCTestCase {
-    func testMatchIfHasElse() {
+    func testMatchIfHasElse() async {
         let sut = hasElse()
 
         XCTAssertFalse(sut.matches(Expression.if(.identifier("a"), body: [])))
@@ -16,7 +17,7 @@ class Expression_MatcherTests: XCTestCase {
         ))
     }
 
-    func testMatchCall() {
+    func testMatchCall() async {
         let matchTypeNew = Expression.matcher(ident("Type").call("new"))
 
         XCTAssert(matchTypeNew.matches(Expression.identifier("Type").dot("new").call()))
@@ -24,7 +25,7 @@ class Expression_MatcherTests: XCTestCase {
         XCTAssertFalse(matchTypeNew.matches(Expression.identifier("Type").call()))
     }
 
-    func testMatchInvertedPostfix() {
+    func testMatchInvertedPostfix() async {
         let sut = Expression.matcher(
             ValueMatcher<PostfixExpression>()
                 .inverted { inverted in
@@ -43,7 +44,7 @@ class Expression_MatcherTests: XCTestCase {
         XCTAssertFalse(sut.matches(Expression.identifier("test").dot("abc").dot("thing")))
     }
 
-    func testMatchInvertedPostfixPostfixAccess() {
+    func testMatchInvertedPostfixPostfixAccess() async {
         let sut = Expression.matcher(
             ValueMatcher<PostfixExpression>()
                 .inverted { inverted in
@@ -80,7 +81,7 @@ class Expression_MatcherTests: XCTestCase {
         )
     }
 
-    func testMatchPostfixMember() {
+    func testMatchPostfixMember() async {
         let sut = Expression.matcher(
             ValueMatcher<IdentifierExpression>()
                 .dot("b")
@@ -112,7 +113,7 @@ class Expression_MatcherTests: XCTestCase {
         )
     }
 
-    func testMatchPostfixMemberArgumentNames() {
+    func testMatchPostfixMemberArgumentNames() async {
         let sut = Expression.matcher(
             ValueMatcher<IdentifierExpression>()
                 .dot("b", argumentNames: ValueMatcher.equals(to: [.init(identifier: "c"), .init(identifier: "_")]))
@@ -144,14 +145,14 @@ class Expression_MatcherTests: XCTestCase {
         )
     }
 
-    func testMatchFunctionArgumentIsLabeled() {
+    func testMatchFunctionArgumentIsLabeled() async {
         let sut = ValueMatcher<FunctionCallArgument>.isLabeled(as: "label")
 
         XCTAssert(sut.matches(FunctionCallArgument(label: "label", expression: .identifier("a"))))
         XCTAssertFalse(sut.matches(FunctionCallArgument(label: nil, expression: .identifier("a"))))
     }
 
-    func testMatchFunctionArgumentIsNotLabeled() {
+    func testMatchFunctionArgumentIsNotLabeled() async {
         let sut = ValueMatcher<FunctionCallArgument>.isNotLabeled
 
         XCTAssertFalse(sut.matches(FunctionCallArgument(label: "", expression: .identifier("a"))))
@@ -159,7 +160,7 @@ class Expression_MatcherTests: XCTestCase {
         XCTAssert(sut.matches(FunctionCallArgument(label: nil, expression: .identifier("a"))))
     }
 
-    func testMatchNilCheck() {
+    func testMatchNilCheck() async {
         let exp = Expression.identifier("ident")
         let sut = ValueMatcher<SwiftAST.Expression>.nilCheck(against: exp)
 
@@ -169,7 +170,7 @@ class Expression_MatcherTests: XCTestCase {
         XCTAssertFalse(sut.matches(exp.binary(op: .equals, rhs: .constant(.nil))))
     }
 
-    func testMatchNilCompare() {
+    func testMatchNilCompare() async {
         let exp = Expression.identifier("ident")
         let sut = ValueMatcher<SwiftAST.Expression>.nilCompare(against: exp)
 

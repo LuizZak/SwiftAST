@@ -9,6 +9,7 @@ public class BinaryExpressionBalancer {
     ///
     /// - note: Binary tree rotations have a left rotation bias for cases where
     /// either left or right rotations would produce valid results.
+    @SyntaxNodeActor
     public func balance(_ exp: BinaryExpression) -> BinaryExpression {
         var result = exp
 
@@ -22,6 +23,7 @@ public class BinaryExpressionBalancer {
         return result
     }
 
+    @SyntaxNodeActor
     func descend(_ binary: BinaryExpression, didMutate: inout Bool) -> BinaryExpression {
         guard !didMutate else {
             return binary
@@ -48,6 +50,7 @@ public class BinaryExpressionBalancer {
         }
     }
 
+    @SyntaxNodeActor
     private func rotateOrder(for binary: BinaryExpression) -> RotationOrder {
         if let left = binary.lhs.asBinary, shouldRotateRight(binary, left: left) {
             return .right
@@ -64,6 +67,7 @@ public class BinaryExpressionBalancer {
     ///
     /// If `binary` does not contain a binary expression on the right, nothing
     /// is done and a copy of `binary` is returned, instead.
+    @SyntaxNodeActor
     private func rotateLeft(_ binary: BinaryExpression) -> BinaryExpression {
         if let right = binary.rhs.asBinary {
             return rotateLeft(root: binary, right)
@@ -77,6 +81,7 @@ public class BinaryExpressionBalancer {
     ///
     /// If `binary` does not contain a binary expression on the left, nothing
     /// is done and a copy of `binary` is returned, instead.
+    @SyntaxNodeActor
     private func rotateRight(_ binary: BinaryExpression) -> BinaryExpression {
         if let left = binary.lhs.asBinary {
             return rotateRight(left, root: binary)
@@ -89,6 +94,7 @@ public class BinaryExpressionBalancer {
     /// `((a lhs b) rhs c)`.
     ///
     /// `right` is assumed to be `root.rhs`.
+    @SyntaxNodeActor
     private func rotateLeft(root: BinaryExpression, _ right: BinaryExpression) -> BinaryExpression {
         assert(root.rhs === right)
 
@@ -105,6 +111,7 @@ public class BinaryExpressionBalancer {
     /// `(a lhs (b rhs c))`.
     ///
     /// `left` is assumed to be `root.lhs`.
+    @SyntaxNodeActor
     private func rotateRight(_ left: BinaryExpression, root: BinaryExpression) -> BinaryExpression {
         assert(root.lhs === left)
 
@@ -117,12 +124,14 @@ public class BinaryExpressionBalancer {
         return a.binary(op: lhs, rhs: b.binary(op: rhs, rhs: c))
     }
 
+    @SyntaxNodeActor
     private func shouldRotateRight(_ root: BinaryExpression, left: BinaryExpression) -> Bool {
-        return root.op.precedence(asInfix: true) < left.op.precedence(asInfix: true)
+        root.op.precedence(asInfix: true) < left.op.precedence(asInfix: true)
     }
 
+    @SyntaxNodeActor
     private func shouldRotateLeft(_ root: BinaryExpression, right: BinaryExpression) -> Bool {
-        return root.op.precedence(asInfix: true) < right.op.precedence(asInfix: true)
+        root.op.precedence(asInfix: true) < right.op.precedence(asInfix: true)
     }
 
     /// Specifies the rotation order required for a binary expression in order

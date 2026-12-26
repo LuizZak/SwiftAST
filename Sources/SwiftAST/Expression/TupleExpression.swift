@@ -118,7 +118,8 @@ public extension Expression {
 }
 
 /// A labeled element of a tuple expression.
-public struct TupleElement: Codable, Equatable, Hashable, CustomStringConvertible {
+@SyntaxNodeActor
+public struct TupleElement: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible {
     public var label: String?
     public var exp: Expression
 

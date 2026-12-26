@@ -3,9 +3,9 @@ import XCTest
 
 import struct SwiftAST.ValueTransformer
 
+@SyntaxNodeActor
 class ValueTransformerTests: XCTestCase {
-
-    func testTransformExpression() {
+    func testTransformExpression() async {
         let transformer =
             ValueTransformer()
             .decompose()
@@ -39,7 +39,7 @@ class ValueTransformerTests: XCTestCase {
         )
     }
 
-    func testFailTransformExpression() {
+    func testFailTransformExpression() async {
         let transformer =
             ValueTransformer<SwiftAST.Expression, SwiftAST.Expression>()
             .decompose()
@@ -110,7 +110,7 @@ class ValueTransformerTests: XCTestCase {
         )
     }
 
-    func testValidate() {
+    func testValidate() async {
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
             .validate { $0 != "2" }
@@ -120,7 +120,7 @@ class ValueTransformerTests: XCTestCase {
         XCTAssertNil(transformer(transform: 2))
     }
 
-    func testDebugTransform() {
+    func testDebugTransform() async {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -139,7 +139,7 @@ class ValueTransformerTests: XCTestCase {
         )
     }
 
-    func testDebugTransformNested() {
+    func testDebugTransformNested() async {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -165,7 +165,7 @@ class ValueTransformerTests: XCTestCase {
         )
     }
 
-    func testDebugTransformFailedTransformation() {
+    func testDebugTransformFailedTransformation() async {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -191,7 +191,7 @@ class ValueTransformerTests: XCTestCase {
         )
     }
 
-    func testDebugTransformFailedMiddleTransformation() {
+    func testDebugTransformFailedMiddleTransformation() async {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -221,7 +221,7 @@ class ValueTransformerTests: XCTestCase {
         )
     }
 
-    func testDebugTransformFailValidationResult() {
+    func testDebugTransformFailValidationResult() async {
         #sourceLocation(file:"test.swift",line:1)
         let transformer =
             ValueTransformer<Int, String>(keyPath: \.description)
@@ -251,7 +251,7 @@ class ValueTransformerTests: XCTestCase {
         )
     }
 
-    func testDebugTransformComplex() {
+    func testDebugTransformComplex() async {
         let exp =
             Expression
             .identifier("CGRect").call([
@@ -313,7 +313,7 @@ class ValueTransformerTests: XCTestCase {
         )
     }
 
-    func testDebugTransformMessageIsLazilyEvaluated() {
+    func testDebugTransformMessageIsLazilyEvaluated() async {
         var wasInvoked = false
         var message: String {
             wasInvoked = true

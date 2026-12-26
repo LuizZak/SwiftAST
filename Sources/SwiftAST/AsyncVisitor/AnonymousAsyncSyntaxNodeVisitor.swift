@@ -1,6 +1,6 @@
 /// An anonymous asynchronous syntax visitor that reports visits to `SyntaxNode`
 /// objects to an external listener closure.
-public final class AnonymousAsyncSyntaxNodeVisitor: AsyncExpressionVisitor, AsyncStatementVisitor {
+public final class AnonymousAsyncSyntaxNodeVisitor: AsyncExpressionVisitor, AsyncStatementVisitor, Sendable {
     public typealias ExprResult = Void
     public typealias StmtResult = Void
 

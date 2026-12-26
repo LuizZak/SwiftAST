@@ -40,6 +40,7 @@ public final class ControlFlowGraph: DirectedGraphBase<ControlFlowGraphNode, Con
     /// When searching across ancestors, the nearest ancestors are searched first.
     ///
     /// A reference equality test (===) is used to determine syntax node equality.
+    @SyntaxNodeActor
     public func graphNode(forFirstAncestorOf node: SyntaxNode) -> Node? {
         var current: SyntaxNode? = node
 

@@ -63,6 +63,7 @@ public func assertStatementsEqual(
     )
 }
 
+@SyntaxNodeActor
 public func assertExpressionsEqual(
     actual: SwiftAST.Expression?,
     expected: SwiftAST.Expression?,

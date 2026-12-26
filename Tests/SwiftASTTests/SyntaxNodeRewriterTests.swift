@@ -1,10 +1,11 @@
 import SwiftAST
 import XCTest
 
+@SyntaxNodeActor
 class SyntaxNodeRewriterTests: XCTestCase {
     /// Tests that a pass of a bare syntax rewriter doesn't accidentally modifies
     /// the syntax tree when it should otherwise not.
-    func testRewriterKeepsSyntaxTreeEqual() {
+    func testRewriterKeepsSyntaxTreeEqual() async {
         let makeNode: () -> Statement = {
             Statement.compound([
                 .if(
@@ -40,7 +41,7 @@ class SyntaxNodeRewriterTests: XCTestCase {
     /// Tests Postfix.returnType & FunctionCallPostfix.callableSignature metadata
     /// information is kept when traversing a syntax tree  and visiting a function
     /// call postfix node
-    func testRewriterKeepsFunctionCallPostfixInformation() {
+    func testRewriterKeepsFunctionCallPostfixInformation() async {
         let makeNode: () -> SwiftAST.Expression = {
             Expression
                 .identifier("a")
@@ -65,7 +66,7 @@ class SyntaxNodeRewriterTests: XCTestCase {
 
     /// Tests Postfix.returnType metadata information is kept when traversing a
     /// syntax tree and visiting a subscription postfix node
-    func testRewriterKeepsSubscriptInformation() {
+    func testRewriterKeepsSubscriptInformation() async {
         let makeNode: () -> SwiftAST.Expression = {
             Expression.identifier("a").optional().sub(.identifier("b"), type: .int)
         }
@@ -79,7 +80,7 @@ class SyntaxNodeRewriterTests: XCTestCase {
 
     /// Tests Postfix.returnType metadata information is kept when traversing a
     /// syntax tree and visiting a member access postfix node
-    func testRewriterKeepsMemberInformation() {
+    func testRewriterKeepsMemberInformation() async {
         let makeNode: () -> SwiftAST.Expression = {
             Expression.identifier("a").optional().dot("b", type: .int)
         }

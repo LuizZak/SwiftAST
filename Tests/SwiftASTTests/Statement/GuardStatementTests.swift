@@ -2,8 +2,9 @@ import XCTest
 
 @testable import SwiftAST
 
+@SyntaxNodeActor
 class GuardStatementTests: XCTestCase {
-    func testGuardLet() {
+    func testGuardLet() async {
         let sut = GuardStatement.guardLet(.identifier("a"), .identifier("b"), else: [
             .expression(.identifier("c")),
         ])
