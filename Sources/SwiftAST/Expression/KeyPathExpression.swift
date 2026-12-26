@@ -156,7 +156,7 @@ public class KeyPathExpression: Expression, ExpressionKindType {
         }
     }
 
-    public enum KeyPathComponent: @SyntaxNodeActor Codable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible, ExpressionComponent {
+    public enum KeyPathComponent: @SyntaxNodeActor Codable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible, ExpressionComponent, Sendable {
         case identifier(String, KeyPathPostfixes? = nil)
         case postfixes(KeyPathPostfixes)
 
@@ -305,7 +305,7 @@ public class KeyPathExpression: Expression, ExpressionKindType {
         }
     }
 
-    public enum KeyPathPostfix: @SyntaxNodeActor Codable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible, ExpressionComponent {
+    public enum KeyPathPostfix: @SyntaxNodeActor Codable, @SyntaxNodeActor Hashable, @SyntaxNodeActor CustomStringConvertible, ExpressionComponent, Sendable {
         case forceUnwrap
         case safeUnwrap
         case `subscript`([FunctionCallArgument])

@@ -319,7 +319,7 @@ public class SwitchCase: SyntaxNode, @SyntaxNodeActor Codable, @SyntaxNodeActor 
 
     /// A switch-case's pattern entry.
     @SyntaxNodeActor
-    public struct CasePattern: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
+    public struct CasePattern: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, Sendable {
         /// The pattern for the case.
         public let pattern: Pattern
 

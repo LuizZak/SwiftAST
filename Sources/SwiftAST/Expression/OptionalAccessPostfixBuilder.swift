@@ -10,7 +10,7 @@ public extension Expression {
     }
 }
 
-public struct OptionalAccessPostfixBuilder: ExpressionPostfixBuildable {
+public struct OptionalAccessPostfixBuilder: ExpressionPostfixBuildable, Sendable {
     public var exp: Expression
     public var isForceUnwrap: Bool
 

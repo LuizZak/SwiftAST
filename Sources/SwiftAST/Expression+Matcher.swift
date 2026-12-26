@@ -412,7 +412,7 @@ public extension Expression {
     }
 }
 
-public struct ExpressionMatchable {
+public struct ExpressionMatchable: Sendable {
     public var exp: Expression
 
     @inlinable

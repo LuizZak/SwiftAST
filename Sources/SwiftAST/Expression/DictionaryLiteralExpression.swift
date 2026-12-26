@@ -124,7 +124,7 @@ public extension Expression {
 }
 
 @SyntaxNodeActor
-public struct ExpressionDictionaryPair: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
+public struct ExpressionDictionaryPair: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, Sendable {
     public var key: Expression
     public var value: Expression
 

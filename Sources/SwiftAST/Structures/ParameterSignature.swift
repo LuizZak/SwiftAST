@@ -1,5 +1,5 @@
 @SyntaxNodeActor
-public struct ParameterSignature: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable {
+public struct ParameterSignature: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable, Sendable {
     public var label: String?
     public var name: String
     public var type: SwiftType
@@ -35,7 +35,7 @@ public struct ParameterSignature: @SyntaxNodeActor Hashable, @SyntaxNodeActor Co
         defaultValue?.parent = node
     }
 
-    public enum Modifier: String, Hashable, Codable {
+    public enum Modifier: String, Hashable, Codable, Sendable {
         case none
         case `inout`
         case borrowing

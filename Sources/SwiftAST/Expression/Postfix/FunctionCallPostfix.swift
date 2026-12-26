@@ -131,7 +131,7 @@ public extension PostfixExpression {
 
 /// A function argument kind from a function call expression
 @SyntaxNodeActor
-public struct FunctionCallArgument: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable {
+public struct FunctionCallArgument: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, Sendable {
     public var label: String?
     public var expression: Expression
 

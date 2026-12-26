@@ -184,7 +184,7 @@ extension SwiftOperator: CustomStringConvertible {
     }
 }
 
-public enum SwiftOperatorCategory: Equatable {
+public enum SwiftOperatorCategory: Equatable, Sendable {
     case arithmetic
     case comparison
     case logical

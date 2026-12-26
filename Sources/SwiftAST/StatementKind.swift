@@ -3,7 +3,7 @@
 /// Useful for clients that perform different operations across all available
 /// `Statement` subclasses.
 @SyntaxNodeActor
-public enum StatementKind: Codable {
+public enum StatementKind: Codable, Sendable {
     case `break`(BreakStatement)
     case compound(CompoundStatement)
     case `continue`(ContinueStatement)

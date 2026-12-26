@@ -1,6 +1,6 @@
 /// Signature for a subscript intention
 @SyntaxNodeActor
-public struct SubscriptSignature: @SyntaxNodeActor Hashable {
+public struct SubscriptSignature: @SyntaxNodeActor Hashable, Sendable {
     private var _asIdentifier: SubscriptIdentifier = SubscriptIdentifier(argumentLabels: [])
 
     /// Whether the subscript is static, i.e. `static subscript` in Swift.

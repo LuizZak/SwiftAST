@@ -7,7 +7,6 @@ public protocol ValueMatcherProtocol {
 /// A matcher that can be used to check if a value matches an expected structure.
 @dynamicMemberLookup
 public struct ValueMatcher<T>: ValueMatcherProtocol {
-
     @usableFromInline
     var matchers: [AnyASTMatcherRule]
 

@@ -52,7 +52,7 @@ public final class PostfixChainInverter {
     }
 
     @SyntaxNodeActor
-    public enum Postfix: @SyntaxNodeActor Equatable {
+    public enum Postfix: @SyntaxNodeActor Equatable, Sendable {
         case root(Expression)
         case member(String, original: MemberPostfix, PostfixExpression)
         case `subscript`([FunctionCallArgument], original: SubscriptPostfix, PostfixExpression)

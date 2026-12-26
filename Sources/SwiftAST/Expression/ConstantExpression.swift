@@ -137,7 +137,7 @@ public extension Expression {
 }
 
 /// Represents one of the recognized compile-time constant value types.
-public enum Constant: Codable, Equatable, Hashable {
+public enum Constant: Codable, Equatable, Hashable, Sendable {
     case float(Float)
     case double(Double)
     case boolean(Bool)

@@ -600,7 +600,7 @@ public struct CFGVisitResult {
             }
         }
 
-        public enum Kind: Equatable, CustomStringConvertible {
+        public enum Kind: Equatable, CustomStringConvertible, Sendable {
             /// A continue statement, with an optional label.
             case `continue`(label: String?)
 

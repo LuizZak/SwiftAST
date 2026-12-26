@@ -77,7 +77,7 @@ public final class MemberPostfix: Postfix {
             && lhs.argumentNames == rhs.argumentNames
     }
 
-    public struct ArgumentName: Equatable, Hashable, Codable, CustomStringConvertible {
+    public struct ArgumentName: Equatable, Hashable, Codable, CustomStringConvertible, Sendable {
         public var identifier: String
 
         public var description: String {

@@ -1,5 +1,5 @@
 /// A pattern for pattern-matching
-public enum Pattern: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor ExpressionComponent {
+public enum Pattern: @SyntaxNodeActor Codable, @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor ExpressionComponent, Sendable {
     /// An identifier pattern
     case identifier(String, TypeAnnotation? = nil)
 

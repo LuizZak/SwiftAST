@@ -65,7 +65,7 @@ public class Postfix: ExpressionComponent, @SyntaxNodeActor Codable, @SyntaxNode
     /// - none: No optional accessing - the default state for a postfix access
     /// - safeUnwrap: A safe-unwrap access (i.e. `exp?.value`)
     /// - forceUnwrap: A force-unwrap access (i.e. `exp!.value`)
-    public enum OptionalAccessKind {
+    public enum OptionalAccessKind: Sendable {
         case none
         case safeUnwrap
         case forceUnwrap

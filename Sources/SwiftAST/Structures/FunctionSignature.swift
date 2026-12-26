@@ -1,6 +1,6 @@
 /// Signature for a function intention
 @SyntaxNodeActor
-public struct FunctionSignature: @SyntaxNodeActor Hashable {
+public struct FunctionSignature: @SyntaxNodeActor Hashable, Sendable {
     private var _asIdentifier: FunctionIdentifier = FunctionIdentifier(name: "", argumentLabels: [])
     private var _asSelector: SelectorSignature = SelectorSignature(isStatic: false, keywords: [])
 

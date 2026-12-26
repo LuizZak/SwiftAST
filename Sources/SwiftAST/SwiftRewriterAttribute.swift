@@ -1,5 +1,5 @@
 @SyntaxNodeActor
-public struct SwiftRewriterAttribute {
+public struct SwiftRewriterAttribute: Sendable {
     public static let name = "_swiftrewriter"
 
     public var content: Content
@@ -9,7 +9,7 @@ public struct SwiftRewriterAttribute {
     }
 
     @SyntaxNodeActor
-    public enum Content {
+    public enum Content: Sendable {
         case mapFrom(FunctionSignature)
         case mapFromIdentifier(FunctionIdentifier)
         case initFromFunction(FunctionIdentifier)

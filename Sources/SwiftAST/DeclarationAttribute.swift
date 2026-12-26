@@ -1,6 +1,6 @@
 /// Represents a Swift declaration attribute.
 @SyntaxNodeActor
-public struct DeclarationAttribute: @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable {
+public struct DeclarationAttribute: @SyntaxNodeActor Equatable, @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable, Sendable {
     /// The name of the attribute, minus the leading `@` sign.
     public var name: String
 
@@ -15,7 +15,7 @@ public struct DeclarationAttribute: @SyntaxNodeActor Equatable, @SyntaxNodeActor
 
     /// An argument in a declaration attribute.
     @SyntaxNodeActor
-    public struct Argument: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable, @SyntaxNodeActor CustomStringConvertible {
+    public struct Argument: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable, @SyntaxNodeActor CustomStringConvertible, Sendable {
         public var label: String?
         public var value: Value
 
@@ -39,7 +39,7 @@ public struct DeclarationAttribute: @SyntaxNodeActor Equatable, @SyntaxNodeActor
         /// A value of a declaration attribute, either as an Expression syntax
         /// node or a raw sequence of tokens.
         @SyntaxNodeActor
-        public enum Value: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable, @SyntaxNodeActor CustomStringConvertible {
+        public enum Value: @SyntaxNodeActor Hashable, @SyntaxNodeActor Codable, @SyntaxNodeActor CustomStringConvertible, Sendable {
             case expression(Expression)
             case rawTokens(String)
 
